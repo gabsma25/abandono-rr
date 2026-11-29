@@ -69,9 +69,14 @@ def matriz(redes: pd.DataFrame, recorte: str, etapa: str, historico: int) -> pd.
 
 
 def rodar(imp: pd.DataFrame, pasta: str | Path) -> pd.DataFrame:
-    """Monta as redes e grava `redes.csv` em `pasta`. É o que o `rodar.py` (#22) chama."""
+    """Monta as redes, grava `redes.csv` em `pasta` e, com elas, o `rankings.csv` (#21). É o que o `rodar.py` (#22)
+    chama: assim a rede e os rankings saem juntos, sem o `rodar.py` precisar conhecer o `rankings.py`."""
+    # import aqui dentro: o rankings.py importa este módulo
+    from experimentos.previsao_t1 import rankings
+
     redes = montar_redes(imp)
     C.gravar(redes, Path(pasta) / "redes.csv")
+    rankings.rodar(redes, pasta)
     return redes
 
 
