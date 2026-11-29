@@ -23,6 +23,9 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `99_pipeline.py` perde o `--force`.
 
 ### Adicionado
+- `experimentos/previsao_t1/rankings.py` (issue #21): os rankings de variáveis de cada rede por grau ponderado,
+  Borda e média de posições, na mesma estrutura (`rankings.csv`), gravados junto com o `redes.csv`
+  (`docs/DECISOES.md`, 2026-11-29). Testes em `testes/test_previsao_t1_rankings.py`.
 - `experimentos/previsao_t1/redes.py` (issue #20): a rede bipartida algoritmo–variável de cada recorte × etapa ×
   histórico, como tabela de arestas (`redes.csv`), a partir do `importancias.csv` (`docs/DECISOES.md`,
   2026-11-29). Testes em `testes/test_previsao_t1_redes.py`.

@@ -1113,3 +1113,24 @@ adjacência; não entra pacote novo no `requirements.txt`. A multiplex e o acopl
 **Evidência.** `testes/test_previsao_t1_redes.py`, só com o `importancias.csv` sintético e tabelas pequenas feitas à
 mão: a ordem dos passos, a independência da escala e entre recortes, o `supera_persistencia` sem efeito nos pesos e
 as plantadas com os maiores pesos em todas as redes.
+
+## 2026-11-29 — Rankings de variáveis: grau ponderado, Borda e média de posições (issue #21)
+
+**Decisão (João; revisão do Gustavo no pull request).** `experimentos/previsao_t1/rankings.py` lê o `redes.csv` e,
+para cada rede (recorte × etapa × histórico), ordena as variáveis de três formas, na mesma estrutura
+(`rankings.csv`, uma linha por rede × agregador × variável, com `valor` e `posicao`):
+- **grau ponderado**: a soma dos pesos da variável na rede (de 0 ao número de algoritmos);
+- **Borda**: cada algoritmo ordena as variáveis pelo peso e dá `n_variaveis − posição` pontos; soma dos pontos;
+- **média de posições**: a média, entre os algoritmos, da posição da variável.
+
+Pesos iguais num algoritmo dividem a posição média; na posição final, valores iguais ficam com a mesma posição. O
+`redes.rodar` grava os rankings junto com a rede, então o `rodar.py` (#22) os produz sem mudança.
+
+**Registro.** Numa rede, todos os algoritmos usam o mesmo X, e aí Borda e média de posições dão sempre a mesma
+ordem (os pontos de Borda são uma função linear da média). Eles só se separam com X diferentes entre algoritmos.
+Os dois ficam porque a issue pede os três; o grau ponderado é o único que olha o tamanho do peso. A GCMN e os
+rankings que juntam vários recortes ficam para a R1/R3 completas.
+
+**Evidência.** `testes/test_previsao_t1_rankings.py`: as contas de cada agregador numa rede feita à mão, os
+empates, a equivalência de Borda e média com o mesmo X e a separação com X diferentes, e o teste de sanidade da
+issue (as plantadas do sintético no topo dos três rankings, em todas as redes).

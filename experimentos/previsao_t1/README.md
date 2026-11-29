@@ -21,8 +21,11 @@ python -m experimentos.previsao_t1.sintetico       # pares.csv e importancias.cs
 python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv
 ```
 
+O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
-das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele.
+das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
+`rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.
 
 O formato dos arquivos que passam de uma parte para a outra está em [`CONTRATO.md`](CONTRATO.md), e o
 `contrato.py` o confere.
