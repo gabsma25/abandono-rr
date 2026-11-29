@@ -2,9 +2,9 @@
 
 Só dados sintéticos e os exemplos do CONTRATO.md; nenhum dado real é lido.
   1. os exemplos do CONTRATO.md passam no validador, e as colunas do contrato estão no texto;
-  2. o sintético segue o contrato, é reprodutível e sobrevive a gravar e reler;
+  2. o sintético segue o contrato, é reprodutível e sobrevive a gravar e reler com os mesmos tipos;
   3. os efeitos plantados aparecem nos pares e as importâncias falsas põem as plantadas no topo;
-  4. cada violação do contrato é denunciada.
+  4. cada violação do contrato é denunciada, pelo motivo certo e só por ele.
 """
 import io
 import re
@@ -20,6 +20,7 @@ from experimentos.previsao_t1 import sintetico as S
 RAIZ = Path(__file__).resolve().parents[1]
 TEXTO = (RAIZ / "experimentos" / "previsao_t1" / "CONTRATO.md").read_text(encoding="utf-8")
 EXEMPLOS = re.findall(r"```csv\n(.*?)```", TEXTO, flags=re.DOTALL)
+DICIONARIO = (RAIZ / "dataset" / "DICIONARIO.md").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -40,15 +41,26 @@ def test_exemplos_do_contrato_passam():
 
 
 @pytest.mark.parametrize("coluna", C.OBRIGATORIAS_PARES + C.COLUNAS_IMPORTANCIAS + list(C.HISTORICO)
-                         + list(C.NAO_PREDITORAS))
+                         + list(C.TAXAS_DE_T) + list(C.NAO_PREDITORAS) + list(C.PAR_RECONSTROI_TM1))
 def test_colunas_do_contrato_estao_no_texto(coluna):
     assert f"`{coluna}`" in TEXTO
 
 
+@pytest.mark.parametrize("coluna", C.OBRIGATORIAS_PARES + list(C.HISTORICO) + list(C.TAXAS_DE_T)
+                         + list(C.NAO_PREDITORAS))
+def test_nomes_do_contrato_existem_no_dicionario(coluna):
+    assert f"| `{coluna}` |" in DICIONARIO, f"{coluna} não está no dataset/DICIONARIO.md (regra 11)"
+
+
+def test_aprovacao_tm1_e_declarada_coluna_futura():
+    """A revisão do PR #24 (item 3): a única coluna do contrato fora do dicionário é declarada futura."""
+    assert "| `aprovacao_tm1` |" not in DICIONARIO
+    assert "aprovacao_tm1` é uma coluna futura" in TEXTO
+
+
 def test_nomes_dos_pares_existem_no_dicionario(pares):
-    dicionario = (RAIZ / "dataset" / "DICIONARIO.md").read_text(encoding="utf-8")
     for c in pares.columns:
-        assert f"| `{c}` |" in dicionario, f"{c} não está no dataset/DICIONARIO.md (regra 11)"
+        assert f"| `{c}` |" in DICIONARIO, f"{c} não está no dataset/DICIONARIO.md (regra 11)"
 
 
 # ------------------------------------------------------------------ 2. o sintético segue o contrato
@@ -57,8 +69,22 @@ def test_sintetico_segue_o_contrato(pares, imp):
     C.validar_importancias(imp, C.preditores(pares))
     assert set(pares["etapa"]) == {"AF", "EM"}
     assert set(C.preditores(pares)) == set(S.PLANTADAS) | set(S.RUIDO)
+    assert C.PERSISTENCIA in S.PLANTADAS
+    assert "abandono_t" in pares.columns and "abandono_t" not in C.preditores(pares)
     assert pares[list(S.RUIDO)].isna().any().any(), "o sintético deve ter vazios para exercitar a imputação"
     assert not pares["co_entidade"].str.startswith("14").any(), "código de escola sintético parece real"
+
+
+def test_sintetico_tem_o_teste_final(pares):
+    """t = 2024 (desfecho de 2025) existe, para o trancamento do teste final do recortes.py (#16)."""
+    assert pares["ano"].max() == 2024 and pares["ano_alvo"].max() == 2025
+
+
+def test_tipos_do_contrato(pares):
+    assert pares["co_entidade"].dtype == "string" and pares["etapa"].dtype == "string"
+    assert pares["ano"].dtype == np.int64 and pares["ano_alvo"].dtype == np.int64
+    numericas = [c for c in pares.columns if c not in ("co_entidade", "etapa", "ano", "ano_alvo", "localizacao")]
+    assert all(pares[c].dtype == np.float64 for c in numericas)
 
 
 def test_sintetico_reprodutivel():
@@ -69,26 +95,27 @@ def test_sintetico_reprodutivel():
 def test_gravar_e_reler(tmp_path, pares, imp):
     S.main(["--semente", "0", "--saida", str(tmp_path)])
     relido = C.ler_pares(tmp_path / "pares.csv")
-    pd.testing.assert_frame_equal(relido, pares, check_dtype=False)
-    assert relido["co_entidade"].dtype == "string"
+    pd.testing.assert_frame_equal(relido, pares)
     relida = C.ler_importancias(tmp_path / "importancias.csv", C.preditores(relido))
-    pd.testing.assert_frame_equal(relida, imp, check_dtype=False)
+    pd.testing.assert_frame_equal(relida, imp)
     assert b"\r\n" not in (tmp_path / "pares.csv").read_bytes()
 
 
 def test_cada_escola_segue_no_tempo(pares):
-    """O abandono_t de um ano é o abandono_t1 do ano anterior, como nos pares reais."""
+    """Como nos pares reais: o abandono_t do ano seguinte é o abandono_t1, e o abandono_tm1 é o abandono_t."""
     p = pares.sort_values(["co_entidade", "etapa", "ano"])
-    seguinte = p.groupby(["co_entidade", "etapa"])["abandono_t"].shift(-1)
-    ok = seguinte.notna()
-    assert ok.any() and (seguinte[ok] == p.loc[ok, "abandono_t1"]).all()
+    seguinte = p.groupby(["co_entidade", "etapa"])[["abandono_t", "abandono_tm1"]].shift(-1)
+    ok = seguinte["abandono_t"].notna()
+    assert ok.any()
+    assert (seguinte.loc[ok, "abandono_t"] == p.loc[ok, "abandono_t1"]).all()
+    assert (seguinte.loc[ok, "abandono_tm1"] == p.loc[ok, "abandono_t"]).all()
 
 
 # ------------------------------------------------------------------ 3. os efeitos plantados
 @pytest.mark.parametrize("etapa", C.ETAPAS)
 def test_efeitos_plantados_recuperados(pares, etapa):
     g = pares[pares["etapa"] == etapa].dropna()
-    nomes = ["abandono_t", "localizacao", "dim_iib_prop", *S.RUIDO]
+    nomes = [*S.PLANTADAS, *S.RUIDO]
     X = np.column_stack([np.ones(len(g))] + [
         (g[c] == "Rural").to_numpy(float) if c == "localizacao" else g[c].to_numpy(float) for c in nomes])
     b = dict(zip(nomes, np.linalg.lstsq(X, g[C.ALVO].to_numpy(float), rcond=None)[0][1:]))
@@ -99,7 +126,7 @@ def test_efeitos_plantados_recuperados(pares, etapa):
 
 
 def test_importancias_falsas_poem_as_plantadas_no_topo(imp):
-    media = imp.groupby(C.GRUPO_MODELO + ["variavel"])["importancia"].mean().reset_index()
+    media = imp.groupby([*C.GRUPO_MODELO, "variavel"])["importancia"].mean().reset_index()
     for chave, g in media.groupby(C.GRUPO_MODELO):
         plantadas = g[g["variavel"].isin(list(S.PLANTADAS))]["importancia"]
         ruido = g[~g["variavel"].isin(list(S.PLANTADAS))]["importancia"]
@@ -108,38 +135,56 @@ def test_importancias_falsas_poem_as_plantadas_no_topo(imp):
 
 
 # ------------------------------------------------------------------ 4. violações denunciadas
-def _quebra_pares(pares, f):
-    p = pares.copy()
-    f(p)
-    return p
-
-
 def _com(p, col, valor):
     p[col] = valor
 
 
+def _na_linha(p, i, col, valor):
+    p.loc[p.index[i], col] = valor
+
+
 VIOLACOES_PARES = {
     "co_entidade número": lambda p: _com(p, "co_entidade", p["co_entidade"].astype("int64")),
+    "co_entidade inteiro em object": lambda p: _com(p, "co_entidade",
+                                                    p["co_entidade"].astype("int64").astype(object)),
     "co_entidade curto": lambda p: _com(p, "co_entidade", p["co_entidade"].str[1:]),
     "ano_alvo errado": lambda p: _com(p, "ano_alvo", p["ano"] + 2),
-    "etapa inválida": lambda p: p.loc.__setitem__((p.index[0], "etapa"), "EF"),
-    "chave repetida": lambda p: p.loc.__setitem__((p.index[1], ["ano", "ano_alvo"]),
-                                                  p.loc[p.index[0], ["ano", "ano_alvo"]].to_numpy()),
-    "alvo vazio": lambda p: p.loc.__setitem__((p.index[0], C.ALVO), np.nan),
-    "alvo acima de 100": lambda p: p.loc.__setitem__((p.index[0], C.ALVO), 101.0),
-    "preditor de t+1": lambda p: _com(p, "alto_risco_t1", 0),
-    "preditor _zano": lambda p: _com(p, "dim_iib_zano", 0.0),
-    "identificação como preditor": lambda p: _com(p, "co_municipio", "1400100"),
-    "três taxas juntas": lambda p: _com(p, "aprovacao_t", 100 - p["reprovacao_t"] - p["abandono_t"]),
+    "etapa inválida": lambda p: _na_linha(p, 0, "etapa", "EF"),
+    "chave repetida": lambda p: _na_linha(p, 1, ["ano", "ano_alvo"], p.loc[p.index[0], ["ano", "ano_alvo"]].to_numpy()),
+    "alvo vazio": lambda p: _na_linha(p, 0, C.ALVO, np.nan),
+    "alvo acima de 100": lambda p: _na_linha(p, 0, C.ALVO, 101.0),
+    "alvo nullable": lambda p: _com(p, C.ALVO, p[C.ALVO].astype("Float64")),
+    "persistência negativa": lambda p: _na_linha(p, 0, C.PERSISTENCIA, -1.0),
+    "indicador Int8": lambda p: _com(p, "idp_biblioteca", p["idp_biblioteca"].astype("Int8")),
+    "categoria com números em object": lambda p: _com(p, "localizacao", pd.Series([1] * len(p), dtype=object,
+                                                                                   index=p.index)),
+    "coluna de t+1": lambda p: _com(p, "alto_risco_t1", 0.0),
+    "coluna _zano": lambda p: _com(p, "dim_iib_zano", 0.0),
+    "identificação a mais": lambda p: _com(p, "co_municipio", "1400100"),
+    "trio colinear do histórico": lambda p: (_com(p, "abandono_tm2", p["abandono_tm1"]),
+                                             _com(p, "variacao_abandono_defasada", 0.0)),
+    "aprovação e reprovação de t−1": lambda p: _com(p, "aprovacao_tm1", 100 - p["reprovacao_tm1"]),
     "preditor todo vazio": lambda p: _com(p, "iep_projetor", np.nan),
 }
 
 
 @pytest.mark.parametrize("nome", VIOLACOES_PARES)
 def test_pares_violacao_denunciada(pares, nome):
+    p = pares.copy()
+    VIOLACOES_PARES[nome](p)
     with pytest.raises(C.ContratoInvalido) as e:
-        C.validar_pares(_quebra_pares(pares, VIOLACOES_PARES[nome]))
-    assert len(e.value.problemas) == 1, e.value.problemas     # denunciada pelo motivo certo, e só por ele
+        C.validar_pares(p)
+    assert len(e.value.problemas) == 1, e.value.problemas
+
+
+@pytest.mark.parametrize("coluna", C.TAXAS_DE_T)
+def test_taxas_de_t_ficam_no_arquivo_mas_fora_de_x(pares, coluna):
+    """As três taxas de t juntas não somam problema: nenhuma é preditora (não publicadas no começo de t+1)."""
+    p = pares.copy()
+    p["reprovacao_t"] = 5.0
+    p["aprovacao_t"] = 100 - p["reprovacao_t"] - p["abandono_t"]
+    C.validar_pares(p)
+    assert coluna not in C.preditores(p)
 
 
 def test_pares_sem_coluna_obrigatoria(pares):
@@ -159,13 +204,14 @@ def test_pares_lista_todos_os_problemas(pares):
 VIOLACOES_IMP = {
     "chave repetida": lambda i: pd.concat([i, i.iloc[[0]]], ignore_index=True),
     "supera muda entre sementes": lambda i: i.assign(supera_persistencia=i["semente"] % 2),
-    "sem histórico com abandono_t": lambda i: i.assign(historico=1 - i["historico"]),
+    "sem histórico com abandono_tm1": lambda i: i.assign(historico=1 - i["historico"]),
     "semente com variável a menos": lambda i: i.drop(i.index[(i["semente"] == 0)][:1]),
     "importância vazia": lambda i: i.assign(importancia=i["importancia"].where(i.index != 0)),
     "historico fora de 0/1": lambda i: i.assign(historico=i["historico"] * 2),
     "coluna a mais": lambda i: i.assign(mae=0.0),
     "dois anos num recorte": lambda i: i.assign(ano_validacao=np.where(
         i["etapa"] == "EM", i["ano_validacao"] + 1, i["ano_validacao"])),
+    "taxa de t como variável": lambda i: i.assign(variavel=i["variavel"].replace("dim_idp_prop", "abandono_t")),
 }
 
 

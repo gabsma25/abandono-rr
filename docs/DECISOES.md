@@ -1068,3 +1068,22 @@ taxas do mesmo ano juntas, `co_entidade` como texto, alvo nunca vazio.
 **Evidência.** `testes/test_previsao_t1_contrato.py`: os exemplos do `CONTRATO.md` passam no validador; o
 sintético segue o contrato, é reprodutível e recupera os efeitos plantados; cada violação é denunciada pelo motivo
 certo. Nenhum dado real é lido.
+
+**Revisão do PR #24 (Gustavo e Gabriela): o que mudou no contrato antes do merge.**
+- **A persistência passa a ser o `abandono_tm1`** (pedido do Gustavo). A previsão de t+1 é feita no começo de t+1,
+  quando o rendimento de t ainda não foi publicado (`docs/BASELINE.md`, seção 1; `docs/PROTOCOLO.md`, 4.1). As
+  taxas de t (`aprovacao_t`, `reprovacao_t`, `abandono_t`) podem ficar no arquivo, mas nunca são preditoras, e o
+  histórico passa a ser `abandono_tm1`, `abandono_tm2` e `variacao_abandono_defasada`, que nunca entram as três
+  juntas (colineares). O sintético planta o `abandono_tm1` e vai até t = 2024, para o teste final trancado do #16.
+  Fica igual ao que o `modelos.py` (#26) e o `rodar.py` (#28) já usam.
+- **Tipos: exceção declarada à regra 9** (item 1 da Gabriela). No `pares.csv`, todo número que não é ano é `float64`
+  com `NaN`, inclusive os indicadores 0/1, em vez de `Int8`/`Float64` nullable: o scikit-learn não aceita `pd.NA`.
+  Ausente continua ausente (regra 8). O `ler_pares` aplica os tipos e o validador os exige, então a docstring
+  passa a dizer a verdade. `co_entidade` e as categorias continuam texto.
+- **Texto de verdade** (item 2): uma coluna `object` com inteiros não passa mais por texto; vale para o
+  `co_entidade` e para as categorias.
+- **`aprovacao_tm1`** (itens 3 e 4): não existe no dataset v0.2.0. Fica no contrato como coluna futura, com a regra
+  de nunca entrar junto com `reprovacao_tm1`, e o comentário no `contrato.py` explica por que o abandono não pode
+  ser reconstruído pelas outras taxas.
+- **Ficam com a Gabriela, fora deste PR:** qual das taxas sai no `pares.csv` real (#17) e o uso, na validação, de
+  anos de desfecho que já foram teste (regra 10; PROTOCOLO e revisão do #25).

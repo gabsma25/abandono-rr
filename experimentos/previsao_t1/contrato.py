@@ -2,7 +2,12 @@
 
 O texto está em `CONTRATO.md`, na mesma pasta; este módulo é a versão que o código confere. Quem gera um dos
 dois arquivos chama `validar_pares` ou `validar_importancias` antes de gravar; quem lê usa `ler_pares` ou
-`ler_importancias`, que fixam os tipos (o `co_entidade` como texto, regra 9 do CLAUDE.md) e já validam.
+`ler_importancias`, que fixam os tipos do contrato e já validam.
+
+**Tipos (exceção declarada à regra 9 do CLAUDE.md).** No `pares.csv`, todo número que não é ano (taxas,
+proporções e indicadores 0/1) é `float64` do numpy, com `NaN` para ausente, e não `Int8`/`Float64` nullable: o
+scikit-learn não aceita `pd.NA`, e assim o pipeline (#18) recebe a matriz sem conversão. Ausente continua ausente
+(`NaN`, nunca 0; regra 8). `co_entidade` e as categorias são texto, como na regra 9 (docs/DECISOES.md, 2026-11-25).
 
 As funções de validação não corrigem nada: juntam todos os problemas encontrados e levantam um único
 `ContratoInvalido` com a lista.
@@ -21,17 +26,30 @@ ETAPAS = ("AF", "EM")
 CHAVE_PARES = ["co_entidade", "ano", "etapa"]
 IDENTIFICACAO_PARES = ["co_entidade", "ano", "ano_alvo", "etapa"]
 ALVO = "abandono_t1"
-PERSISTENCIA = "abandono_t"          # o "último abandono conhecido" da régua de persistência (issue #18)
+# A persistência é o último abandono PUBLICADO quando a previsão de t+1 é feita, no começo de t+1: o de t−1. O de t
+# só sai durante t+1 (docs/BASELINE.md, seção 1; docs/PROTOCOLO.md, 4.1).
+PERSISTENCIA = "abandono_tm1"
 OBRIGATORIAS_PARES = IDENTIFICACAO_PARES + [ALVO, PERSISTENCIA]
 
+# Dado do próprio ano t: ainda não publicado no começo de t+1. Pode estar no arquivo (para conferência), mas nunca
+# é preditor: `preditores()` o deixa de fora.
+TAXAS_DE_T = ("aprovacao_t", "reprovacao_t", "abandono_t")
+
 # O histórico de abandono: sai dos modelos "sem histórico" (issue #18).
-HISTORICO = ("abandono_t", "abandono_tm1", "abandono_tm2", "variacao_abandono_defasada")
+HISTORICO = ("abandono_tm1", "abandono_tm2", "variacao_abandono_defasada")
+# abandono_tm2 = abandono_tm1 − variacao_abandono_defasada: as três juntas são colineares (PROTOCOLO 4.1), e a
+# importância por permutação (#19) se repartiria entre elas de forma arbitrária.
+TRIO_COLINEAR = HISTORICO
 
-# As três taxas de rendimento do mesmo ano nunca entram juntas: somam 100 (regra 6).
-TAXAS_T = ("aprovacao_t", "reprovacao_t", "abandono_t")
-TAXAS_TM1 = ("aprovacao_tm1", "reprovacao_tm1", "abandono_tm1")
+# Por que o abandono nunca pode ser reconstruído pelas outras taxas (regra 6; revisão da Gabriela no PR #24):
+#   - as taxas de t nunca entram em X (TAXAS_DE_T, acima);
+#   - de t−1, o dataset v0.2.0 só tem `reprovacao_tm1` e `abandono_tm1`; não existe `aprovacao_tm1`.
+# No modelo "sem histórico" (#18) o `abandono_tm1` sai de X, e sobra só a reprovação: o abandono de t−1 não sai de
+# 100 − aprovação − reprovação. A regra abaixo guarda isso para uma coluna FUTURA: se um dia `aprovacao_tm1` entrar
+# no dataset, ela nunca pode ser preditora junto com `reprovacao_tm1`. Não torne a regra opcional sem rever isso.
+PAR_RECONSTROI_TM1 = ("aprovacao_tm1", "reprovacao_tm1")     # aprovacao_tm1: coluna futura, não existe na v0.2.0
 
-# Colunas do dataset que não podem ser preditoras: alvos e identificação.
+# Colunas do dataset que não podem estar no arquivo: alvos de t+1 e identificação que não é chave.
 NAO_PREDITORAS = ("alto_risco_t1", "co_municipio", "no_municipio", "janela_segura")
 
 # ------------------------------------------------------------------------------------- importancias.csv
@@ -58,12 +76,18 @@ def _zero_um(s: pd.Series) -> bool:
 
 
 def _texto(s: pd.Series) -> bool:
-    return pd.api.types.is_string_dtype(s) or pd.api.types.is_object_dtype(s)
+    """Coluna de texto de verdade: tipo de texto E todo valor não vazio é `str` (um `object` com inteiros não passa)."""
+    tipo = pd.api.types.is_string_dtype(s) or pd.api.types.is_object_dtype(s)
+    return tipo and s.dropna().map(lambda v: isinstance(v, str)).all()
+
+
+def _float64(s: pd.Series) -> bool:
+    return s.dtype == np.float64
 
 
 def preditores(pares: pd.DataFrame) -> list[str]:
-    """Todas as colunas que não são identificação nem alvo, na ordem do arquivo."""
-    return [c for c in pares.columns if c not in IDENTIFICACAO_PARES and c != ALVO]
+    """As colunas que podem entrar em X, na ordem do arquivo: tudo menos identificação, alvo e as taxas de t."""
+    return [c for c in pares.columns if c not in IDENTIFICACAO_PARES and c != ALVO and c not in TAXAS_DE_T]
 
 
 # ------------------------------------------------------------------------------------------- validação
@@ -79,8 +103,8 @@ def validar_pares(pares: pd.DataFrame) -> None:
 
     co = pares["co_entidade"]
     if not _texto(co):
-        p.append(f"co_entidade tem de ser texto (regra 9), veio {co.dtype}")
-    elif co.isna().any() or not co.astype(str).str.fullmatch(r"\d{8}").all():
+        p.append(f"co_entidade tem de ser texto (regra 9), veio {co.dtype} com valores não texto")
+    elif co.isna().any() or not co.str.fullmatch(r"\d{8}").all():
         p.append("co_entidade tem de ter 8 dígitos e nunca ficar vazio")
     for c in ("ano", "ano_alvo"):
         if not _inteiro(pares[c]):
@@ -92,29 +116,35 @@ def validar_pares(pares: pd.DataFrame) -> None:
     if pares.duplicated(CHAVE_PARES).any():
         p.append(f"{int(pares.duplicated(CHAVE_PARES).sum())} linhas repetem a chave {CHAVE_PARES}")
 
-    for c, pode_vazio in ((ALVO, False), (PERSISTENCIA, True)):
+    for c in (ALVO, PERSISTENCIA, *[t for t in TAXAS_DE_T if t in pares.columns]):
         s = pares[c]
-        if not pd.api.types.is_float_dtype(s):
-            p.append(f"{c} tem de ser número decimal, veio {s.dtype}")
+        if not _float64(s):
+            p.append(f"{c} tem de ser float64 (NaN para ausente), veio {s.dtype}")
             continue
-        if not pode_vazio and s.isna().any():
+        if c == ALVO and s.isna().any():
             p.append(f"{c} vazio em {int(s.isna().sum())} linhas: par sem desfecho não entra")
         if ((s < 0) | (s > 100)).any():
             p.append(f"{c} fora de [0, 100]")
 
     cols = preditores(pares)
-    proibidas = [c for c in cols if c.endswith("_t1") or "_zano" in c or c in NAO_PREDITORAS]
+    proibidas = [c for c in pares.columns if c.endswith("_t1") and c != ALVO or "_zano" in c or c in NAO_PREDITORAS]
     if proibidas:
-        p.append(f"colunas que não podem ser preditoras (alvo de t+1, _zano ou identificação): {proibidas}")
-    for trio in (TAXAS_T, TAXAS_TM1):
-        if all(c in cols for c in trio):
-            p.append(f"as três taxas {trio} juntas somam 100 (regra 6): tire uma")
+        p.append(f"colunas que não podem estar no pares.csv (alvo de t+1, _zano ou identificação): {proibidas}")
+    if all(c in cols for c in TRIO_COLINEAR):
+        p.append(f"{TRIO_COLINEAR} juntas são colineares (abandono_tm2 = abandono_tm1 − variação): tire uma")
+    if all(c in cols for c in PAR_RECONSTROI_TM1):
+        p.append(f"{PAR_RECONSTROI_TM1} juntas reconstroem o abandono de t−1 (regra 6): tire uma")
     for c in cols:
         s = pares[c]
-        if not (pd.api.types.is_numeric_dtype(s) or _texto(s)) or pd.api.types.is_bool_dtype(s):
-            p.append(f"preditor {c} tem de ser número ou categoria em texto, veio {s.dtype}")
-        elif s.isna().all():
+        if c == PERSISTENCIA:
+            continue                                                    # já conferida acima
+        if s.isna().all():
             p.append(f"preditor {c} está vazio em todas as linhas")
+        elif pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
+            if not _float64(s):
+                p.append(f"preditor numérico {c} tem de ser float64 (NaN para ausente), veio {s.dtype}")
+        elif not _texto(s):
+            p.append(f"preditor {c} tem de ser float64 ou categoria em texto, veio {s.dtype}")
 
     if p:
         raise ContratoInvalido("pares.csv", p)
@@ -143,8 +173,8 @@ def validar_importancias(imp: pd.DataFrame, preditores_pares: list[str] | None =
     if not imp["etapa"].isin(ETAPAS).all():
         p.append(f"etapa só pode ser {ETAPAS}")
     s = imp["importancia"]
-    if not pd.api.types.is_float_dtype(s) or not np.isfinite(s.to_numpy(dtype=float, na_value=np.nan)).all():
-        p.append("importancia tem de ser número decimal finito, sem vazios")
+    if not _float64(s) or not np.isfinite(s.to_numpy()).all():
+        p.append("importancia tem de ser float64 finito, sem vazios")
     if p:   # o resto depende dos tipos
         raise ContratoInvalido("importancias.csv", p)
 
@@ -158,12 +188,15 @@ def validar_importancias(imp: pd.DataFrame, preditores_pares: list[str] | None =
     sem_hist = imp[(imp["historico"] == 0) & imp["variavel"].isin(HISTORICO)]
     if not sem_hist.empty:
         p.append(f"modelo sem histórico com variável do histórico: {sorted(sem_hist['variavel'].unique())}")
+    de_t = sorted(set(imp["variavel"]) & set(TAXAS_DE_T))
+    if de_t:
+        p.append(f"taxas de t não são preditoras (não publicadas no começo de t+1): {de_t}")
     for chave, g in imp.groupby(GRUPO_MODELO):
         conjuntos = g.groupby("semente")["variavel"].agg(frozenset)
         if conjuntos.nunique() > 1:
             p.append(f"as sementes de {chave} não têm as mesmas variáveis")
     if preditores_pares is not None:
-        fora = sorted(set(imp["variavel"]) - set(preditores_pares))
+        fora = sorted(set(imp["variavel"]) - set(preditores_pares) - set(TAXAS_DE_T))
         if fora:
             p.append(f"variáveis que não são preditoras do pares.csv: {fora}")
 
@@ -172,20 +205,31 @@ def validar_importancias(imp: pd.DataFrame, preditores_pares: list[str] | None =
 
 
 # ------------------------------------------------------------------------------------------- leitura
-def ler_pares(caminho: str | Path) -> pd.DataFrame:
-    """Lê com os tipos do contrato: co_entidade e etapa como texto, anos inteiros, o resto como o pandas inferir."""
+def aplicar_tipos(pares: pd.DataFrame) -> pd.DataFrame:
+    """Os tipos do contrato: co_entidade, etapa e categorias como texto; anos int64; todo outro número float64."""
+    pares = pares.copy()
+    for c in pares.columns:
+        s = pares[c]
+        if c in ("ano", "ano_alvo"):
+            if not s.isna().any():
+                pares[c] = s.astype("int64")
+        elif c in ("co_entidade", "etapa") or not pd.api.types.is_numeric_dtype(s):
+            if _texto(s):
+                pares[c] = s.astype("string")
+        elif not pd.api.types.is_bool_dtype(s):
+            pares[c] = s.astype("float64")
+    return pares
+
+
+def ler_pares(caminho) -> pd.DataFrame:
+    """Lê com os tipos do contrato (`aplicar_tipos`) e valida. `co_entidade` é lido como texto desde o CSV."""
     pares = pd.read_csv(caminho, dtype={"co_entidade": "string", "etapa": "string"}, encoding="utf-8")
-    for c in ("ano", "ano_alvo"):
-        if c in pares.columns and not pares[c].isna().any():
-            pares[c] = pares[c].astype("int64")
-    for c in (ALVO, PERSISTENCIA):
-        if c in pares.columns and pd.api.types.is_integer_dtype(pares[c]):
-            pares[c] = pares[c].astype("float64")
+    pares = aplicar_tipos(pares)
     validar_pares(pares)
     return pares
 
 
-def ler_importancias(caminho: str | Path, preditores_pares: list[str] | None = None) -> pd.DataFrame:
+def ler_importancias(caminho, preditores_pares: list[str] | None = None) -> pd.DataFrame:
     imp = pd.read_csv(caminho, dtype={"algoritmo": "string", "recorte": "string", "etapa": "string",
                                       "variavel": "string"}, encoding="utf-8")
     if "importancia" in imp.columns and pd.api.types.is_integer_dtype(imp["importancia"]):

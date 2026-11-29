@@ -5,12 +5,15 @@ Serve para desenvolver e testar o resto do esqueleto (recortes, modelos, import�
 mesmo código rode depois nos pares reais, mas os valores são inventados e os efeitos são os que estão em
 `PLANTADAS`; nada que saia daqui diz alguma coisa sobre as escolas de Roraima.
 
-O desfecho é gerado assim, por escola e etapa, ano a ano:
+O abandono é uma série por escola e etapa, e o de t+1 é gerado assim:
 
-    abandono(t+1) = base_etapa + 0,5 · abandono(t) + 3 · [Rural] − 6 · dim_iib_prop(t) + ruído N(0, 2)
+    abandono(t+1) = base_etapa + 0,5 · abandono(t−1) + 3 · [Rural] − 6 · dim_iib_prop(t) + ruído N(0, 2)
 
-truncado em [0, 100] e com uma casa decimal, como o INEP publica. As outras colunas (`RUIDO`) são sorteadas sem
-nenhuma relação com o desfecho. Algumas têm vazios, para exercitar a imputação.
+truncado em [0, 100] e com uma casa decimal, como o INEP publica. O efeito do histórico vem do abandono de t−1, o
+último publicado quando a previsão de t+1 é feita (`contrato.PERSISTENCIA`). O `abandono_t` fica no arquivo, como
+no dataset, mas não é preditor (`contrato.TAXAS_DE_T`). As colunas de `RUIDO` são sorteadas sem nenhuma relação
+com o desfecho, e duas delas têm vazios, para exercitar a imputação. Os anos t vão até 2024, para que o teste final
+trancado (t = 2024 → 2025, issue #16) exista também no sintético.
 
 Uso:
     python -m experimentos.previsao_t1.sintetico                   # grava em experimentos/previsao_t1/saida/sintetico/
@@ -27,16 +30,17 @@ import pandas as pd
 from experimentos.previsao_t1 import contrato as C
 
 # As variáveis "verdadeiras" e o efeito plantado de cada uma no abandono de t+1 (pontos percentuais por unidade).
-PLANTADAS = {"abandono_t": 0.5, "localizacao": 3.0, "dim_iib_prop": -6.0}   # localizacao: efeito de Rural
-RUIDO = ("reprovacao_t", "dim_idp_prop", "idp_biblioteca", "iep_internet")
+PLANTADAS = {"abandono_tm1": 0.5, "localizacao": 3.0, "dim_iib_prop": -6.0}   # localizacao: efeito de Rural
+RUIDO = ("reprovacao_tm1", "dim_idp_prop", "idp_biblioteca", "iep_internet")
 BASE_ETAPA = {"AF": 6.0, "EM": 9.0}
 DP_RUIDO = 2.0
+AQUECIMENTO = 6          # anos gerados antes do primeiro t, para a série esquecer o valor inicial
 
 PASTA = Path(__file__).resolve().parent
 SAIDA_PADRAO = PASTA / "saida" / "sintetico"
 
 
-def gerar_pares(semente: int = 0, n_escolas: int = 120, anos=range(2009, 2024),
+def gerar_pares(semente: int = 0, n_escolas: int = 120, anos=range(2009, 2025),
                 etapas=C.ETAPAS, frac_em: float = 0.5, frac_vazios: float = 0.05) -> pd.DataFrame:
     """Uma linha por escola × ano t × etapa, com o desfecho de t+1 gerado pela fórmula do módulo."""
     rng = np.random.default_rng(semente)
@@ -45,35 +49,38 @@ def gerar_pares(semente: int = 0, n_escolas: int = 120, anos=range(2009, 2024),
     rural = rng.random(n_escolas) < 0.4
     oferece_em = rng.random(n_escolas) < frac_em
     infra0 = np.clip(rng.normal(0.75 - 0.25 * rural, 0.15), 0, 1)           # mais baixa nas rurais
+    todos = range(anos[0] - AQUECIMENTO, anos[-1] + 1)                       # anos t da série, com aquecimento
     linhas = []
     for e, cod in enumerate(codigos):
         for etapa in etapas:
             if etapa == "EM" and not oferece_em[e]:
                 continue
-            y = max(0.0, rng.normal(6.0, 3.0))                               # abandono do ano anterior ao 1º
-            for t in anos:
+            y = {t: max(0.0, round(rng.normal(6.0, 3.0), 1)) for t in (todos[0] - 1, todos[0])}
+            for t in todos:
                 iib = round(float(np.clip(infra0[e] + rng.normal(0, 0.05), 0, 1)) * 4) / 4   # 4 itens
-                y_t1 = (BASE_ETAPA[etapa] + PLANTADAS["abandono_t"] * y + PLANTADAS["localizacao"] * rural[e]
-                        + PLANTADAS["dim_iib_prop"] * iib + rng.normal(0, DP_RUIDO))
-                y_t1 = round(float(np.clip(y_t1, 0, 100)), 1)
+                y_t1 = (BASE_ETAPA[etapa] + PLANTADAS["abandono_tm1"] * y[t - 1]
+                        + PLANTADAS["localizacao"] * rural[e] + PLANTADAS["dim_iib_prop"] * iib
+                        + rng.normal(0, DP_RUIDO))
+                y[t + 1] = round(float(np.clip(y_t1, 0, 100)), 1)
+                ruido = {"reprovacao_tm1": round(float(np.clip(rng.normal(10, 5), 0, 100)), 1),
+                         "dim_idp_prop": rng.integers(0, 6) / 5,             # 5 itens
+                         "idp_biblioteca": float(rng.random() < 0.5),
+                         "iep_internet": float(rng.random() < 0.6)}
+                if t < anos[0]:
+                    continue
                 linhas.append({
                     "co_entidade": cod, "ano": t, "ano_alvo": t + 1, "etapa": etapa,
-                    C.ALVO: y_t1,
-                    "abandono_t": round(y, 1),
+                    C.ALVO: y[t + 1],
+                    "abandono_t": y[t],
+                    "abandono_tm1": y[t - 1],
                     "localizacao": "Rural" if rural[e] else "Urbana",
                     "dim_iib_prop": iib,
-                    "reprovacao_t": round(float(np.clip(rng.normal(10, 5), 0, 100)), 1),
-                    "dim_idp_prop": rng.integers(0, 6) / 5,                  # 5 itens
-                    "idp_biblioteca": float(rng.random() < 0.5),
-                    "iep_internet": float(rng.random() < 0.6),
+                    **ruido,
                 })
-                y = y_t1
     pares = pd.DataFrame(linhas)
-    pares["co_entidade"] = pares["co_entidade"].astype("string")
-    pares["etapa"] = pares["etapa"].astype("string")
-    pares["localizacao"] = pares["localizacao"].astype("string")
-    for c in ("reprovacao_t", "iep_internet"):                               # vazios só em ruído
+    for c in ("reprovacao_tm1", "iep_internet"):                             # vazios só em ruído
         pares.loc[rng.random(len(pares)) < frac_vazios, c] = np.nan
+    pares = C.aplicar_tipos(pares)
     C.validar_pares(pares)
     return pares
 
