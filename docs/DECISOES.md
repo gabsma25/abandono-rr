@@ -1124,3 +1124,27 @@ não usados no ajuste, em cada período de validação). Importância mede o uso
 sintéticos as variáveis plantadas ficam no topo, com e sem histórico, e o ruído perto de zero; com o desfecho
 embaralhado dentro do ano nenhuma variável tem importância clara; métricas iguais às do `modelos.py`; resultado
 determinístico. Nenhum dado real é lido.
+
+## 2026-11-28 — rodar.py da previsão de t+1: modos sintético, embaralhado e real bloqueado (issue #22)
+
+**Decisão (Gustavo).** `experimentos/previsao_t1/rodar.py` encadeia recortes → modelos → importâncias → rede →
+rankings, com três modos:
+- **Sintético:** pares do `sintetico.py` (#15). Confere se as variáveis plantadas ocupam o topo da importância média
+  de cada algoritmo × histórico. Recusa rodar se o sintético não tiver `abandono_tm1` (ajuste pedido no PR #24).
+- **Embaralhado:** pares reais (`--pares`, do `dados.py`, #17) com o desfecho de t+1 embaralhado dentro de cada
+  ano × etapa, 3 sementes de modelo. Um modelo "supera" a média do treino se o ganho médio sobre ela, em MAE ou
+  RMSE, passa de 3 erros-padrão entre recortes × etapas (com a média das sementes tirada antes). O limiar é 3, não 2,
+  porque são vários testes de uma vez: nos dados sintéticos, com 2 havia falso alarme em 1 de 8 rodadas.
+- **Real:** recusa rodar enquanto `PROTOCOLO_CONGELADO` for falso; só muda numa decisão registrada aqui.
+- Rede e rankings (#20, #21) rodam só se o `redes.py` existir; senão, aviso.
+
+**Por quê.** É o "pronto quando" da #22: as plantadas no topo no sintético, nenhum modelo acima da média do treino no
+embaralhado, e o real bloqueado até o protocolo. O teste final continua trancado pelo `recortes.py`.
+
+**Limitação a acompanhar.** Embaralhar dentro do ano mantém o nível de cada ano. Se o abandono mudar muito de um ano
+para outro, um modelo com histórico pode acompanhar esse nível e passar da média do treino sem que haja vazamento.
+Se isso acontecer com os pares reais, comparar também com a média do próprio ano antes de concluir qualquer coisa.
+
+**Evidência.** `testes/test_previsao_t1_rodar.py`: plantadas no topo, bloqueio sem `abandono_tm1`, embaralhamento só
+dentro de ano × etapa, nenhum modelo acima da média com o desfecho embaralhado, o verificador acusa com o desfecho
+verdadeiro, modo real recusado. Nenhum dado real é lido.

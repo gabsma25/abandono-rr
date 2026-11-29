@@ -23,6 +23,9 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `99_pipeline.py` perde o `--force`.
 
 ### Adicionado
+- `experimentos/previsao_t1/rodar.py` (issue #22): previsão de t+1 de ponta a ponta, modos sintético e
+  embaralhado, modo real bloqueado até o protocolo ser congelado (`docs/DECISOES.md`, 2026-11-28). Testes em
+  `testes/test_previsao_t1_rodar.py`.
 - `experimentos/previsao_t1/importancias.py` (issue #19): importância por permutação (ΔMAE) na validação de cada
   recorte, 5 sementes, no formato do `importancias.csv` do contrato; o `modelos.py` passa a tirar o `abandono_tm2`
   (redundância exata) de X (`docs/DECISOES.md`, 2026-11-27). Testes em `testes/test_previsao_t1_importancias.py`.
