@@ -23,6 +23,9 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `99_pipeline.py` perde o `--force`.
 
 ### Adicionado
+- `experimentos/previsao_t1/redes.py` (issue #20): a rede bipartida algoritmo–variável de cada recorte × etapa ×
+  histórico, como tabela de arestas (`redes.csv`), a partir do `importancias.csv` (`docs/DECISOES.md`,
+  2026-11-29). Testes em `testes/test_previsao_t1_redes.py`.
 - `experimentos/previsao_t1/` (issue #15): o `CONTRATO.md` dos arquivos `pares.csv` e `importancias.csv`, o
   `contrato.py` que o confere e o `sintetico.py`, que gera os dois com variáveis verdadeiras plantadas, sem ler
   dado real. A persistência é o `abandono_tm1`, e as taxas de t nunca são preditoras (`docs/DECISOES.md`, 2026-11-25). Testes em `testes/test_previsao_t1_contrato.py`.

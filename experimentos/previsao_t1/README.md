@@ -18,7 +18,11 @@ conhecidas, e só depois com os pares reais. O protocolo da execução real (ano
 
 ```bash
 python -m experimentos.previsao_t1.sintetico       # pares.csv e importancias.csv sintéticos em saida/sintetico/
+python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv
 ```
+
+O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
+das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele.
 
 O formato dos arquivos que passam de uma parte para a outra está em [`CONTRATO.md`](CONTRATO.md), e o
 `contrato.py` o confere.

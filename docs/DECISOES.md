@@ -1087,3 +1087,29 @@ certo. Nenhum dado real é lido.
   ser reconstruído pelas outras taxas.
 - **Ficam com a Gabriela, fora deste PR:** qual das taxas sai no `pares.csv` real (#17) e o uso, na validação, de
   anos de desfecho que já foram teste (regra 10; PROTOCOLO e revisão do #25).
+
+## 2026-11-29 — Rede bipartida algoritmo–variável por recorte (issue #20)
+
+**Decisão (João; revisão do Gustavo no pull request).** `experimentos/previsao_t1/redes.py` lê o `importancias.csv`
+e monta uma rede por recorte × etapa × histórico (AF e EM, com e sem histórico, são modelos diferentes). O peso da
+aresta algoritmo → variável sai, dentro de cada modelo, em três passos nesta ordem:
+1. média do ΔMAE nas sementes de permutação;
+2. média negativa truncada em zero;
+3. divisão pela soma do modelo, de modo que os pesos de cada algoritmo somam 1 (se a soma for 0, todos os pesos
+   ficam 0).
+
+**Por quê.** A issue pede normalizar dentro de algoritmo × recorte e truncar os negativos; a ordem e a forma da
+normalização não estavam escritas. Truncar depois da média evita que uma semente ruim zere uma variável que, em
+média, importa. Dividir pela soma dá a cada algoritmo um voto do mesmo tamanho, sem depender da escala do ΔMAE, que
+muda muito entre algoritmos. Todas as variáveis ficam na tabela, inclusive as de peso 0 (regra 7).
+
+**O `supera_persistencia` não filtra modelos.** Ele vai para a tabela só para ser reportado. Filtrar a rede por ele
+faria os anos de validação, que já foram teste, escolherem modelos (regra 10; ponto levantado pela Gabriela no
+PR #24).
+
+**Sem biblioteca de grafos.** A rede é uma tabela de arestas (`redes.csv`) com a função `matriz()` para a matriz de
+adjacência; não entra pacote novo no `requirements.txt`. A multiplex e o acoplamento ficam para a R2 completa.
+
+**Evidência.** `testes/test_previsao_t1_redes.py`, só com o `importancias.csv` sintético e tabelas pequenas feitas à
+mão: a ordem dos passos, a independência da escala e entre recortes, o `supera_persistencia` sem efeito nos pesos e
+as plantadas com os maiores pesos em todas as redes.
