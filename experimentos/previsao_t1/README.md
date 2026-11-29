@@ -19,6 +19,7 @@ conhecidas, e só depois com os pares reais. O protocolo da execução real (ano
 ```bash
 python -m experimentos.previsao_t1.sintetico       # pares.csv e importancias.csv sintéticos em saida/sintetico/
 python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv
+python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amostra.csv e colunas_pares.csv em saida/dados/
 ```
 
 O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
@@ -26,6 +27,9 @@ O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) n
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.
+
+O `dados.py` lê só o `dataset/escolas_rr_v0.2.0.csv` (versionado) e não calcula nada com o desfecho: tira as
+linhas sem `abandono_t1` e as colunas que o contrato recusa, com o motivo de cada uma.
 
 O formato dos arquivos que passam de uma parte para a outra está em [`CONTRATO.md`](CONTRATO.md), e o
 `contrato.py` o confere.
