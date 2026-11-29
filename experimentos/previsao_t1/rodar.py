@@ -6,7 +6,8 @@ Três modos:
   as plantadas ficam no topo das importâncias (e dos rankings, quando o `redes.py` existir). É o teste do método.
 - `embaralhado`: os pares reais (`--pares`, do `dados.py`, #17) com o desfecho de t+1 embaralhado dentro de cada
   ano × etapa. Não há o que prever: nenhum modelo pode superar a média do treino além da variação entre recortes e
-  sementes. É o controle negativo.
+  sementes. É o controle negativo. O `metricas.csv` tem todas as sementes de modelo; o `importancias.csv`, só a
+  primeira, para seguir o contrato (uma linha por semente de permutação).
 - `real`: **bloqueado** até o protocolo da previsão de t+1 ser congelado no `docs/PROTOCOLO.md`. Recusa rodar.
 
 As etapas de rede e rankings (`redes.py`, #20; rankings, #21) rodam só se os módulos existirem; se ainda não
@@ -159,13 +160,13 @@ def rodar_embaralhado(pares: pd.DataFrame, pasta: Path, sementes=SEMENTES_EMBARA
                       algoritmos=M.ALGORITMOS) -> dict:
     emb = embaralhar(pares, semente=0)
     recortes = R.gerar_recortes(emb["ano"].unique())
-    partes_met, partes_imp = [], []
+    partes_met, imp = [], None
     for s in sementes:
-        met, imp = I.rodar(emb, recortes, algoritmos=algoritmos, semente=s)
+        met, imp_s = I.rodar(emb, recortes, algoritmos=algoritmos, semente=s)
         partes_met.append(met)
-        partes_imp.append(imp.assign(semente_modelo=s))
+        if imp is None:
+            imp = imp_s     # importancias.csv segue o contrato (#15): só a primeira semente de modelo
     met = pd.concat(partes_met, ignore_index=True)
-    imp = pd.concat(partes_imp, ignore_index=True)
     ver = verificar_embaralhado(met, media_do_treino(emb, recortes))
     pasta.mkdir(parents=True, exist_ok=True)
     M.gravar(met, pasta / "metricas.csv")

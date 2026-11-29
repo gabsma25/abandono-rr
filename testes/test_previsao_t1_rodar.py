@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import rodar as X
 from testes.test_previsao_t1_modelos import _pares
 
@@ -72,10 +73,15 @@ def test_embaralhado_nenhum_modelo_supera_a_media(tmp_path, pares_grandes):
     res = X.rodar_embaralhado(pares_grandes, tmp_path, sementes=(0, 1), algoritmos=ALGS)
     assert res["ok"], res["verificacao"]
     assert (tmp_path / "verificacao.csv").exists()
+    # o importancias.csv segue o contrato: as colunas dele e nenhuma chave repetida
+    imp = res["importancias"]
+    assert imp.columns.tolist() == I.COLUNAS_IMPORTANCIAS
+    assert not imp.duplicated(["algoritmo", "historico", "recorte", "etapa", "semente", "variavel"]).any()
+    assert set(res["metricas"]["semente"]) == {0, 1}
 
 
 def test_com_o_desfecho_verdadeiro_o_verificador_acusa(pares_grandes):
-    from experimentos.previsao_t1 import importancias as I, recortes as R
+    from experimentos.previsao_t1 import recortes as R
     recortes = R.gerar_recortes(pares_grandes["ano"].unique())
     met, _ = I.rodar(pares_grandes, recortes, algoritmos=ALGS)
     ver = X.verificar_embaralhado(met, X.media_do_treino(pares_grandes, recortes))
