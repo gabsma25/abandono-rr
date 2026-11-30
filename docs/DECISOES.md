@@ -1049,6 +1049,91 @@ média das sementes. A tabela mostra as 10 primeiras, e a lista completa, com to
 `imp` (regra 7: todas reportadas, inclusive as nulas). É descrição do modelo, não causa, e não escolhe nem tira
 nenhuma coluna.
 
+## 2026-11-25 — Contratos `pares.csv` e `importancias.csv` (proposta da issue #15)
+
+**Decisão (João, proposta; aguarda a aprovação do Gustavo e da Gabriela no pull request).** As partes do
+esqueleto de previsão do ano seguinte (#16–#22) trocam dados por dois arquivos, descritos em
+`experimentos/previsao_t1/CONTRATO.md` e conferidos por `experimentos/previsao_t1/contrato.py`:
+- **`pares.csv`**, largo: uma linha por escola × ano t × etapa, com o alvo `abandono_t1` e uma coluna por
+  preditor, com os nomes do `dataset/DICIONARIO.md`. AF e EM no mesmo arquivo, pela coluna `etapa`.
+- **`importancias.csv`**, uma linha por modelo × recorte × etapa × semente × variável; as sementes não são
+  agregadas no arquivo, para que quem lê veja a variação entre elas.
+
+**Por quê.** Os formatos foram conversados pelos três, mas não ficaram escritos em lugar nenhum. O largo com os
+nomes do dataset é o desenho do `escolas_rr_v0.2.0.csv`, então o `dados.py` (#17) só une e filtra, e o mesmo
+código dos modelos roda nos pares sintéticos e nos reais. O validador transforma em erro as regras 5, 6, 8, 9 e
+11 do `CLAUDE.md` que dependem só do formato: nenhuma coluna de t+1 nem `_zano` entre os preditores, nunca as três
+taxas do mesmo ano juntas, `co_entidade` como texto, alvo nunca vazio.
+
+**Evidência.** `testes/test_previsao_t1_contrato.py`: os exemplos do `CONTRATO.md` passam no validador; o
+sintético segue o contrato, é reprodutível e recupera os efeitos plantados; cada violação é denunciada pelo motivo
+certo. Nenhum dado real é lido.
+
+**Revisão do PR #24 (Gustavo e Gabriela): o que mudou no contrato antes do merge.**
+- **A persistência passa a ser o `abandono_tm1`** (pedido do Gustavo). A previsão de t+1 é feita no começo de t+1,
+  quando o rendimento de t ainda não foi publicado (`docs/BASELINE.md`, seção 1; `docs/PROTOCOLO.md`, 4.1). As
+  taxas de t (`aprovacao_t`, `reprovacao_t`, `abandono_t`) podem ficar no arquivo, mas nunca são preditoras, e o
+  histórico passa a ser `abandono_tm1`, `abandono_tm2` e `variacao_abandono_defasada`, que nunca entram as três
+  juntas (colineares). O sintético planta o `abandono_tm1` e vai até t = 2024, para o teste final trancado do #16.
+  Fica igual ao que o `modelos.py` (#26) e o `rodar.py` (#28) já usam.
+- **Tipos: exceção declarada à regra 9** (item 1 da Gabriela). No `pares.csv`, todo número que não é ano é `float64`
+  com `NaN`, inclusive os indicadores 0/1, em vez de `Int8`/`Float64` nullable: o scikit-learn não aceita `pd.NA`.
+  Ausente continua ausente (regra 8). O `ler_pares` aplica os tipos e o validador os exige, então a docstring
+  passa a dizer a verdade. `co_entidade` e as categorias continuam texto.
+- **Texto de verdade** (item 2): uma coluna `object` com inteiros não passa mais por texto; vale para o
+  `co_entidade` e para as categorias.
+- **`aprovacao_tm1`** (itens 3 e 4): não existe no dataset v0.2.0. Fica no contrato como coluna futura, com a regra
+  de nunca entrar junto com `reprovacao_tm1`, e o comentário no `contrato.py` explica por que o abandono não pode
+  ser reconstruído pelas outras taxas.
+- **Ficam com a Gabriela, fora deste PR:** qual das taxas sai no `pares.csv` real (#17) e o uso, na validação, de
+  anos de desfecho que já foram teste (regra 10; PROTOCOLO e revisão do #25).
+
+## 2026-11-29 — Rede bipartida algoritmo–variável por recorte (issue #20)
+
+**Decisão (João; revisão do Gustavo no pull request).** `experimentos/previsao_t1/redes.py` lê o `importancias.csv`
+e monta uma rede por recorte × etapa × histórico (AF e EM, com e sem histórico, são modelos diferentes). O peso da
+aresta algoritmo → variável sai, dentro de cada modelo, em três passos nesta ordem:
+1. média do ΔMAE nas sementes de permutação;
+2. média negativa truncada em zero;
+3. divisão pela soma do modelo, de modo que os pesos de cada algoritmo somam 1 (se a soma for 0, todos os pesos
+   ficam 0).
+
+**Por quê.** A issue pede normalizar dentro de algoritmo × recorte e truncar os negativos; a ordem e a forma da
+normalização não estavam escritas. Truncar depois da média evita que uma semente ruim zere uma variável que, em
+média, importa. Dividir pela soma dá a cada algoritmo um voto do mesmo tamanho, sem depender da escala do ΔMAE, que
+muda muito entre algoritmos. Todas as variáveis ficam na tabela, inclusive as de peso 0 (regra 7).
+
+**O `supera_persistencia` não filtra modelos.** Ele vai para a tabela só para ser reportado. Filtrar a rede por ele
+faria os anos de validação, que já foram teste, escolherem modelos (regra 10; ponto levantado pela Gabriela no
+PR #24).
+
+**Sem biblioteca de grafos.** A rede é uma tabela de arestas (`redes.csv`) com a função `matriz()` para a matriz de
+adjacência; não entra pacote novo no `requirements.txt`. A multiplex e o acoplamento ficam para a R2 completa.
+
+**Evidência.** `testes/test_previsao_t1_redes.py`, só com o `importancias.csv` sintético e tabelas pequenas feitas à
+mão: a ordem dos passos, a independência da escala e entre recortes, o `supera_persistencia` sem efeito nos pesos e
+as plantadas com os maiores pesos em todas as redes.
+
+## 2026-11-29 — Rankings de variáveis: grau ponderado, Borda e média de posições (issue #21)
+
+**Decisão (João; revisão do Gustavo no pull request).** `experimentos/previsao_t1/rankings.py` lê o `redes.csv` e,
+para cada rede (recorte × etapa × histórico), ordena as variáveis de três formas, na mesma estrutura
+(`rankings.csv`, uma linha por rede × agregador × variável, com `valor` e `posicao`):
+- **grau ponderado**: a soma dos pesos da variável na rede (de 0 ao número de algoritmos);
+- **Borda**: cada algoritmo ordena as variáveis pelo peso e dá `n_variaveis − posição` pontos; soma dos pontos;
+- **média de posições**: a média, entre os algoritmos, da posição da variável.
+
+Pesos iguais num algoritmo dividem a posição média; na posição final, valores iguais ficam com a mesma posição. O
+`redes.rodar` grava os rankings junto com a rede, então o `rodar.py` (#22) os produz sem mudança.
+
+**Registro.** Numa rede, todos os algoritmos usam o mesmo X, e aí Borda e média de posições dão sempre a mesma
+ordem (os pontos de Borda são uma função linear da média). Eles só se separam com X diferentes entre algoritmos.
+Os dois ficam porque a issue pede os três; o grau ponderado é o único que olha o tamanho do peso. A GCMN e os
+rankings que juntam vários recortes ficam para a R1/R3 completas.
+
+**Evidência.** `testes/test_previsao_t1_rankings.py`: as contas de cada agregador numa rede feita à mão, os
+empates, a equivalência de Borda e média com o mesmo X e a separação com X diferentes, e o teste de sanidade da
+issue (as plantadas do sintético no topo dos três rankings, em todas as redes).
 ## 2026-11-27 — Recortes da previsão de t+1: janela expansiva, folga de 1 ano e teste final trancado (issue #16)
 
 **Decisão (Gustavo).** `experimentos/previsao_t1/recortes.py` divide os pares (`pares.csv`, #15) em treino e
