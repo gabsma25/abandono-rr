@@ -117,6 +117,11 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `OneHotEncoder`. Só texto da seção C do protocolo. O `README.md` pede Python 3.12 ou mais recente.
 
 ### Corrigido
+- **Previsão de t+1: o contrato é o portão único** (revisão dos PRs #25–#28). `modelos.py`, `importancias.py` e
+  `rodar.py` usam as constantes, a leitura, a gravação e os validadores do `contrato.py`. O `REDUNDANTES` sai, porque
+  a escolha das colunas é do `pares.csv`. O `merge` do modo embaralhado ganha `validate=` (regra 9). O sintético
+  confere também os rankings, e o embaralhado deixa de calcular permutações descartadas (`docs/DECISOES.md`,
+  2026-12-02).
 - `testes/test_fatores.py::test_sem_executar_nada_roda` usa uma pasta temporária: falhava em qualquer clone depois
   de as saídas do estudo de fatores serem versionadas (`c2b9adb`). Mergeado direto, sem revisão (`docs/DECISOES.md`,
   2026-11-18).

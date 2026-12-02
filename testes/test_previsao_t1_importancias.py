@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import recortes as R
@@ -45,7 +46,7 @@ def test_formato_do_contrato(resultado):
         assert conjuntos.nunique() == 1                         # completo por modelo
         assert g["supera_persistencia"].nunique() == 1
     sem = imp[imp["historico"] == 0]
-    assert not sem["variavel"].isin(M.HISTORICO).any()
+    assert not sem["variavel"].isin(C.HISTORICO).any()
     # supera_persistencia é o mesmo do metricas.csv
     junto = imp.drop_duplicates(grupo).merge(met, on=grupo, suffixes=("", "_met"))
     assert len(junto) == len(imp.drop_duplicates(grupo))
@@ -109,5 +110,12 @@ def test_deterministico(resultado):
 
 def test_grava(tmp_path, resultado):
     _, imp = resultado
-    out = M.gravar(imp, tmp_path / "importancias.csv")
+    out = C.gravar(imp, tmp_path / "importancias.csv")
     assert pd.read_csv(out).shape == imp.shape
+    C.ler_importancias(out, C.preditores(PARES))                    # relido, passa no contrato
+
+
+def test_sem_sementes_de_permutacao_so_metricas(resultado):
+    met, imp = I.rodar(PARES, RECORTES[:1], algoritmos=("ridge",), sementes_permutacao=())
+    assert imp.empty and imp.columns.tolist() == I.COLUNAS_IMPORTANCIAS
+    assert len(met) > 0
