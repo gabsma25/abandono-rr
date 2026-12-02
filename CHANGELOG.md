@@ -131,6 +131,10 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `test_base_atual_identica` compara o `IIE_zano` com tolerância de 1e-12.
 - `docs/PROTOCOLO.md`: os títulos do protocolo da Etapa 4 preservado descem dois níveis, sem mudar o texto
   (`testes/test_protocolo.py` confere contra o original).
+- **Referências ao `CLAUDE.md`** (issue #3): os comentários e textos impressos de `src/` e `testes/` que citavam a
+  numeração do projeto anterior (§3, regra 6 etc.) apontam para a regra certa do `CLAUDE.md` atual ou, quando o
+  assunto não tem regra aqui (§2.0, §2.3, §4, §6 e §7), para o `CLAUDE.md` antigo (abandono-escolar `878930f`).
+  Nenhum resultado muda.
 
 ### Pendências abertas
 - **Pipeline oficial 2019–2025 (TDI, ATU, IED) fora do núcleo.** Volta por pull request quando a meta M5

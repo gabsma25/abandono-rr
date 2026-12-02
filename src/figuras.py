@@ -1,4 +1,4 @@
-"""Funções de figura dos notebooks (CLAUDE.md §4: o notebook exibe, não calcula).
+"""Funções de figura dos notebooks (CLAUDE.md, regra 4: o notebook exibe, não calcula).
 
 Nenhuma função aqui calcula estatística: todas recebem colunas prontas de um
 CSV gerado por código. Padrão de figura (decisão da pesquisadora, 2026-11-03):
@@ -59,7 +59,8 @@ def conferir_ambiente(requirements: pathlib.Path,
 
     O kernel "python3" chama o "python" do PATH: sem o .venv ativado, cai no Python
     global (outras versões), mesmo com o jupyter lançado pelo .venv — visto em
-    2026-11-03. Os números e as figuras só valem no ambiente do .venv (CLAUDE.md §7).
+    2026-11-03. Os números e as figuras só valem no ambiente do .venv (§7 do
+    CLAUDE.md antigo, abandono-escolar `878930f`).
     """
     from importlib.metadata import version
 
