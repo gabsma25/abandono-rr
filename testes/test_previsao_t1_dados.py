@@ -2,8 +2,8 @@
 
 Lê o dataset versionado (`dataset/escolas_rr_v0.2.0.csv`) e confere que o `dados.py`:
   1. grava um `pares.csv` que segue o contrato (#15) e sobrevive a gravar e reler, byte a byte reprodutível;
-  2. não deixa entrar entre os preditores nenhuma coluna de t+1, nenhuma `_zano` nem as três taxas de t juntas;
-  3. copia os valores do dataset sem mudar nenhum (ausente continua ausente, regra 8) e fixa os tipos (regra 9);
+  2. não deixa entrar nenhuma coluna de t+1, nenhuma `_zano`, nenhuma taxa de t nem as três do histórico juntas;
+  3. copia os valores do dataset sem mudar nenhum (ausente continua ausente, regra 8) e usa os tipos do contrato;
   4. escolhe linhas e colunas sem olhar o valor do desfecho (regra 7);
   5. tem um fluxo da amostra que fecha a conta, etapa por etapa.
 Nenhum teste imprime ou compara estatística do desfecho.
@@ -58,15 +58,17 @@ def test_chave_unica_e_ano_alvo(pares):
 def test_nenhuma_coluna_de_t1_nem_zano_entre_os_preditores(pares):
     pred = C.preditores(pares)
     assert not [c for c in pred if c.endswith("_t1") or "_zano" in c or c in C.NAO_PREDITORAS]
-    assert not all(c in pred for c in C.TAXAS_T), "as três taxas de t juntas somam 100 (regra 6)"
+    assert not set(C.TAXAS_DE_T) & set(pares.columns), "taxas de t: não publicadas no começo de t+1"
+    assert not all(c in pred for c in C.HISTORICO), "as três do histórico juntas são colineares"
+    assert C.PERSISTENCIA in pred
 
 
 def test_colunas_fixadas_pelas_regras(dataset, pares):
-    """Toda explicativa do dicionário entra, menos as _zano e a aprovacao_t; nada fora do dicionário entra."""
+    """Toda explicativa do dicionário entra, menos as _zano, as taxas de t e o abandono_tm2; nada de fora entra."""
     col = D.colunas()
     assert col["coluna"].tolist() == dataset.columns.tolist()
     explicativas = set(col.loc[col["papel_no_dataset"] == "explicativa", "coluna"])
-    fora = {c for c in explicativas if "_zano" in c} | {D.TAXA_REDUNDANTE}
+    fora = {c for c in explicativas if "_zano" in c} | set(C.TAXAS_DE_T) | {D.HISTORICO_REDUNDANTE}
     assert set(C.preditores(pares)) == explicativas - fora
     assert set(col.loc[col["uso_no_pares"] == "preditora", "coluna"]) == set(C.preditores(pares))
     assert col["motivo"].str.strip().ne("").all()
@@ -74,21 +76,23 @@ def test_colunas_fixadas_pelas_regras(dataset, pares):
 
 # ------------------------------------------------------------------ 3. valores e tipos
 def test_valores_iguais_aos_do_dataset(dataset, pares):
-    """Cada célula do pares.csv é a do dataset na mesma chave: nada recalculado, ausente continua vazio."""
+    """Cada célula do pares.csv é a do dataset na mesma chave: nada recalculado, ausente continua vazio. Só o tipo
+    muda (contrato.aplicar_tipos)."""
     m = pares[C.CHAVE_PARES].merge(dataset, on=C.CHAVE_PARES, how="left", validate="1:1")
+    m = C.aplicar_tipos(m[pares.columns].astype({"ano": "int64", "ano_alvo": "int64"}))
     for c in pares.columns:
-        pd.testing.assert_series_equal(pares[c], m[c], check_dtype=False, check_names=False, obj=c)
+        pd.testing.assert_series_equal(pares[c], m[c], check_names=False, obj=c)
         assert pares[c].isna().sum() == m[c].isna().sum(), c
 
 
-def test_tipos_da_regra_9(pares):
-    assert pares["co_entidade"].dtype == "string"
-    for c in C.preditores(pares):
+def test_tipos_do_contrato(pares):
+    """Os tipos do contrato (exceção declarada à regra 9): números float64 com NaN, anos int64, texto como texto."""
+    assert pares["co_entidade"].dtype == "string" and pares["etapa"].dtype == "string"
+    assert pares["ano"].dtype == "int64" and pares["ano_alvo"].dtype == "int64"
+    for c in [C.ALVO, *C.preditores(pares)]:
         uni = D.UNIDADE[c]
-        if uni == "0/1":
-            assert pares[c].dtype == "Int8", c
-        elif uni in D.DECIMAL:
-            assert pares[c].dtype == "Float64", c
+        if uni == "0/1" or uni in D.DECIMAL:
+            assert pares[c].dtype == np.float64, c
         else:
             assert pares[c].dtype == "string", c
 

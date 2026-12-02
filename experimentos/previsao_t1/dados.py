@@ -20,13 +20,18 @@ treino, validação e teste final são dos recortes (`recortes.py`, #16), que tr
 **Colunas** (`colunas_pares.csv`, com o motivo de cada uma). As preditoras são as colunas de papel "explicativa" no
 `src/dataset.py` (as mesmas do `dataset/DICIONARIO.md`, regra 11), menos:
 - as `_zano`: padronizadas com todas as escolas do ano, o que a regra 5 proíbe fora do treino;
-- a `aprovacao_t`: o contrato exige o `abandono_t` e proíbe as três taxas de t juntas (somam 100, regra 6); a
-  aprovação é a que sai porque é a redundante pela identidade 100 − reprovação − abandono, critério de redundância
-  entre preditores (regra 7), não de relação com o desfecho.
-A lista é fixada pelas regras acima, sem olhar o desfecho; a escolha do X de cada modelo é do pipeline (#18) e do
-`docs/PROTOCOLO.md`.
+- as três taxas de t (`aprovacao_t`, `reprovacao_t`, `abandono_t`): o rendimento de t ainda não está publicado no
+  começo de t+1, quando a previsão é feita, e o contrato nunca as aceita como preditoras. Elas nem entram no
+  arquivo, para que nenhum X montado fora do `contrato.preditores` possa usá-las;
+- o `abandono_tm2`: é `abandono_tm1 − variacao_abandono_defasada` (redundância exata, `docs/PROTOCOLO.md`, 4.1), e
+  o contrato recusa as três juntas. Sai o `tm2`, como no 4.1. O critério é a identidade entre preditores (regra 7),
+  não a relação com o desfecho.
+A lista é fixada pelas regras acima, sem olhar o desfecho. Quais das restantes entram no X da execução real é do
+`docs/PROTOCOLO.md` (P1).
 
-**Tipos** (regra 9): `co_entidade` texto, indicadores 0/1 `Int8`, taxas e proporções `Float64`, categorias texto.
+**Tipos.** O dataset é lido com os tipos da regra 9 (`Int8`, `Float64`, texto); o `pares.csv` sai com os tipos do
+contrato (`contrato.aplicar_tipos`): números `float64` com `NaN` para ausente (exceção declarada à regra 9, porque o
+scikit-learn não aceita `pd.NA`), anos inteiros, `co_entidade` e categorias texto. Ausente continua ausente.
 
 Uso:
     python -m experimentos.previsao_t1.dados                  # grava em experimentos/previsao_t1/saida/dados/
@@ -51,8 +56,9 @@ UNIDADE = {c: uni for c, _, _, uni, _ in COLUNAS}
 TEXTO = ("categoria", "texto", "código")
 DECIMAL = ("% (0 a 100)", "pontos percentuais", "proporção (0 a 1)", "desvios-padrão")
 
-# A taxa de t que sai para o trio do contrato não ficar completo (regra 6; critério de redundância, regra 7).
-TAXA_REDUNDANTE = "aprovacao_t"
+# abandono_tm2 = abandono_tm1 − variacao_abandono_defasada: as três juntas são colineares, e o contrato as recusa.
+# Sai o tm2, como no docs/PROTOCOLO.md, 4.1 (redundância entre preditores, regra 7).
+HISTORICO_REDUNDANTE = "abandono_tm2"
 
 COLUNAS_FLUXO = ["etapa", "ordem", "passo", "motivo", "linhas_excluidas", "linhas", "escolas",
                  "linhas_rural", "linhas_urbana"]
@@ -93,9 +99,11 @@ def colunas() -> pd.DataFrame:
             uso, motivo = "fora", f"papel '{papel}' no dicionário: não é preditora (CONTRATO.md)"
         elif "_zano" in c:
             uso, motivo = "fora", "padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
-        elif c == TAXA_REDUNDANTE:
-            uso, motivo = "fora", ("as três taxas de t somam 100 (regra 6); sai a aprovação, redundante pela "
-                                   "identidade, critério de redundância (regra 7)")
+        elif c in C.TAXAS_DE_T:
+            uso, motivo = "fora", "dado de t, não publicado no começo de t+1: nunca é preditor (CONTRATO.md)"
+        elif c == HISTORICO_REDUNDANTE:
+            uso, motivo = "fora", ("abandono_tm1 − variacao_abandono_defasada: redundância exata entre preditores "
+                                   "(PROTOCOLO 4.1, regra 7); o contrato recusa as três juntas")
         else:
             uso, motivo = "preditora", "explicativa do dicionário, disponível até t"
         linhas.append({"coluna": c, "papel_no_dataset": papel, "uso_no_pares": uso, "motivo": motivo})
@@ -142,10 +150,11 @@ def fluxo(d: pd.DataFrame) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ pares
 def montar_pares(d: pd.DataFrame) -> pd.DataFrame:
-    """As linhas com desfecho e as colunas de identificação, alvo e preditoras, com os valores do dataset."""
+    """As linhas com desfecho e as colunas de identificação, alvo e preditoras, com os valores do dataset e os tipos
+    do contrato (números float64 com NaN; nenhum valor muda)."""
     usadas = colunas().query("uso_no_pares != 'fora'")["coluna"].tolist()
     pares = d.loc[_motivo_exclusao(d).isna(), usadas]
-    pares = pares.astype({"ano": "int64", "ano_alvo": "int64"})        # sem vazios depois do filtro
+    pares = C.aplicar_tipos(pares.astype({"ano": "int64", "ano_alvo": "int64"}))   # anos sem vazios após o filtro
     pares = pares.sort_values(C.CHAVE_PARES).reset_index(drop=True)
     C.validar_pares(pares)
     return pares
