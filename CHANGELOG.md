@@ -32,6 +32,18 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
 - `experimentos/previsao_t1/` (issue #15): o `CONTRATO.md` dos arquivos `pares.csv` e `importancias.csv`, o
   `contrato.py` que o confere e o `sintetico.py`, que gera os dois com variáveis verdadeiras plantadas, sem ler
   dado real. A persistência é o `abandono_tm1`, e as taxas de t nunca são preditoras (`docs/DECISOES.md`, 2026-11-25). Testes em `testes/test_previsao_t1_contrato.py`.
+- `experimentos/previsao_t1/rodar.py` (issue #22): previsão de t+1 de ponta a ponta, modos sintético e
+  embaralhado, modo real bloqueado até o protocolo ser congelado (`docs/DECISOES.md`, 2026-11-28). Testes em
+  `testes/test_previsao_t1_rodar.py`.
+- `experimentos/previsao_t1/importancias.py` (issue #19): importância por permutação (ΔMAE) na validação de cada
+  recorte, 5 sementes, no formato do `importancias.csv` do contrato; o `modelos.py` passa a tirar o `abandono_tm2`
+  (redundância exata) de X (`docs/DECISOES.md`, 2026-11-27). Testes em `testes/test_previsao_t1_importancias.py`.
+- `experimentos/previsao_t1/modelos.py` (issue #18): persistência, Ridge, Random Forest e duas MLPs, com e sem
+  histórico, ajustados só no treino de cada recorte; MAE, RMSE e R² em `metricas.csv` (`docs/DECISOES.md`,
+  2026-11-27). Testes em `testes/test_previsao_t1_modelos.py`.
+- `experimentos/previsao_t1/recortes.py` (issue #16): recortes da previsão de t+1 com janela expansiva, folga de
+  1 ano (o treino só usa desfechos já publicados na hora da previsão) e o teste final (t = 2024 → 2025) trancado
+  (`docs/DECISOES.md`, 2026-11-27). Testes em `testes/test_previsao_t1_recortes.py`.
 - `experimentos/selecao_grupos/01_inventario_colunas.py`: inventário das colunas do Censo de RR, 2007–2025, ano a
   ano (presença no layout, coleta no Brasil, preenchimento nas escolas em atividade, descrição do dicionário do
   INEP), com saídas em CSV e um `LEIA_ME.md` para outra pessoa ou IA propor os grupos de colunas; a pasta
