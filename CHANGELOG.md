@@ -6,9 +6,11 @@ A versão fica em `src/versao.py`, e o dataset leva a versão no nome do arquivo
 
 ## [Não lançado]
 
+## [0.2.0] — 2026-12-02
+
 Mudança de escopo: o projeto passa a estudar os fatores associados ao nível de abandono (`docs/DECISOES.md`,
 2026-11-14). O dataset ganha as dimensões de infraestrutura em proporção; as 44 colunas da v0.1.0 não mudam.
-Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no dia do merge no `main`.
+Versão em `src/versao.py`; tag `v0.2.0` no commit do merge deste lançamento no `main`.
 
 ### Mudado
 - **Pipeline em grupos de colunas** (`docs/DECISOES.md`, 2026-11-19): o `03_censo_features.py`, o
