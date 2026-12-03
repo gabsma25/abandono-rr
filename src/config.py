@@ -5,8 +5,8 @@ RAIZ = pathlib.Path(__file__).parent.parent
 DADOS = RAIZ / "dados"
 DOCS = RAIZ / "docs"
 
-# O estágio do dado define a pasta (CLAUDE.md §4). origem/, bruto/ e externo/
-# são somente leitura; só src/aquisicao.py cria arquivo nelas, e só o que falta.
+# O estágio do dado define a pasta (§4 do CLAUDE.md antigo, abandono-escolar `878930f`).
+# origem/, bruto/ e externo/ são somente leitura; só src/aquisicao.py cria arquivo nelas, e só o que falta.
 ORIGEM = DADOS / "origem"            # compactados como vieram da fonte
 BRUTO = DADOS / "bruto"              # extraído dos zips, nome original do INEP
 INTERIM = DADOS / "interim"          # transformado por este projeto
@@ -14,7 +14,7 @@ PROCESSADO = DADOS / "processado"    # saída final deste projeto
 EXTERNO = DADOS / "externo"          # dados de terceiros, não obteníveis do INEP
 MANIFEST = DADOS / "MANIFEST.csv"
 # Zips baixados ainda não conferidos e, em divergente/, todo arquivo cujo hash
-# não conferiu — nunca entram em origem/ ou bruto/ (CLAUDE.md §3, regra 1).
+# não conferiu — nunca entram em origem/ ou bruto/ (CLAUDE.md, regra 1).
 CACHE_DOWNLOAD = DADOS / "cache_download"
 DIVERGENTE = CACHE_DOWNLOAD / "divergente"
 
@@ -54,7 +54,8 @@ EXTRACAO_INDICADORES = DOCS / "extracao_indicadores.csv"
 # Documentação oficial que acompanha os microdados (não é dado).
 ORIGEM_DOC = ORIGEM / "doc"
 
-# Base longitudinal v1.0 entregue pelo orientador em 17/09/2026 (CLAUDE.md §2.3).
+# Base longitudinal v1.0 entregue pelo orientador em 17/09/2026
+# (§2.3 do CLAUDE.md antigo, abandono-escolar `878930f`).
 BASE_LONGITUDINAL_V1 = EXTERNO / "base_longitudinal_v1"
 
 _ANOS_DISPONIVEIS = sorted({ano for ano, _ in ARQUIVOS})
@@ -90,7 +91,7 @@ def caminho(ano: int, tabela: str) -> pathlib.Path:
     )
 
 
-# ── Tipagem obrigatória (CLAUDE.md §3, regra 6) ──────────────────────────
+# ── Tipagem obrigatória (CLAUDE.md, regra 9) ────────────────────────────
 # CO_ENTIDADE e CO_MUNICIPIO → str
 # IN_* e TP_* → pd.Int8Dtype()
 # QT_* → pd.Int32Dtype()
