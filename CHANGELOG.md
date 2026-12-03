@@ -46,6 +46,10 @@ Versão em `src/versao.py`; tag `v0.2.0` no commit do merge deste lançamento no
 - `experimentos/previsao_t1/recortes.py` (issue #16): recortes da previsão de t+1 com janela expansiva, folga de
   1 ano (o treino só usa desfechos já publicados na hora da previsão) e o teste final (t = 2024 → 2025) trancado
   (`docs/DECISOES.md`, 2026-11-27). Testes em `testes/test_previsao_t1_recortes.py`.
+- `experimentos/previsao_t1/dados.py` (issue #17): o `pares.csv` real a partir do dataset v0.2.0, com o
+  `fluxo_amostra.csv` (motivo de cada linha excluída, por etapa) e o `colunas_pares.csv` (uso e motivo de cada
+  coluna), em `saida/dados/`, fora do git (`docs/DECISOES.md`, 2026-11-29). Testes em
+  `testes/test_previsao_t1_dados.py`.
 - `experimentos/selecao_grupos/01_inventario_colunas.py`: inventário das colunas do Censo de RR, 2007–2025, ano a
   ano (presença no layout, coleta no Brasil, preenchimento nas escolas em atividade, descrição do dicionário do
   INEP), com saídas em CSV e um `LEIA_ME.md` para outra pessoa ou IA propor os grupos de colunas; a pasta

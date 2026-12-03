@@ -1233,3 +1233,47 @@ Se isso acontecer com os pares reais, comparar também com a média do próprio 
 **Evidência.** `testes/test_previsao_t1_rodar.py`: plantadas no topo, bloqueio sem `abandono_tm1`, embaralhamento só
 dentro de ano × etapa, nenhum modelo acima da média com o desfecho embaralhado, o verificador acusa com o desfecho
 verdadeiro, modo real recusado. Nenhum dado real é lido.
+
+## 2026-11-29 — Pares reais da previsão do ano seguinte a partir do dataset v0.2.0 (issue #17, D2a)
+
+**Decisão (Gabriela).** O `experimentos/previsao_t1/dados.py` gera o `pares.csv` real, no formato do
+`CONTRATO.md` (#15), direto do `dataset/escolas_rr_v0.2.0.csv`, que já tem uma linha por escola × ano t × etapa com
+o abandono de t+1. Não há junção nem recálculo: o módulo filtra linhas e colunas, aplica os tipos do contrato e
+grava.
+- **Linhas.** Entra a linha com `abandono_t1`. As outras saem por um de três motivos, contados por etapa no
+  `saida/dados/fluxo_amostra.csv`: o ano t+1 está depois do último ano do dataset (`desfecho_nao_publicado`); a
+  escola não aparece na base em t+1, e o dataset deixa `ano_alvo` vazio (`sem_registro_t1`); ou a escola aparece
+  em t+1 sem a taxa de abandono da etapa (`sem_abandono_t1`). O desfecho nunca é imputado, e nenhuma linha sai pelo
+  valor dele. Nenhum ano sai aqui: treino, validação e o teste final trancado (t = 2024) são do `recortes.py` (#16).
+- **Colunas.** As preditoras são as de papel "explicativa" do `src/dataset.py` (as do `dataset/DICIONARIO.md`),
+  menos:
+  - as cinco `_zano`, padronizadas com todas as escolas do ano (regra 5);
+  - as três taxas de t (`aprovacao_t`, `reprovacao_t`, `abandono_t`). O rendimento de t ainda não está publicado no
+    começo de t+1, e o contrato nunca as aceita como preditoras (revisão do PR #24). O contrato permite deixá-las
+    no arquivo para conferência, mas elas ficam de fora: assim, nenhum X montado sem o `contrato.preditores` pode
+    usá-las;
+  - o `abandono_tm2`, que é `abandono_tm1 − variacao_abandono_defasada` (redundância exata, `docs/PROTOCOLO.md`,
+    4.1). O contrato recusa as três juntas, e sai o `tm2`, como no 4.1. O critério é a identidade entre
+    preditores (regra 7), não a relação com o desfecho.
+
+  O motivo de cada coluna fica no `saida/dados/colunas_pares.csv`.
+- **Tipos.** O dataset é lido com os tipos da regra 9, e o `pares.csv` sai com os do contrato
+  (`contrato.aplicar_tipos`): números `float64` com `NaN`, a exceção declarada no contrato. Nenhum valor muda.
+- **O que fica para o protocolo (P1).** O arquivo ainda tem colunas que o PROTOCOLO 4.1 tirava por pertinência:
+  `rede_publica` (constante), os 18 itens de infraestrutura ao lado das dimensões e do `iie_prop`, e os
+  marcadores `infra_itens_completos` e `infra_fonte_artigo`. A lista do X da execução real é fixada no
+  `docs/PROTOCOLO.md` antes de rodar (regras 7 e 10); este módulo não a antecipa.
+
+**Por quê.** O esqueleto (#16–#22) precisa dos pares reais no mesmo formato dos sintéticos, para o modo
+`embaralhado` do `rodar.py` (#22). Copiar as células do dataset sem transformar nada mantém uma única fonte para
+cada valor, e a seleção por regras fixas, sem olhar o desfecho, segue as regras 5 a 8.
+
+**Evidência.** `testes/test_previsao_t1_dados.py`: o `pares.csv` segue o contrato, tem a chave única e é
+reprodutível byte a byte; nenhuma coluna `_t1` nem `_zano` entra entre os preditores, nenhuma taxa de t está no
+arquivo, e as três do histórico nunca entram juntas; cada célula é igual à do dataset na mesma chave, inclusive os
+vazios; os tipos são os do contrato; com
+outros valores no desfecho saem as mesmas linhas e colunas; e o fluxo fecha a conta etapa por etapa. Nenhum teste
+calcula estatística do desfecho.
+
+**Fica para depois (D2 completa).** O calendário de publicação de cada variável (`calendario_disponibilidade.csv`)
+e as ~100 variáveis novas da D1.
