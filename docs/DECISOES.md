@@ -1277,3 +1277,50 @@ calcula estatística do desfecho.
 
 **Fica para depois (D2 completa).** O calendário de publicação de cada variável (`calendario_disponibilidade.csv`)
 e as ~100 variáveis novas da D1.
+
+## 2026-12-10 — Série de janelas deslizantes da previsão de t+1: desenho, antes de rodar (issue #40, B4)
+
+**Decisão (Gustavo).** A série pedida na reunião de 03/12 ("treinar com 1, 2, 3… anos e prever o seguinte") é
+desenhada assim, antes de qualquer rodada (regra 10). A B0 (#36) pode incorporar estas decisões na seção F do
+`docs/PROTOCOLO.md`.
+
+1. **Janela deslizante sem o ano de intervalo (`folga=0`).** Para validar os pares de `ano` = t_v (desfecho de
+   t_v + 1), o treino usa os k anos t imediatamente anteriores: `ano` em [t_v − k, t_v − 1], ou seja,
+   `ano_alvo` ≤ t_v. É o "treinar com 1 ou mais anos e prever o próximo" que o grupo e o professor sempre usaram.
+   - **Ressalva.** O `recortes.py` (#16) usa `folga=1` por padrão porque o INEP só publica o rendimento de t durante
+     t + 1 (`docs/BASELINE.md`, seção 1). Com `folga=0`, o treino usa um desfecho que, na vida real, ainda não
+     estaria publicado na hora da previsão (o mesmo motivo de o `abandono_t` não entrar em X). Por isso a série é
+     relatada como série de janelas, não como a previsão que se faria de verdade. **A janela expansiva principal
+     não muda:** continua com `folga=1` e `MIN_ANOS_TREINO = 3`.
+2. **k = 1, 2, 3, 4, 5** anos na janela deslizante. O piso `MIN_ANOS_TREINO = 3` vale só para a expansiva.
+3. **Os mesmos anos de validação para todo k:** só os t_v em que a janela do maior k cabe inteira nos anos
+   disponíveis (o teste final, t = 2024, continua trancado). A lista é calculada pelo código a partir dos anos dos
+   pares, não digitada.
+4. **3 sementes de modelo** (0, 1, 2), como no modo embaralhado do `rodar.py`. As sementes de permutação continuam
+   as do `importancias.py`. Como no modo embaralhado, as métricas têm as 3 sementes e o `importancias.csv` (formato
+   do contrato, uma linha por semente de permutação) tem só a semente de modelo 0.
+5. **Saída separada da rede principal**, em `experimentos/previsao_t1/saida/sintetico/serie_janelas/`, para os
+   recortes deslizantes não entrarem na média da rede 4 × 7 da apresentação.
+
+**Onde roda.** Só no sintético (`sintetico.gerar_pares(0)`), onde as variáveis verdadeiras são conhecidas
+(`sintetico.PLANTADAS`). Nada com o desfecho real; dados reais, só no modo embaralhado, e não nesta rodada.
+
+**Pergunta da série.** O MAE muda com o tamanho da janela? As plantadas continuam no topo do grau ponderado em toda
+janela?
+
+**Resultado (rodada única de 2026-12-10).** `python -m experimentos.previsao_t1.serie_janelas`; saídas em
+`experimentos/previsao_t1/saida/sintetico/serie_janelas/` (fora do git; regeram com o mesmo comando). Os anos de
+validação saíram do código (`serie_janelas.csv`, coluna `ano_validacao`), os mesmos para todo k.
+- **As plantadas ficam no topo em toda janela.** Em todas as redes (cada k × t_v × etapa × histórico), as plantadas
+  presentes em X ocupam as primeiras posições do grau ponderado, já com k = 1 (`resumo_plantadas.csv`,
+  `plantadas_por_janela.csv`).
+- **O MAE cai com o tamanho da janela**, com o maior ganho de k = 1 para k = 2 e pouca mudança depois, em todos os
+  algoritmos (`resumo_mae.csv`, `mae_por_janela.png`). As MLPs são as mais sensíveis a janelas curtas: com poucos anos
+  de treino ficam acima da persistência, e a Ridge é a mais estável (o gerador é linear; ver a B3, hipótese 4).
+- **Com histórico**, Ridge e Random Forest superam a persistência na maior parte dos recortes em todo k; as MLPs, só
+  com janelas maiores. **Sem histórico**, os modelos ficam perto da persistência ou acima dela
+  (`fracao_supera_persistencia` no `resumo_mae.csv`).
+
+**Leitura.** No sintético, o ranking de variáveis da rede não depende do tamanho da janela; o erro depende, e janelas
+de 1 ano são as piores. Vale só para o sintético atual (cenário "fácil" da B0/B1): nos cenários mais parelhos da B1
+(#37) a série tem de ser repetida (B2, #38). Por causa da `folga=0`, não é a previsão que se faria de verdade.

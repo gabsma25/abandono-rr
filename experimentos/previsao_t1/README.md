@@ -24,6 +24,13 @@ python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amost
 
 O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
 
+```bash
+python -m experimentos.previsao_t1.serie_janelas   # série de janelas deslizantes no sintético (#40, B4)
+```
+
+A série treina com k = 1 a 5 anos (janela deslizante, `folga=0`) e grava em `saida/sintetico/serie_janelas/`,
+separada da rede principal; o desenho e a ressalva da `folga=0` estão no `docs/DECISOES.md` (2026-12-10).
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.

@@ -1,4 +1,4 @@
-"""Recortes da previsão do abandono de t+1: janela expansiva e teste final trancado (issue #16, M1a).
+"""Recortes da previsão do abandono de t+1: janela expansiva, janela deslizante e teste final trancado (#16, #40).
 
 Um recorte diz com que anos o modelo aprende (treino) e em que ano ele é avaliado (validação). Os pares são os do
 `pares.csv` (#15): uma linha por escola × ano t × etapa, com as variáveis até t e o abandono de t+1 (`ano_alvo`).
@@ -13,8 +13,16 @@ saído no começo de t_v + 1:
 `folga=0` (treino com `ano_alvo <= t_v`) existe só como análise de sensibilidade: usa um desfecho que ainda não
 estava publicado na hora da previsão, então é um **limite superior**, não a previsão que se faria de verdade.
 
-**Janela expansiva.** O treino começa sempre no primeiro ano disponível e ganha um ano a cada recorte. Só há recorte
-quando o treino tem pelo menos `MIN_ANOS_TREINO` anos. A janela deslizante fica para a versão completa.
+**Janela expansiva** (`gerar_recortes`, a principal). O treino começa sempre no primeiro ano disponível e ganha um
+ano a cada recorte. Só há recorte quando o treino tem pelo menos `MIN_ANOS_TREINO` anos.
+
+**Janela deslizante** (`gerar_recortes_deslizantes`, a série de janelas da issue #40, B4). Para cada tamanho k, o
+treino são os k anos t imediatamente antes do limite da folga: `ano` em [t_v − folga − k, t_v − folga − 1]. O padrão
+aqui é `folga=0` (`ano_alvo` <= t_v, "treinar com k anos e prever o seguinte"), decisão do Gustavo registrada no
+`docs/DECISOES.md` (2026-12-10) com a mesma ressalva acima: com `folga=0` o treino usa um desfecho que ainda não
+estava publicado na hora da previsão, então a série não é a previsão que se faria de verdade. Todos os k são
+validados nos mesmos anos: só os t_v em que a janela do maior k cabe inteira nos anos disponíveis. O
+`MIN_ANOS_TREINO` não vale para a deslizante (k começa em 1).
 
 **Teste final trancado.** O par t = `ANO_T_TESTE_FINAL` (2024, desfecho de 2025) é o teste final. Ele é descartado
 antes de qualquer conta e nunca aparece em recorte algum, nem no treino nem na validação; `dividir` levanta erro se
@@ -27,7 +35,7 @@ que sair dos recortes nesses anos é exploratório e não escolhe nada.
 O módulo não lê arquivo nenhum: trabalha só com o DataFrame que recebe e não o modifica.
 
 Uso:
-    python -m experimentos.previsao_t1.recortes            # imprime a tabela dos recortes de t = 2008 a 2024
+    python -m experimentos.previsao_t1.recortes            # imprime as tabelas dos recortes de t = 2008 a 2024
 """
 from __future__ import annotations
 
@@ -50,8 +58,8 @@ class RecorteInvalido(ValueError):
 
 @dataclass(frozen=True)
 class Recorte:
-    id: str                     # "expansiva_{t_v}", o mesmo identificador do importancias.csv (#15)
-    tipo: str                   # "expansiva"
+    id: str                     # "expansiva_{t_v}" ou "deslizante_k{k}_{t_v}": o `recorte` do importancias.csv (#15)
+    tipo: str                   # "expansiva" ou "deslizante"
     ano_validacao: int          # t_v: a validação usa os pares de ano = t_v (desfecho de t_v + 1)
     anos_treino: tuple[int, ...]
     folga: int
@@ -71,6 +79,36 @@ def gerar_recortes(anos, folga: int = FOLGA_PADRAO, min_anos_treino: int = MIN_A
         if len(treino) >= min_anos_treino:
             recortes.append(Recorte(id=f"expansiva_{t_v}", tipo="expansiva", ano_validacao=t_v,
                                     anos_treino=treino, folga=folga))
+    return recortes
+
+
+KS_PADRAO = (1, 2, 3, 4, 5)         # tamanhos da janela deslizante (docs/DECISOES.md, 2026-12-10)
+FOLGA_DESLIZANTE = 0                # idem: "treinar com k anos e prever o seguinte", com a ressalva da docstring
+
+
+def _janela(t_v: int, k: int, folga: int) -> tuple[int, ...]:
+    """Os k anos t imediatamente antes do limite da folga: o último tem `ano_alvo` = t_v − folga."""
+    return tuple(range(t_v - folga - k, t_v - folga))
+
+
+def gerar_recortes_deslizantes(anos, ks=KS_PADRAO, folga: int = FOLGA_DESLIZANTE) -> list[Recorte]:
+    """Os recortes da janela deslizante, em ordem de k e depois de `ano_validacao`.
+
+    Todos os k têm o mesmo conjunto de t_v: os anos disponíveis em que a janela do maior k cabe inteira (todos os
+    anos dela presentes). O teste final sai antes de qualquer conta, como na expansiva."""
+    if folga < 0:
+        raise ValueError("folga não pode ser negativa")
+    ks = sorted({int(k) for k in ks})
+    if not ks or ks[0] < 1:
+        raise ValueError("ks tem de ter ao menos um tamanho, e todo k tem de ser pelo menos 1")
+    disponiveis = sorted({int(a) for a in anos if int(a) < ANO_T_TESTE_FINAL})
+    presentes = set(disponiveis)
+    anos_validacao = [t_v for t_v in disponiveis if set(_janela(t_v, ks[-1], folga)) <= presentes]
+    recortes = [Recorte(id=f"deslizante_k{k}_{t_v}", tipo="deslizante", ano_validacao=t_v,
+                        anos_treino=_janela(t_v, k, folga), folga=folga)
+                for k in ks for t_v in anos_validacao]
+    for r in recortes:
+        _conferir(r)
     return recortes
 
 
@@ -121,9 +159,11 @@ def tabela_recortes(recortes: list[Recorte]) -> pd.DataFrame:
 
 
 def main() -> None:
-    tabela = tabela_recortes(gerar_recortes(range(2008, ANO_T_TESTE_FINAL + 1)))
+    anos = range(2008, ANO_T_TESTE_FINAL + 1)
     print(f"Recortes da janela expansiva, anos t de 2008 a {ANO_T_TESTE_FINAL} (o último é o teste final, trancado):")
-    print(tabela.to_string(index=False))
+    print(tabela_recortes(gerar_recortes(anos)).to_string(index=False))
+    print(f"\nRecortes da janela deslizante (k = {', '.join(map(str, KS_PADRAO))}, folga = {FOLGA_DESLIZANTE}):")
+    print(tabela_recortes(gerar_recortes_deslizantes(anos)).to_string(index=False))
 
 
 if __name__ == "__main__":
