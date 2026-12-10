@@ -1301,3 +1301,32 @@ plantadas no grau ponderado.
 **O que este diagnóstico não decide.** A configuração do RF não muda aqui. Trocá-la é decisão do Gustavo e do grupo e,
 se acontecer, vai para o `docs/PROTOCOLO.md` antes de qualquer rodada real, justificada pelo método (o padrão clássico
 do RF de regressão é 1/3 das variáveis por divisão), nunca por um resultado com dados reais (regras 7 e 10).
+
+**Resultado (rodada única de 2026-12-10).** Saídas em `experimentos/previsao_t1/saida/sintetico/diagnostico_rf/`
+(fora do git; regeram com `python -m experimentos.previsao_t1.diagnostico_rf`). Leitura, hipótese por hipótese:
+1. **`max_features=1.0` explica a concentração.** No AF com histórico, o RF atual dá ao `abandono_tm1` o maior peso
+   entre as quatro metodologias; com 1/3 esse peso cai abaixo do da Ridge e o da `localizacao` sobe
+   (`resumo_pesos.csv`, `pesos_rf.png`). O MAE de validação com 1/3 fica praticamente igual ao do RF atual: um pouco
+   menor em três das quatro combinações de etapa × histórico e um pouco maior no EM sem histórico
+   (`resumo_metricas.csv`). Mecanismo: com todas as colunas disponíveis em toda divisão, as árvores escolhem quase
+   sempre o `abandono_tm1` primeiro, e ele já carrega boa parte da informação das outras plantadas (hipótese 5).
+2. **O corte em zero e a normalização não criam a concentração.** Ela já está no ΔMAE antes do corte
+   (`importancia_media` no `resumo_pesos.csv`); o corte só zera variáveis de ruído com ΔMAE perto de zero
+   (`fracao_truncada`). A normalização deixa a concentração visível, porque cada algoritmo reparte um voto de 1.
+3. **Há sobreajuste, e ele é maior no RF.** A razão entre o MAE de validação e o de treino é a maior das metodologias
+   no RF atual e cai com 1/3; na Ridge fica perto de 1 (`razao_validacao_treino` no `resumo_metricas.csv`).
+4. **O gerador linear favorece a Ridge:** ela tem o menor MAE de validação com histórico (`resumo_metricas.csv`).
+   Fica registrado para a B1 (#37), que pode incluir um efeito não linear.
+5. **As plantadas são correlacionadas entre si no sintético:** o `abandono_tm1` correlaciona com Rural e com a
+   `dim_iib_prop`, e as duas entre si (`correlacoes_preditores.csv`, só preditores). A permutação divide a
+   importância entre elas, e o RF com todas as colunas fica com a que entra primeiro nas árvores.
+
+**O que não muda.** Nas redes 4 × 7, com qualquer das duas variantes do RF, as plantadas ocupam o topo do grau
+ponderado em todas as redes (`resumo_grau.csv`, `posicoes_plantadas.csv`): o sintoma muda o desenho do gráfico de um
+algoritmo, não o ranking da rede no sintético. Com 1/3 o RF também não fica "mais certo": ele passa a dar à
+`localizacao` mais peso que a Ridge.
+
+**O que fica para decidir (Gustavo e grupo).** Se o RF da execução real passa a usar `max_features=1/3` (o padrão
+clássico do RF de regressão). Se sim, a mudança vai para o `docs/PROTOCOLO.md` antes de qualquer rodada real,
+justificada pelo método, e nunca por um gráfico com dados reais (regras 7 e 10). Este diagnóstico não altera o
+`modelos.py`.
