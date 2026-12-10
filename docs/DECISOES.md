@@ -1277,3 +1277,27 @@ calcula estatística do desfecho.
 
 **Fica para depois (D2 completa).** O calendário de publicação de cada variável (`calendario_disponibilidade.csv`)
 e as ~100 variáveis novas da D1.
+
+## 2026-12-10 — Diagnóstico do Random Forest na previsão de t+1, só no sintético (issue #39, B3)
+
+**Sintoma (Gustavo).** No gráfico do top 20% por grau ponderado (AF, com histórico), o Random Forest dá quase todo o
+seu peso à 1ª variável (o abandono do ano anterior) e quase nada às seguintes; as outras três metodologias espalham.
+
+**Desenho, antes de rodar.** `experimentos/previsao_t1/diagnostico_rf.py`, só no sintético
+(`sintetico.gerar_pares(0)`), nos recortes expansivos do `recortes.py` (padrões do main), AF e EM, com e sem
+histórico, 3 sementes de modelo (0, 1, 2) e as sementes de permutação do `importancias.py`. Hipóteses, em ordem:
+1. `max_features=1.0` (padrão do scikit-learn, o que o `modelos.py` usa): toda divisão pode escolher qualquer coluna.
+   Compara-se com `max_features=1/3` trocando o parâmetro no pipeline (`pipe.set_params(m__max_features=...)`), sem
+   alterar o `modelos.py`. O `"sqrt"` não entra: com as 9 ou 10 colunas que o RF vê no sintético, dá as mesmas 3
+   colunas por divisão que 1/3;
+2. corte em zero + normalização dentro do algoritmo (`redes.py`): guarda-se o ΔMAE antes do corte ao lado do peso;
+3. sobreajuste: MAE no treino × na validação, RF × Ridge;
+4. gerador linear (o sintético favorece a Ridge por construção): não se testa aqui, fica para a B1 (#37);
+5. correlação entre plantadas (`dim_iib_prop` × Rural): correlação entre os preditores, sem o desfecho.
+
+Ridge e as duas MLPs entram sem mudança, para montar a rede 4 × 7 com cada variante do RF e ver a posição das
+plantadas no grau ponderado.
+
+**O que este diagnóstico não decide.** A configuração do RF não muda aqui. Trocá-la é decisão do Gustavo e do grupo e,
+se acontecer, vai para o `docs/PROTOCOLO.md` antes de qualquer rodada real, justificada pelo método (o padrão clássico
+do RF de regressão é 1/3 das variáveis por divisão), nunca por um resultado com dados reais (regras 7 e 10).
