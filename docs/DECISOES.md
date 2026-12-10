@@ -1307,3 +1307,20 @@ desenhada assim, antes de qualquer rodada (regra 10). A B0 (#36) pode incorporar
 
 **Pergunta da série.** O MAE muda com o tamanho da janela? As plantadas continuam no topo do grau ponderado em toda
 janela?
+
+**Resultado (rodada única de 2026-12-10).** `python -m experimentos.previsao_t1.serie_janelas`; saídas em
+`experimentos/previsao_t1/saida/sintetico/serie_janelas/` (fora do git; regeram com o mesmo comando). Os anos de
+validação saíram do código (`serie_janelas.csv`, coluna `ano_validacao`), os mesmos para todo k.
+- **As plantadas ficam no topo em toda janela.** Em todas as redes (cada k × t_v × etapa × histórico), as plantadas
+  presentes em X ocupam as primeiras posições do grau ponderado, já com k = 1 (`resumo_plantadas.csv`,
+  `plantadas_por_janela.csv`).
+- **O MAE cai com o tamanho da janela**, com o maior ganho de k = 1 para k = 2 e pouca mudança depois, em todos os
+  algoritmos (`resumo_mae.csv`, `mae_por_janela.png`). As MLPs são as mais sensíveis a janelas curtas: com poucos anos
+  de treino ficam acima da persistência, e a Ridge é a mais estável (o gerador é linear; ver a B3, hipótese 4).
+- **Com histórico**, Ridge e Random Forest superam a persistência na maior parte dos recortes em todo k; as MLPs, só
+  com janelas maiores. **Sem histórico**, os modelos ficam perto da persistência ou acima dela
+  (`fracao_supera_persistencia` no `resumo_mae.csv`).
+
+**Leitura.** No sintético, o ranking de variáveis da rede não depende do tamanho da janela; o erro depende, e janelas
+de 1 ano são as piores. Vale só para o sintético atual (cenário "fácil" da B0/B1): nos cenários mais parelhos da B1
+(#37) a série tem de ser repetida (B2, #38). Por causa da `folga=0`, não é a previsão que se faria de verdade.
