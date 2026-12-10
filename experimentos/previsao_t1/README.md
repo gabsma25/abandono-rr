@@ -24,6 +24,13 @@ python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amost
 
 O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
 
+```bash
+python -m experimentos.previsao_t1.diagnostico_rf  # diagnóstico do Random Forest no sintético (#39, B3)
+```
+
+O diagnóstico compara o RF do `modelos.py` (`max_features=1.0`) com `max_features=1/3`, sem mudar o `modelos.py`, e
+grava em `saida/sintetico/diagnostico_rf/`; o desenho e a leitura estão no `docs/DECISOES.md` (2026-12-10).
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.
