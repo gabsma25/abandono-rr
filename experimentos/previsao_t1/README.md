@@ -25,6 +25,17 @@ python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amost
 O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
 
 ```bash
+python -m experimentos.previsao_t1.rodar --modo sintetico   # inclui a rede 4 × 7 com gabarito e figuras (#41, R4)
+python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv \
+    --gabarito sintetico --figuras
+```
+
+Além do `redes.csv` e do `rankings.csv`, a rede grava o `redes_media.csv` (peso médio entre os recortes), o
+`graus.csv` (grau simples e grau ponderado de cada nó) e, só com gabarito, o `arestas.csv` (arestas observadas
+contra as esperadas, 4 × 3 com histórico e 4 × 2 sem). Com `--figuras`, a rede bipartida e o mapa de calor da rede
+média vão para `figuras/`.
+
+```bash
 python -m experimentos.previsao_t1.diagnostico_rf  # diagnóstico do Random Forest no sintético (#39, B3)
 ```
 
