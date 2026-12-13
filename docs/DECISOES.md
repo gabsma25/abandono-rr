@@ -1377,7 +1377,7 @@ validação saíram do código (`serie_janelas.csv`, coluna `ano_validacao`), os
 **Leitura.** No sintético, o ranking de variáveis da rede não depende do tamanho da janela; o erro depende, e janelas
 de 1 ano são as piores. Vale só para o sintético atual (cenário "fácil" da B0/B1): nos cenários mais parelhos da B1
 (#37) a série tem de ser repetida (B2, #38). Por causa da `folga=0`, não é a previsão que se faria de verdade.
- 
+
 ## 2026-12-11 — Graus, rede média e arestas contra o gabarito na rede dos dados simulados (issue #41, R4)
  
 **Decisão (João; revisão do Gustavo no pull request).** O `experimentos/previsao_t1/redes.py` ganha, sem mudar o
@@ -1495,4 +1495,33 @@ pendente do B0" da entrada de 2026-12-11.
  
 **Por quê.** É o que a F.10 atribui a esta issue. **Evidência.** `testes/test_previsao_t1_redes.py`, seção 7; a
 contagem da execução sintética sai do `arestas.csv`.
- 
+
+## 2026-12-13 — Série de janelas deslizantes refeita conforme F.8/F.9, antes de rodar (issue #40, B4)
+
+**Decisão (Gustavo).** Com a seção F do `docs/PROTOCOLO.md` no main (B0, #50), a série pedida em 2026-12-10 é refeita
+para seguir a F.8 e a F.9, antes de qualquer rodada (regra 10). A rodada de 2026-12-10, registrada acima, **não é
+apagada**: fica como execução anterior ao protocolo, agora lida como a sensibilidade de `folga=0` ("limite
+superior"), não como a previsão principal.
+
+1. **`folga=1` é a janela deslizante principal**, não mais `folga=0`. A F.8 define a regra de tempo da série como a
+   mesma da expansiva (`recortes.py`, `folga=1`): o treino só usa `ano_alvo` ≤ t_v − 1. A `folga=0` da rodada de
+   2026-12-10 usa um desfecho que ainda não estaria publicado na hora da previsão; ela continua rodando, mas só como
+   sensibilidade, numa pasta separada, rotulada "limite superior, não é a previsão que se faria de verdade".
+   Com `folga=1`, os anos de validação do sintético passam de 2014–2023 para **2015–2023** (calculado pelo código,
+   `recortes.gerar_recortes_deslizantes`).
+2. **Sementes da F.9**: geração 0–4 (cada uma gera o sintético inteiro e roda a cadeia completa), modelo 0 fixo,
+   permutação 0–4 (`importancias.SEMENTES_PERMUTACAO`) — no lugar das 3 sementes de modelo (0, 1, 2) da rodada
+   anterior. Para distinguir as redes de cada semente de geração sem mudar o `redes.py` nem o `rankings.py`, o
+   `recorte` de cada linha ganha o prefixo `g{semente}_`; é só um rótulo, a regra de tempo não muda.
+3. **Cenários**: *fácil* e *parelho* (F.3), não só o *fácil*. O *difícil* fica fora desta rodada: a F.3 deixa em
+   aberto o sinal do efeito não linear da `dim_iib_prop` (entrada de 2026-12-12, B1), e isso tem de ir primeiro para
+   o protocolo, antes de qualquer modelo nesse cenário.
+4. **Medidas**: além do MAE, RMSE e R² (descritivos, F-d), a série passa a reportar as medidas da F.6 (precisão,
+   cobertura, `plantadas_no_topo`, Spearman, `ordem_correta`), com a regra de aresta da F.5, por rede e resumidas por
+   k (`medidas_f6.csv`, `resumo_f6_por_k.csv`, módulo novo `acerto_metodo.py`, compartilhado com a B2).
+
+**Onde roda.** Só no sintético (`sintetico.gerar_pares`), nos cenários *fácil* e *parelho*. Nada com o desfecho real;
+dados reais só no modo embaralhado, e não nesta rodada.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção F (F.8, F.9); `testes/test_previsao_t1_recortes.py` e
+`testes/test_previsao_t1_serie_janelas.py`, atualizados para `FOLGA_DESLIZANTE=1` e para as sementes de geração.

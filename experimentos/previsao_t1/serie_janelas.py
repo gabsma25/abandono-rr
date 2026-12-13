@@ -1,56 +1,73 @@
 """Série de janelas deslizantes da previsão de t+1 no sintético: treina com k anos e prevê o seguinte (issue #40, B4).
 
 Pergunta: no sintético, onde as variáveis verdadeiras são conhecidas (`sintetico.PLANTADAS`), o MAE muda com o
-tamanho da janela de treino? As plantadas continuam no topo do grau ponderado em toda janela?
+tamanho da janela de treino? As plantadas continuam no topo do grau ponderado em toda janela, e como mudam as
+medidas de acerto do método (F.6) com k?
 
-Desenho (decisões do Gustavo, `docs/DECISOES.md`, 2026-12-10, registradas antes de rodar):
-- recortes de `recortes.gerar_recortes_deslizantes`: k = 1 a 5 anos, `folga=0` (treino com `ano_alvo` <= t_v), os
-  mesmos t_v para todo k (só os em que a janela do maior k cabe), teste final trancado. **Ressalva:** com `folga=0` o
-  treino usa um desfecho que ainda não estaria publicado na hora da previsão; a série não é a previsão de verdade;
-- os 4 algoritmos do `modelos.py` × com e sem histórico × AF e EM × 3 sementes de modelo (0, 1, 2), cada modelo
-  avaliado e permutado numa passada pelo `importancias.rodar`;
-- como no modo embaralhado do `rodar.py`, o `importancias.csv` (formato do contrato) tem só a semente de modelo 0;
-  as sementes 1 e 2 entram só nas métricas;
-- só o sintético `sintetico.gerar_pares(0)`. Nenhum dado real é lido.
+Desenho (`docs/PROTOCOLO.md`, F.8 e F.9; `docs/DECISOES.md`, 2026-12-10 e 2026-12-13):
+- recortes de `recortes.gerar_recortes_deslizantes`: k = 1 a 5 anos, com a regra de tempo da expansiva
+  (`folga=1` por padrão). `folga=0` existe só como sensibilidade, rotulada **limite superior**: usa um desfecho
+  que ainda não estaria publicado na hora da previsão, então não é a previsão que se faria de verdade. Os mesmos
+  t_v para todo k (só os em que a janela do maior k cabe), teste final trancado;
+- **sementes (F.9):** geração 0 a 4 (cada uma gera o sintético inteiro e roda a cadeia completa), modelo 0 fixo,
+  permutação 0 a 4 (`importancias.SEMENTES_PERMUTACAO`). Para distinguir as redes de cada semente de geração sem
+  mudar o `redes.py` nem o `rankings.py`, o `recorte` de cada linha ganha o prefixo `g{semente}_`
+  (`gN_deslizante_kK_T_V`); é só um rótulo, a regra de tempo não muda;
+- os 4 algoritmos do `modelos.py` × com e sem histórico × AF e EM, em cada semente de geração;
+- o cenário (`sintetico.gerar_pares(cenario=...)`, F.3): a série roda no *fácil* e no *parelho* (issue #40);
+  o *difícil* fica fora por decisão do grupo, registrada no `docs/DECISOES.md`;
+- **medidas da F.6**, com a regra de aresta da F.5 (`acerto_metodo.medidas`): precisão, cobertura,
+  `plantadas_no_topo`, Spearman e `ordem_correta`, por rede (semente de geração × k × t_v × etapa × histórico) e
+  resumidas por k. O MAE, o RMSE e o R² (`serie_janelas.csv`) são descritivos (F-d). Nenhuma métrica de nenhum
+  desfecho real entra aqui;
+- só o sintético (`sintetico.gerar_pares`). Nenhum dado real é lido.
 
-Saídas em `experimentos/previsao_t1/saida/sintetico/serie_janelas/` (fora do git, separadas da rede principal):
-- `serie_janelas.csv`: uma linha por k × t_v × etapa × algoritmo × histórico × semente, com MAE, RMSE, R², MAE da
-  persistência e `supera_persistencia`;
-- `importancias.csv`, `redes.csv`, `rankings.csv`: os do `importancias.py`, `redes.py` e `rankings.py`, só com os
-  recortes deslizantes;
-- `plantadas_por_janela.csv`: a posição de cada plantada no grau ponderado de cada rede (k × t_v × etapa ×
-  histórico) e se as plantadas presentes ocupam as primeiras posições;
-- `resumo_plantadas.csv`: por k × etapa × histórico, em quantas redes as plantadas ficaram no topo;
-- `resumo_mae.csv` e `mae_por_janela.png`: MAE médio (entre t_v e sementes) por k, um painel por algoritmo, AF e EM
-  separados, com a persistência como referência.
+Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/serie_janelas/` (folga = 1) ou
+`.../serie_janelas_folga0_limite_superior/` (folga = 0), fora do git:
+- `serie_janelas.csv`: uma linha por k × semente de geração × t_v × etapa × algoritmo × histórico, com MAE, RMSE,
+  R², MAE da persistência e `supera_persistencia`;
+- `importancias.csv`, `redes.csv`, `rankings.csv`, `graus.csv`, `redes_media.csv`, `arestas.csv`: os do
+  `importancias.py`, `redes.py` (#20, #41), com o `recorte` prefixado pela semente de geração;
+- `medidas_f6.csv`: as medidas da F.6 por rede (semente de geração × k × t_v × etapa × histórico);
+- `resumo_f6_por_k.csv`: as medidas da F.6 resumidas por k × etapa × histórico (fração com plantadas no topo,
+  Spearman e cobertura e precisão medianos);
+- `plantadas_por_janela.csv`: a posição de cada plantada no grau ponderado de cada rede;
+- `resumo_plantadas.csv` e `resumo_mae.csv`/`mae_por_janela.png`: resumos por k × etapa × histórico, com a
+  persistência como referência.
 
 Uso:
-    python -m experimentos.previsao_t1.serie_janelas                    # rodada completa (dezenas de minutos)
-    python -m experimentos.previsao_t1.serie_janelas --saida PASTA --ks 1 2 --sementes 0 --algoritmos ridge
+    python -m experimentos.previsao_t1.serie_janelas
+        # roda tudo: fácil e parelho, folga 1 (principal) e folga 0 (sensibilidade) — dezenas de minutos ou mais
+    python -m experimentos.previsao_t1.serie_janelas --cenario facil --folga 1     # uma combinação só
+    python -m experimentos.previsao_t1.serie_janelas --saida PASTA --ks 1 2 --sementes-geracao 0 --algoritmos ridge
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import re
 import sys
 import time
 from pathlib import Path
 
 import pandas as pd
 
+from experimentos.previsao_t1 import acerto_metodo as AM
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
-from experimentos.previsao_t1 import rankings as RK
 from experimentos.previsao_t1 import recortes as R
 from experimentos.previsao_t1 import redes as RD
 from experimentos.previsao_t1 import sintetico as S
 
-PASTA_SAIDA = M.SAIDA_PADRAO / "sintetico" / "serie_janelas"
-SEMENTES_MODELO = (0, 1, 2)
-SEMENTE_PARES = 0
-COLUNAS_SERIE = ["k", "ano_validacao", "recorte", "etapa", "algoritmo", "historico", "semente", "n_treino",
+PASTA_SINTETICO = M.SAIDA_PADRAO / "sintetico"
+SEMENTES_GERACAO = tuple(range(5))             # F.9
+SEMENTE_MODELO = 0                             # F.9
+CENARIOS_PRINCIPAIS = ("facil", "parelho")     # issue #40: o difícil fica fora (docs/DECISOES.md)
+FOLGA_SENSIBILIDADE = 0
+COLUNAS_SERIE = ["k", "semente_geracao", "ano_validacao", "recorte", "etapa", "algoritmo", "historico", "n_treino",
                  "n_validacao", "n_preditores", "mae", "rmse", "r2", "mae_persistencia", "supera_persistencia"]
-COLUNAS_PLANTADAS = ["k", "ano_validacao", "recorte", "etapa", "historico", "variavel", "grau_ponderado", "posicao",
-                     "n_plantadas_na_rede", "plantadas_no_topo"]
+COLUNAS_PLANTADAS = ["k", "semente_geracao", "ano_validacao", "recorte", "etapa", "historico", "variavel",
+                     "grau_ponderado", "posicao", "n_plantadas_na_rede", "plantadas_no_topo"]
 
 # Cores (paleta validada: categóricas 1 e 2; tinta e grade neutras).
 COR_HIST = {1: "#257de0", 0: "#f47230"}
@@ -58,51 +75,55 @@ ROTULO_HIST = {1: "com histórico", 0: "sem histórico"}
 TINTA, TINTA_2, GRADE, EIXO = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 
+def pasta_padrao(cenario: str, folga: int = R.FOLGA_DESLIZANTE) -> Path:
+    sufixo = "serie_janelas" if folga == R.FOLGA_DESLIZANTE else "serie_janelas_folga0_limite_superior"
+    return PASTA_SINTETICO / cenario / sufixo
+
+
 def _k(recorte_id: str) -> int:
-    return int(recorte_id.split("_")[1][1:])            # "deslizante_k3_2016" -> 3
+    return int(re.search(r"_k(\d+)_", recorte_id).group(1))         # "g0_deslizante_k3_2016" -> 3
 
 
-def rodar_serie(pares: pd.DataFrame, ks=R.KS_PADRAO, sementes=SEMENTES_MODELO, algoritmos=M.ALGORITMOS,
+def _g(recorte_id: str) -> int:
+    return int(recorte_id.split("_", 1)[0][1:])                     # "g0_deslizante_k3_2016" -> 0
+
+
+def rodar_serie(cenario: str, ks=R.KS_PADRAO, folga: int = R.FOLGA_DESLIZANTE, sementes_geracao=SEMENTES_GERACAO,
+                semente_modelo: int = SEMENTE_MODELO, algoritmos=M.ALGORITMOS, n_escolas: int = 120,
                 log=print) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(serie, importancias): as métricas de todas as sementes e as importâncias da primeira semente de modelo."""
-    recortes = R.gerar_recortes_deslizantes(pares["ano"].unique(), ks=ks)
-    if not recortes:
-        raise ValueError("nenhum recorte deslizante com esses anos e esses k")
+    """(serie, importancias): uma semente de geração por vez; o `recorte` ganha o prefixo `g{semente}_`."""
     partes_met, partes_imp, t0 = [], [], time.time()
-    for i, s in enumerate(sementes):
-        for j, r in enumerate(recortes, 1):
-            if i == 0:                                  # primeira semente: métricas + permutação numa passada
-                met, imp = I.rodar(pares, [r], algoritmos=algoritmos, semente=s)
-                partes_imp.append(imp)
-            else:                                       # demais sementes: só as métricas
-                met = M.avaliar(pares, [r], algoritmos=algoritmos, semente=s)
-            partes_met.append(met)
-            log(f"  semente {s}  {j:>3}/{len(recortes)}  {r.id:<22} {time.time() - t0:7.0f} s")
+    for i, g in enumerate(sementes_geracao, 1):
+        pares = S.gerar_pares(g, n_escolas=n_escolas, cenario=cenario)
+        recortes = R.gerar_recortes_deslizantes(pares["ano"].unique(), ks=ks, folga=folga)
+        if not recortes:
+            raise ValueError(f"nenhum recorte deslizante com esses anos, ks e folga (cenario={cenario})")
+        recortes = [dataclasses.replace(r, id=f"g{g}_{r.id}") for r in recortes]
+        met, imp = I.rodar(pares, recortes, algoritmos=algoritmos, semente=semente_modelo)
+        met = met[met["algoritmo"] != "persistencia"].copy()
+        met.insert(0, "semente_geracao", g)
+        partes_met.append(met)                  # imp fica no formato do contrato: a semente de geração só no `recorte`
+        partes_imp.append(imp)
+        log(f"  cenario={cenario} folga={folga}  semente de geração {g}  ({i}/{len(sementes_geracao)})  "
+            f"{time.time() - t0:7.0f} s")
     met = pd.concat(partes_met, ignore_index=True)
-    serie = met[met["algoritmo"] != "persistencia"].copy()
-    serie["k"] = serie["recorte"].map(_k).astype("int64")
-    serie = serie.sort_values(["k", "ano_validacao", "etapa", "algoritmo", "historico", "semente"],
-                              ascending=[True, True, True, True, False, True])
+    met["k"] = met["recorte"].map(_k).astype("int64")
+    met = met.sort_values(["k", "semente_geracao", "ano_validacao", "etapa", "algoritmo", "historico"],
+                          ascending=[True, True, True, True, True, False])
     imp = pd.concat(partes_imp, ignore_index=True)
-    return serie[COLUNAS_SERIE].reset_index(drop=True), imp
+    return met[COLUNAS_SERIE].reset_index(drop=True), imp
 
 
-def plantadas_por_janela(rankings: pd.DataFrame, plantadas=tuple(S.PLANTADAS)) -> pd.DataFrame:
-    """A posição de cada plantada no grau ponderado de cada rede e se as presentes ocupam o topo."""
-    g = rankings[rankings["agregador"] == "grau_ponderado"].copy()
-    g["k"] = g["recorte"].map(_k).astype("int64")
-    linhas = []
-    for (rec, etapa, hist), rede in g.groupby(["recorte", "etapa", "historico"]):
-        presentes = rede[rede["variavel"].isin(plantadas)]
-        n = len(presentes)
-        no_topo = int((presentes["posicao"] <= n).all() and (rede["posicao"] <= n).sum() == n)
-        for _, v in presentes.iterrows():
-            linhas.append({"k": v["k"], "ano_validacao": v["ano_validacao"], "recorte": rec, "etapa": etapa,
-                           "historico": hist, "variavel": v["variavel"], "grau_ponderado": v["valor"],
-                           "posicao": v["posicao"], "n_plantadas_na_rede": n, "plantadas_no_topo": no_topo})
-    out = pd.DataFrame(linhas, columns=COLUNAS_PLANTADAS)
-    return out.sort_values(["k", "ano_validacao", "etapa", "historico", "posicao"],
-                           ascending=[True, True, True, False, True]).reset_index(drop=True)
+def plantadas_por_janela(graus: pd.DataFrame, redes: pd.DataFrame, plantadas=tuple(S.PLANTADAS)) -> pd.DataFrame:
+    """A posição de cada plantada no grau ponderado de cada rede e se as presentes ocupam o topo (F.5)."""
+    pos = AM.posicoes_plantadas(graus, plantadas)
+    pos["k"] = pos["recorte"].map(_k).astype("int64")
+    pos["semente_geracao"] = pos["recorte"].map(_g).astype("int64")
+    ar = RD.arestas(redes, plantadas)[["recorte", "etapa", "historico", "plantadas_no_topo"]]
+    out = pos.merge(ar, on=["recorte", "etapa", "historico"], how="left", validate="many_to_one")
+    out = out.assign(ano_validacao=out["recorte"].map(lambda r: int(r.rsplit("_", 1)[-1])))
+    return out[COLUNAS_PLANTADAS].sort_values(["k", "semente_geracao", "ano_validacao", "etapa", "historico", "posicao"],
+                                              ascending=[True, True, True, True, False, True]).reset_index(drop=True)
 
 
 def resumo_plantadas(pl: pd.DataFrame) -> pd.DataFrame:
@@ -116,14 +137,22 @@ def resumo_plantadas(pl: pd.DataFrame) -> pd.DataFrame:
 
 
 def resumo_mae(serie: pd.DataFrame) -> pd.DataFrame:
-    """MAE médio por k × etapa × algoritmo × histórico (média entre t_v e sementes), com a persistência ao lado."""
+    """MAE médio por k × etapa × algoritmo × histórico (média entre t_v e sementes de geração), com a persistência."""
     return (serie.groupby(["k", "etapa", "algoritmo", "historico"], as_index=False)
             .agg(n=("mae", "size"), mae_medio=("mae", "mean"), mae_dp=("mae", "std"),
                  mae_persistencia_medio=("mae_persistencia", "mean"),
                  fracao_supera_persistencia=("supera_persistencia", "mean")))
 
 
-def grafico(res: pd.DataFrame, caminho: Path) -> Path:
+def resumo_f6_por_k(medidas: pd.DataFrame) -> pd.DataFrame:
+    """As medidas da F.6 (`acerto_metodo.medidas`) resumidas por k × etapa × histórico."""
+    return (medidas.groupby(["k", "etapa", "historico"], as_index=False)
+            .agg(n_redes=("plantadas_no_topo", "size"), fracao_plantadas_no_topo=("plantadas_no_topo", "mean"),
+                 spearman_mediano=("spearman", "median"), cobertura_mediana=("cobertura", "median"),
+                 precisao_mediana=("precisao", "median")))
+
+
+def grafico(res: pd.DataFrame, caminho: Path, rotulo_folga: str) -> Path:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -134,13 +163,13 @@ def grafico(res: pd.DataFrame, caminho: Path) -> Path:
     fig, eixos = plt.subplots(len(etapas), len(algoritmos), figsize=(3.2 * len(algoritmos) + 0.6, 3.0 * len(etapas) + 1.2),
                               sharex=True, sharey="row", squeeze=False)
     for i, etapa in enumerate(etapas):
-        re = res[res["etapa"] == etapa]
-        pers = re.groupby("k")["mae_persistencia_medio"].mean()
+        re_ = res[res["etapa"] == etapa]
+        pers = re_.groupby("k")["mae_persistencia_medio"].mean()
         for j, alg in enumerate(algoritmos):
             ax = eixos[i][j]
             ax.plot(pers.index, pers.values, color=TINTA_2, lw=1.5, ls=(0, (4, 3)), zorder=1)
             for hist in (1, 0):
-                d = re[(re["algoritmo"] == alg) & (re["historico"] == hist)].sort_values("k")
+                d = re_[(re_["algoritmo"] == alg) & (re_["historico"] == hist)].sort_values("k")
                 ax.plot(d["k"], d["mae_medio"], color=COR_HIST[hist], lw=2, marker="o", ms=5,
                         markeredgecolor="white", markeredgewidth=1.2, zorder=3, label=ROTULO_HIST[hist])
             ax.set_title(f"{alg} · {etapa}", fontsize=10, color=TINTA, loc="left")
@@ -163,9 +192,8 @@ def grafico(res: pd.DataFrame, caminho: Path) -> Path:
                  fontsize=12, color=TINTA, y=0.99)
     fig.legend(alças, rótulos, loc="upper left", ncol=3, frameon=False, fontsize=9, labelcolor=TINTA_2,
                bbox_to_anchor=(0.005, 0.955))
-    fig.text(0.01, 0.005, "Dados SINTÉTICOS (sintetico.gerar_pares(0)). Janela deslizante com folga = 0: o treino usa "
-             "um desfecho que ainda não estaria publicado na hora da previsão. Média entre anos de validação e "
-             "sementes; fonte: resumo_mae.csv.", fontsize=7.5, color=TINTA_2, ha="left", va="bottom", wrap=True)
+    fig.text(0.01, 0.005, f"Dados SINTÉTICOS. {rotulo_folga} Média entre anos de validação e sementes de geração; "
+             "fonte: resumo_mae.csv.", fontsize=7.5, color=TINTA_2, ha="left", va="bottom", wrap=True)
     fig.tight_layout(rect=(0, 0.04, 1, 0.9))
     caminho.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(caminho, dpi=150, facecolor="white")
@@ -173,38 +201,80 @@ def grafico(res: pd.DataFrame, caminho: Path) -> Path:
     return caminho
 
 
-def rodar(pasta: Path = PASTA_SAIDA, ks=R.KS_PADRAO, sementes=SEMENTES_MODELO, algoritmos=M.ALGORITMOS,
-          pares: pd.DataFrame | None = None, log=print) -> dict:
-    pares = S.gerar_pares(SEMENTE_PARES) if pares is None else pares
+def rodar(pasta: Path, cenario: str = "facil", ks=R.KS_PADRAO, folga: int = R.FOLGA_DESLIZANTE,
+          sementes_geracao=SEMENTES_GERACAO, semente_modelo: int = SEMENTE_MODELO, algoritmos=M.ALGORITMOS,
+          n_escolas: int = 120, log=print) -> dict:
     pasta = Path(pasta)
-    serie, imp = rodar_serie(pares, ks, sementes, algoritmos, log=log)
+    met, imp = rodar_serie(cenario, ks, folga, sementes_geracao, semente_modelo, algoritmos, n_escolas, log=log)
     pasta.mkdir(parents=True, exist_ok=True)
-    M.gravar(serie, pasta / "serie_janelas.csv")
+    M.gravar(met, pasta / "serie_janelas.csv")
     M.gravar(imp, pasta / "importancias.csv")
-    RD.rodar(imp, pasta)                                # grava redes.csv e rankings.csv
-    rankings = pd.read_csv(pasta / "rankings.csv", dtype={"recorte": "string", "etapa": "string",
-                                                         "variavel": "string", "agregador": "string"})
-    pl = plantadas_por_janela(rankings)
+    plantadas = list(S.PLANTADAS)
+    # redes.rodar grava redes.csv/rankings.csv/graus.csv/arestas.csv, mas o graus.csv e o arestas.csv dele somam
+    # a "rede média" por cima de todas as sementes de geração e todos os k juntos, o que não tem sentido aqui: o
+    # graus()/arestas() usados nas medidas por k vêm só da rede de cada recorte (sem a linha "media").
+    redes = RD.rodar(imp, pasta, plantadas=plantadas, com_figuras=False)
+    graus = RD.graus(redes, plantadas)
+    gabarito = S.gabarito(cenario)
+    medidas = AM.medidas(graus, redes, gabarito, plantadas)
+    medidas["k"] = medidas["recorte"].map(_k).astype("int64")
+    medidas["semente_geracao"] = medidas["recorte"].map(_g).astype("int64")
+    M.gravar(medidas, pasta / "medidas_f6.csv")
+    rf6 = resumo_f6_por_k(medidas)
+    M.gravar(rf6, pasta / "resumo_f6_por_k.csv")
+    pl = plantadas_por_janela(graus, redes)
     rp = resumo_plantadas(pl)
-    rm = resumo_mae(serie)
+    rm = resumo_mae(met)
     M.gravar(pl, pasta / "plantadas_por_janela.csv")
     M.gravar(rp, pasta / "resumo_plantadas.csv")
     M.gravar(rm, pasta / "resumo_mae.csv")
-    grafico(rm, pasta / "mae_por_janela.png")
-    return {"serie": serie, "importancias": imp, "plantadas": pl, "resumo_plantadas": rp, "resumo_mae": rm}
+    rotulo_folga = ("Janela deslizante com folga = 1 (a regra de tempo da expansiva)." if folga == R.FOLGA_DESLIZANTE
+                    else "Janela deslizante com folga = 0: sensibilidade, limite superior, não é a previsão que se "
+                         "faria de verdade.")
+    grafico(rm, pasta / "mae_por_janela.png", rotulo_folga)
+    return {"serie": met, "importancias": imp, "medidas_f6": medidas, "resumo_f6_por_k": rf6, "plantadas": pl,
+            "resumo_plantadas": rp, "resumo_mae": rm}
+
+
+def rodar_tudo(cenarios=CENARIOS_PRINCIPAIS, ks=R.KS_PADRAO, sementes_geracao=SEMENTES_GERACAO,
+              semente_modelo: int = SEMENTE_MODELO, algoritmos=M.ALGORITMOS, n_escolas: int = 120,
+              log=print) -> dict:
+    """A série principal (folga = 1) e a sensibilidade (folga = 0, limite superior), em cada cenário."""
+    out = {}
+    for cenario in cenarios:
+        for folga in (R.FOLGA_DESLIZANTE, FOLGA_SENSIBILIDADE):
+            pasta = pasta_padrao(cenario, folga)
+            log(f">>> {cenario}, folga={folga}  ->  {pasta}")
+            out[(cenario, folga)] = rodar(pasta, cenario, ks, folga, sementes_geracao, semente_modelo, algoritmos,
+                                          n_escolas, log=log)
+    return out
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--saida", type=Path, default=PASTA_SAIDA)
+    ap.add_argument("--saida", type=Path, default=None, help="padrão: saida/sintetico/CENARIO/serie_janelas[...]")
+    ap.add_argument("--cenario", choices=tuple(S.CENARIOS), default=None,
+                    help="uma combinação só; sem isso, roda todas as de CENARIOS_PRINCIPAIS")
+    ap.add_argument("--folga", type=int, default=None, choices=(0, R.FOLGA_DESLIZANTE))
     ap.add_argument("--ks", type=int, nargs="+", default=list(R.KS_PADRAO))
-    ap.add_argument("--sementes", type=int, nargs="+", default=list(SEMENTES_MODELO))
+    ap.add_argument("--sementes-geracao", type=int, nargs="+", default=list(SEMENTES_GERACAO))
     ap.add_argument("--algoritmos", nargs="+", default=list(M.ALGORITMOS), choices=M.ALGORITMOS)
     a = ap.parse_args(argv)
     t0 = time.time()
-    res = rodar(a.saida, a.ks, a.sementes, a.algoritmos, log=lambda m: print(m, flush=True))
-    print(res["resumo_plantadas"].to_string(index=False))
-    print(f"\n>>> saídas em {a.saida}  ({len(res['serie'])} linhas na série, {time.time() - t0:.0f} s)")
+    if a.cenario is None:
+        res = rodar_tudo(ks=a.ks, sementes_geracao=a.sementes_geracao, algoritmos=a.algoritmos,
+                         log=lambda m: print(m, flush=True))
+        for (cenario, folga), r in res.items():
+            print(f"\n=== {cenario}, folga={folga} ===")
+            print(r["resumo_f6_por_k"].to_string(index=False))
+    else:
+        folga = a.folga if a.folga is not None else R.FOLGA_DESLIZANTE
+        pasta = a.saida or pasta_padrao(a.cenario, folga)
+        r = rodar(pasta, a.cenario, a.ks, folga, a.sementes_geracao, SEMENTE_MODELO, a.algoritmos,
+                 log=lambda m: print(m, flush=True))
+        print(r["resumo_f6_por_k"].to_string(index=False))
+        print(f"\n>>> saídas em {pasta}")
+    print(f"\n{time.time() - t0:.0f} s")
     return 0
 
 
