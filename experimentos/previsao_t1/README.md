@@ -17,8 +17,8 @@ conhecidas, e só depois com os pares reais. O protocolo da execução real (ano
 ## Como rodar
 
 ```bash
-python -m experimentos.previsao_t1.sintetico       # pares.csv e importancias.csv sintéticos em saida/sintetico/
-python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv
+python -m experimentos.previsao_t1.sintetico --cenario parelho   # pares, importâncias falsas e gabarito em saida/sintetico/parelho/
+python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/facil/importancias.csv
 python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amostra.csv e colunas_pares.csv em saida/dados/
 ```
 
