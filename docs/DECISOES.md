@@ -1412,6 +1412,27 @@ antes de rodar (issue #37). Por isso entram o *parelho*, que decide, e o *difíc
 **Evidência.** `docs/PROTOCOLO.md`, seção F. A contagem de arestas do *fácil* sai do `arestas.csv` gravado pelo
 `rodar.py --modo sintetico` no branch do PR #49. Nenhum dado real foi lido.
 
+## 2026-12-12 — Cenários da baseline sintética no `sintetico.py` (issue #37, B1)
+
+**Decisão (João; revisão do Gustavo no pull request).** `gerar_pares(cenario=...)` ganha o `parelho` e o `dificil`
+da F.3 do `docs/PROTOCOLO.md`; o `facil` continua sendo o gerador anterior, sem mudança. O `gabarito(cenario)` grava
+o `gabarito.csv` (F.4).
+
+**Calibração (F.3), olhando só o gerador, antes de qualquer modelo.** Os coeficientes finais são os de partida do
+protocolo: *parelho* com 0,3 no `abandono_tm1`, 1,8 em Rural e −3 na `dim_iib_prop`; *difícil* com 0,15, 1,0 e
+b = 5. O peso da plantada na variável latente de cada ruído correlacionado foi ajustado para a correlação ficar
+perto da pedida na F.3: `dim_idp_prop` com 0,49 (*parelho*) e 0,69 (*difícil*), `reprovacao_tm1` com 0,53
+(*difícil*).
+
+**Um ponto para o grupo decidir antes de rodar o *difícil*.** A F.3 escreve o efeito não linear como
+`− b · max(0, 0,6 − dim_iib_prop) / 0,6`, e foi implementado assim. Com esse sinal, **menos** infraestrutura básica
+dá **menos** abandono, ao contrário do efeito linear dos outros dois cenários. O efeito padronizado não depende do
+sinal. Se a intenção era o contrário, a mudança vai primeiro para o protocolo, antes de qualquer modelo no
+*difícil*.
+
+**Evidência.** `testes/test_previsao_t1_contrato.py` (seção dos cenários); os efeitos medidos saem do
+`gabarito.csv`. Nenhum modelo rodou no *parelho* nem no *difícil*, e nenhum dado real foi lido.
+
 ## 2026-12-12 — A regra de aresta da F.5 entra no `redes.py` (issue #41, R4)
 
 **Decisão (João; revisão do Gustavo no pull request).** O `redes.py` passa a usar a regra de aresta do
