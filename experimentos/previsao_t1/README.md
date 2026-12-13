@@ -43,6 +43,13 @@ python -m experimentos.previsao_t1.diagnostico_rf  # diagnóstico do Random Fore
 O diagnóstico compara o RF do `modelos.py` (`max_features=1.0`) com `max_features=1/3`, sem mudar o `modelos.py`, e
 grava em `saida/sintetico/diagnostico_rf/`; o desenho e a leitura estão no `docs/DECISOES.md` (2026-12-10).
 
+```bash
+python -m experimentos.previsao_t1.serie_janelas   # série de janelas deslizantes no sintético (#40, B4)
+```
+
+A série treina com k = 1 a 5 anos (janela deslizante, `folga=0`) e grava em `saida/sintetico/serie_janelas/`,
+separada da rede principal; o desenho e a ressalva da `folga=0` estão no `docs/DECISOES.md` (2026-12-10).
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.

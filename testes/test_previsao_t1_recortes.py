@@ -8,7 +8,9 @@
   6. o mínimo de anos de treino;
   7. o DataFrame de entrada não muda;
   8. o módulo não abre arquivo nenhum;
-  9. o resultado é determinístico.
+  9. o resultado é determinístico;
+ 10. janela deslizante (#40, B4): regra de tempo em todo k, k anos consecutivos logo antes de t_v, os mesmos t_v
+     para todo k, teste final ausente, valores com os anos do sintético escritos aqui.
 
 Só DataFrames montados aqui, com códigos de escola começando por 99 (não é UF). Nenhum dado real é lido."""
 from __future__ import annotations
@@ -168,3 +170,77 @@ def test_deterministico():
         t2, v2 = R.dividir(pares, r)
         pd.testing.assert_frame_equal(t1, t2)
         pd.testing.assert_frame_equal(v1, v2)
+
+
+# ------------------------------------------------------------------ 10. janela deslizante (#40, B4)
+KS = (1, 2, 3, 4, 5)
+
+
+@pytest.mark.parametrize("folga", [0, 1])
+def test_deslizante_treino_so_ate_t_v_menos_folga(folga):
+    pares = _pares()
+    recortes = R.gerar_recortes_deslizantes(ANOS, ks=KS, folga=folga)
+    assert recortes
+    for r in recortes:
+        treino, _ = R.dividir(pares, r)
+        assert treino["ano_alvo"].max() <= r.ano_validacao - folga
+        assert all(a + 1 <= r.ano_validacao - folga for a in r.anos_treino)
+
+
+def test_deslizante_k_anos_consecutivos_logo_antes_de_t_v():
+    pares = _pares()
+    for r in R.gerar_recortes_deslizantes(ANOS, ks=KS):
+        k = int(r.id.split("_")[1][1:])
+        assert r.id == f"deslizante_k{k}_{r.ano_validacao}" and r.tipo == "deslizante" and r.folga == 0
+        assert r.anos_treino == tuple(range(r.ano_validacao - k, r.ano_validacao))
+        treino, validacao = R.dividir(pares, r)
+        assert sorted(treino["ano"].unique()) == list(r.anos_treino)
+        assert (validacao["ano"] == r.ano_validacao).all()
+
+
+def test_deslizante_mesmos_t_v_para_todo_k():
+    recortes = R.gerar_recortes_deslizantes(ANOS, ks=KS)
+    por_k = {}
+    for r in recortes:
+        por_k.setdefault(len(r.anos_treino), []).append(r.ano_validacao)
+    assert sorted(por_k) == list(KS)
+    assert len({tuple(v) for v in por_k.values()}) == 1
+    assert len({r.id for r in recortes}) == len(recortes)          # id único por recorte (contrato)
+
+
+def test_deslizante_com_os_anos_do_sintetico():
+    # sintetico.gerar_pares usa t = 2009 a 2024: com k até 5, t_v vai de 2014 a 2023 (valores escritos aqui)
+    recortes = R.gerar_recortes_deslizantes(range(2009, 2025), ks=KS)
+    assert sorted({r.ano_validacao for r in recortes}) == list(range(2014, 2024))
+    assert len(recortes) == 5 * 10
+    assert recortes[0].id == "deslizante_k1_2014" and recortes[0].anos_treino == (2013,)
+    assert recortes[-1].id == "deslizante_k5_2023" and recortes[-1].anos_treino == (2018, 2019, 2020, 2021, 2022)
+
+
+def test_deslizante_teste_final_nunca_aparece():
+    pares = pd.concat([_pares(), _pares(anos=[2025])], ignore_index=True)
+    for folga in (0, 1):
+        for r in R.gerar_recortes_deslizantes(sorted(pares["ano"].unique()), ks=KS, folga=folga):
+            assert r.ano_validacao < 2024 and max(r.anos_treino) < 2024
+            treino, validacao = R.dividir(pares, r)
+            for parte in (treino, validacao):
+                assert (parte["ano"] < 2024).all() and (parte["ano_alvo"] <= 2024).all()
+
+
+def test_deslizante_buraco_nos_anos_tira_o_t_v():
+    anos = [a for a in ANOS if a != 2015]                 # sem 2015, nenhuma janela de 5 anos pode passar por ele
+    t_vs = {r.ano_validacao for r in R.gerar_recortes_deslizantes(anos, ks=KS)}
+    assert t_vs.isdisjoint(range(2015, 2021))
+    assert all(2015 not in r.anos_treino for r in R.gerar_recortes_deslizantes(anos, ks=KS))
+
+
+def test_deslizante_parametros_invalidos_e_expansiva_intacta():
+    with pytest.raises(ValueError):
+        R.gerar_recortes_deslizantes(ANOS, ks=())
+    with pytest.raises(ValueError):
+        R.gerar_recortes_deslizantes(ANOS, ks=(0, 1))
+    with pytest.raises(ValueError):
+        R.gerar_recortes_deslizantes(ANOS, folga=-1)
+    assert R.gerar_recortes_deslizantes(range(2020, 2023), ks=KS) == []
+    assert (R.FOLGA_PADRAO, R.MIN_ANOS_TREINO, R.FOLGA_DESLIZANTE, R.KS_PADRAO) == (1, 3, 0, (1, 2, 3, 4, 5))
+    assert all(r.tipo == "expansiva" and r.folga == 1 for r in R.gerar_recortes(ANOS))
