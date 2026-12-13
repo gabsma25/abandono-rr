@@ -1495,4 +1495,33 @@ pendente do B0" da entrada de 2026-12-11.
  
 **Por quê.** É o que a F.10 atribui a esta issue. **Evidência.** `testes/test_previsao_t1_redes.py`, seção 7; a
 contagem da execução sintética sai do `arestas.csv`.
+
+## 2026-12-13 — Baseline sintética: fácil e parelho, antes de rodar (issue #38, B2)
+
+**Decisão (Gustavo).** Com a F.10 (`docs/PROTOCOLO.md`) atribuindo esta issue à rodada que decide se o método
+funciona, o desenho é fixado assim, antes de qualquer rodada (regra 10):
+
+1. **Cenários: *fácil* e *parelho*, não o *difícil*.** O *fácil* é o teste de sanidade da F.7 (se o critério que
+   decide falhar ali, é suspeita de defeito, não resultado); o *parelho* é o cenário que decide. O *difícil* fica de
+   fora: a F.3 deixa em aberto o sinal do efeito não linear da `dim_iib_prop` (entrada de 2026-12-12, B1), e isso
+   tem de ir primeiro para o protocolo.
+2. **Recortes expansivos** (`recortes.py`, padrões: `folga=1`, `MIN_ANOS_TREINO=3`), não a janela deslizante (essa é
+   a série do B4). **Sementes da F.9**: geração 0–4, modelo 0, permutação 0–4. Para distinguir as redes de cada
+   semente de geração sem mudar o `redes.py` nem o `rankings.py`, o `recorte` de cada linha ganha o prefixo
+   `g{semente}_`, igual à série do B4; a rede média de cada semente de geração vira `recorte = "gN_media"`.
+3. **Medidas da F.6** (`acerto_metodo.py`, módulo novo, compartilhado com a série do B4), com a regra de aresta da
+   F.5: por rede (semente de geração × recorte × etapa × histórico) **e** na rede média de cada semente de geração,
+   marcadas por uma coluna `is_media` (o `arestas()`/`graus()` do `redes.py` não exige o formato completo das
+   colunas de rede para a rede média, ao contrário do `rankings.py`, por isso o acerto do método usa `graus()`, não
+   o `rankings.csv`).
+4. **O veredito da F.7** junta as sementes de geração de cada recorte (as linhas com `is_media = 0`), por
+   etapa × histórico; a rede média de cada semente **não entra** no veredito (ela resume uma semente de geração só,
+   o veredito é sobre o conjunto das redes).
+5. **Parada no fácil.** Se o critério que decide (F.7) falhar em qualquer etapa × histórico do *fácil*, a rodada
+   para antes do *parelho*: a causa vai para este arquivo, e o Gustavo é avisado antes de continuar.
+
+**Onde roda.** Só no sintético (`sintetico.gerar_pares`), nos cenários *fácil* e *parelho*. Nada com o desfecho
+real; dados reais só no modo embaralhado, e não nesta rodada.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção F (F.2, F.6, F.7, F.9, F.10); `testes/test_previsao_t1_baseline_sintetica.py`.
  
