@@ -1366,3 +1366,48 @@ cenário atual.
 12 arestas com histórico (8 sem) e as 3 plantadas no topo do grau ponderado; um ruído com ΔMAE positivo vira uma
 aresta falsa; uma plantada zerada vira aresta faltante; o grau ponderado das variáveis bate com o `rankings.csv`; a
 rede média soma 1 por algoritmo; as figuras são gravadas. A contagem da execução sintética sai do `arestas.csv`.
+
+## 2026-12-12 — Protocolo da baseline sintética da previsão de t+1 (issue #36, B0)
+
+**Decisão (Gabriela; revisão do João e do Gustavo no pull request).** Entra no `docs/PROTOCOLO.md` a seção F: os
+dados sintéticos passam a ser a baseline do método, um caso em que a resposta certa é conhecida e onde se mede se a
+cadeia modelos → permutação → rede → grau ponderado recupera as variáveis plantadas. A seção fixa, antes de rodar:
+- **o nome** (F.1): "baseline sintética" testa o método; "régua" continua sendo a B1R_lag do `docs/BASELINE.md`;
+- **três cenários** (F.3): *fácil* (o gerador atual), *parelho* (efeitos diferentes e próximos, ruído maior, um
+  ruído correlacionado com uma plantada) e *difícil* (efeitos menores, duas armadilhas de correlação e um efeito
+  não linear que muda a ordem verdadeira). Sempre 7 preditoras e 3 plantadas. Os efeitos-alvo são padronizados
+  (DP da parcela de cada variável no desfecho). Os coeficientes de partida saíram de uma simulação só do gerador,
+  sem nenhum modelo, e o B1 (#37) pode calibrá-los até 10% do alvo antes de qualquer modelo rodar;
+- **o gabarito** (F.4): 12 arestas com histórico, 8 sem;
+- **a regra de aresta** (F.5), abaixo;
+- **as medidas e o critério de "funciona"** (F.6, F.7): precisão, cobertura, plantadas no topo, Spearman com o
+  efeito verdadeiro e ordem; veredito FUNCIONA / FUNCIONA EM PARTE / NÃO FUNCIONA no cenário *parelho*, com
+  histórico, a partir de "plantadas no topo em ≥ 80% das redes por recorte";
+- **a série de janelas do B4** (F.8): k = 1 a 5, folga de 1 ano, os mesmos anos de validação para todo k;
+- **as sementes** (F.9): geração 0–4, modelo 0, permutação 0–4.
+
+**A regra de aresta, e o que já tinha sido visto.** Na rede média do cenário *fácil*, com histórico, a rodada do
+PR #49 (#41) deu muito mais arestas que as 12 do gabarito, com a rede perto de completa. A causa é a regra do #20, "peso > 0 depois
+de truncar a média das sementes", aplicada à média dos recortes. Uma aresta da rede média existe se existir em
+pelo menos um recorte, e então o número de arestas cresce com o número de recortes, não com o sinal. A regra nova:
+1. numa rede de um recorte, há aresta quando o ΔMAE é > 0 em todas as 5 sementes de permutação (teste de sinal
+   sobre o ruído da permutação, sem limiar escolhido a olho);
+2. na rede média, há aresta quando ela existe em mais da metade dos recortes;
+3. o peso, o grau ponderado e os rankings não mudam: a regra só define quais arestas existem.
+
+A regra foi escrita **depois** de vista essa contagem, e isso fica declarado. Ela se justifica pelo método: a regra antiga
+depende do número de recortes, e a nova é a opção já listada na issue #36 antes de qualquer rede média existir.
+Nenhum número de nenhum modelo foi olhado para escolher o "todas as 5 sementes" nem o "mais da metade". Para que
+nada se perca, o `arestas.csv` traz as duas contagens lado a lado em todos os cenários, e a conclusão usa só a
+nova. Nos cenários *parelho* e *difícil*, que ainda não existem, nada foi visto.
+
+**Junto: a regra de tempo do B4.** A issue #40 escreve "ano-alvo ≤ t_v", que é a folga 0. A série usa a folga 1 do
+`recortes.py` (entrada de 2026-11-27 sobre os recortes); a folga 0 só existe como sensibilidade.
+
+**Por quê.** Na reunião de 03/12, o grupo decidiu usar os dados fictícios como baseline para "provar que a
+metodologia funciona" e pôr isso no artigo. Sem cenários, gabarito, regra de aresta e critério escritos antes, o
+gerador poderia ser ajustado até o resultado "parecer bom" (regra 10). O *fácil* sozinho já tem a resposta decidida
+antes de rodar (issue #37). Por isso entram o *parelho*, que decide, e o *difícil*, que mostra onde o método falha.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção F. A contagem de arestas do *fácil* sai do `arestas.csv` gravado pelo
+`rodar.py --modo sintetico` no branch do PR #49. Nenhum dado real foi lido.
