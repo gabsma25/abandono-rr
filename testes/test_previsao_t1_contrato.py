@@ -225,3 +225,47 @@ def test_importancias_violacao_denunciada(pares, imp, nome):
 def test_importancias_variavel_fora_dos_pares(pares, imp):
     with pytest.raises(C.ContratoInvalido, match="não são preditoras"):
         C.validar_importancias(imp, [v for v in C.preditores(pares) if v != "iep_internet"])
+
+
+# ------------------------------------------------------------------ cenários da baseline sintética (#37, PROTOCOLO F.3)
+ALVOS_F3 = {"parelho": {"abandono_tm1": 1.1, "localizacao": 0.85, "dim_iib_prop": 0.6},
+            "dificil": {"abandono_tm1": 0.65, "localizacao": 0.45, "dim_iib_prop": 0.85}}
+
+
+@pytest.mark.parametrize("cenario", list(S.CENARIOS))
+def test_cada_cenario_segue_o_contrato_e_o_gabarito_tem_3_plantadas(cenario):
+    p = S.gerar_pares(0, cenario=cenario)
+    C.validar_pares(p)
+    assert set(C.preditores(p)) == set(S.PLANTADAS) | set(S.RUIDO)
+    g = S.gabarito(cenario)
+    assert list(g.columns) == ["variavel", "efeito_verdadeiro", "efeito_padronizado", "plantada"]
+    assert len(g) == 7 and int(g["plantada"].sum()) == 3
+    assert set(g.loc[g["plantada"] == 1, "variavel"]) == set(S.PLANTADAS)
+    assert (g.loc[g["plantada"] == 0, ["efeito_verdadeiro", "efeito_padronizado"]] == 0).all().all()
+
+
+def test_o_cenario_padrao_e_o_facil():
+    pd.testing.assert_frame_equal(S.gerar_pares(2), S.gerar_pares(2, cenario="facil"))
+
+
+@pytest.mark.parametrize("cenario", list(ALVOS_F3))
+def test_efeitos_a_ate_10_por_cento_do_alvo_e_na_ordem(cenario):
+    g = S.gabarito(cenario).set_index("variavel")["efeito_padronizado"]
+    for v, alvo in ALVOS_F3[cenario].items():
+        assert abs(g[v] - alvo) <= 0.1 * alvo, v
+    ordem = sorted(ALVOS_F3[cenario], key=ALVOS_F3[cenario].get, reverse=True)
+    assert list(g[ordem].sort_values(ascending=False).index) == ordem
+
+
+@pytest.mark.parametrize("cenario, idp, reprovacao", [("facil", 0.0, 0.0), ("parelho", 0.5, 0.0),
+                                                      ("dificil", 0.7, 0.5)])
+def test_correlacao_do_ruido_com_as_plantadas(cenario, idp, reprovacao):
+    p = S.gerar_pares(0, cenario=cenario)
+    assert p["dim_idp_prop"].corr(p["dim_iib_prop"]) == pytest.approx(idp, abs=0.06)
+    assert p["reprovacao_tm1"].corr(p["abandono_tm1"]) == pytest.approx(reprovacao, abs=0.06)
+
+
+def test_linha_de_comando_grava_o_gabarito_do_cenario(tmp_path):
+    S.main(["--cenario", "parelho", "--saida", str(tmp_path)])
+    assert (tmp_path / "pares.csv").exists()
+    assert int(pd.read_csv(tmp_path / "gabarito.csv")["plantada"].sum()) == 3
