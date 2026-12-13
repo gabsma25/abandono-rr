@@ -1525,3 +1525,26 @@ dados reais só no modo embaralhado, e não nesta rodada.
 
 **Evidência.** `docs/PROTOCOLO.md`, seção F (F.8, F.9); `testes/test_previsao_t1_recortes.py` e
 `testes/test_previsao_t1_serie_janelas.py`, atualizados para `FOLGA_DESLIZANTE=1` e para as sementes de geração.
+
+**Resultado (rodada de 2026-12-13).** `python -m experimentos.previsao_t1.serie_janelas`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho>/serie_janelas/` (principal, `folga=1`) e
+`.../serie_janelas_folga0_limite_superior/` (sensibilidade), fora do git. Os anos de validação do código
+(`serie_janelas.csv`) saem 2015–2023 com `folga=1`, como esperado.
+- **No *fácil*, o veredito da F.6 é perfeito em todo k:** `fracao_plantadas_no_topo` = 1,0 em toda combinação de
+  k × etapa × histórico, com Spearman e cobertura no máximo (`resumo_f6_por_k.csv`). Igual com `folga=0`. Confirma a
+  B0/B1: o cenário *fácil* não muda com o tamanho da janela.
+- **No *parelho*, o acerto do método piora bastante em janelas curtas e sobe com k.** Com histórico, no EM, a
+  fração de redes com plantadas no topo começa baixa em k=1 e sobe de forma quase monotônica até k=5
+  (`resumo_f6_por_k.csv`, coluna `fracao_plantadas_no_topo`); no AF, sem histórico, o método já acerta quase sempre
+  mesmo em k=1. O Spearman mediano e a cobertura mediana seguem o mesmo padrão, mais fracos em k pequeno.
+  `folga=0` (sensibilidade) mostra o mesmo formato, um pouco mais alto em cada k (mais anos de treino disponíveis
+  por t_v).
+- **O MAE cai com o tamanho da janela**, com o maior ganho de k=1 para k=2, em todos os algoritmos
+  (`resumo_mae.csv`, `mae_por_janela.png`, por cenário e `folga`). Com histórico, Ridge e Random Forest ficam
+  estáveis em todo k; as MLPs são as mais sensíveis a janelas curtas, caindo bastante até k≈3–4. Sem histórico, os
+  modelos ficam mais perto da persistência, principalmente no *parelho*.
+
+**Leitura.** No *fácil*, uma janela de treino curta já basta para o método recuperar as plantadas; no *parelho*
+(o cenário que decide a F.7), uma janela de 1 ano não é suficiente — o acerto só se estabiliza com k maior,
+sobretudo com histórico no EM. Isso é um resultado sobre o *método*, no sintético; não diz nada sobre o tamanho de
+janela certo para os dados reais.
