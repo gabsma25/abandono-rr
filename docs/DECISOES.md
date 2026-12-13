@@ -1331,6 +1331,42 @@ clássico do RF de regressão). Se sim, a mudança vai para o `docs/PROTOCOLO.md
 justificada pelo método, e nunca por um gráfico com dados reais (regras 7 e 10). Este diagnóstico não altera o
 `modelos.py`.
 
+## 2026-12-11 — Graus, rede média e arestas contra o gabarito na rede dos dados simulados (issue #41, R4)
+
+**Decisão (João; revisão do Gustavo no pull request).** O `experimentos/previsao_t1/redes.py` ganha, sem mudar o
+peso das arestas (#20):
+- `media_recortes()` (`redes_media.csv`): a rede de cada etapa × histórico com o peso médio entre os recortes
+  (`recorte` = `media`); os pesos de cada algoritmo continuam somando 1;
+- `graus()` (`graus.csv`): grau simples (quantas arestas) e grau ponderado (soma dos pesos) de cada nó, por recorte
+  e na rede média. Num nó de algoritmo o grau ponderado é sempre 1 (ou 0), pela normalização; nos nós de variável é
+  o mesmo valor do agregador `grau_ponderado` do `rankings.csv`;
+- `arestas()` (`arestas.csv`, só com gabarito): arestas observadas contra as esperadas (n_algoritmos × n_plantadas
+  do modelo: 4 × 3 com histórico, 4 × 2 sem, porque o `abandono_tm1` sai de X), verdadeiras, falsas, faltantes,
+  precisão, cobertura e se as plantadas ocupam o topo do grau ponderado (empate na fronteira conta como fora);
+- `figuras()`: rede bipartida (espessura = peso, plantadas destacadas) e mapa de calor da matriz de adjacência da
+  rede média, AF e EM lado a lado, uma figura de cada por histórico.
+
+O `rodar.py --modo sintetico` passa as plantadas do `sintetico.py` como gabarito e grava as figuras; nos modos
+embaralhado e real não há gabarito e o `arestas.csv` não é gravado.
+
+**Por quê.** É o que a issue #41 pede para a reunião de 10/12. A rede média é a da apresentação, como na issue; a
+contagem recorte a recorte fica no mesmo `arestas.csv` porque uma aresta da rede média existe se existir em pelo
+menos um recorte, e a média sozinha esconderia isso.
+
+**Regra de aresta: sem mudança, pendente do B0 (#36).** Continua a do #20: aresta quando o peso > 0 depois de
+truncar a média das sementes. Com essa regra, uma variável de ruído com ΔMAE médio positivo por acaso vira aresta e
+aparece como aresta falsa no `arestas.csv`. Exigir ΔMAE > 0 em todas as sementes, ou outro limiar, é decisão do B0,
+a fixar no `docs/PROTOCOLO.md` antes de qualquer rodada da baseline (regra 10). Nada nesta entrada foi escolhido
+olhando o resultado dos modelos.
+
+**Fica para depois do B1 (#37).** Uma figura por cenário (fácil, parelho, difícil): hoje o `sintetico.py` só tem o
+cenário atual.
+
+**Evidência.** `testes/test_previsao_t1_redes.py`, seção 7: com o `importancias.csv` ideal, a rede tem exatamente
+12 arestas com histórico (8 sem) e as 3 plantadas no topo do grau ponderado; um ruído com ΔMAE positivo vira uma
+aresta falsa; uma plantada zerada vira aresta faltante; o grau ponderado das variáveis bate com o `rankings.csv`; a
+rede média soma 1 por algoritmo; as figuras são gravadas. A contagem da execução sintética sai do `arestas.csv`.
+
 ## 2026-12-12 — Protocolo da baseline sintética da previsão de t+1 (issue #36, B0)
 
 **Decisão (Gabriela; revisão do João e do Gustavo no pull request).** Entra no `docs/PROTOCOLO.md` a seção F: os
@@ -1375,3 +1411,19 @@ antes de rodar (issue #37). Por isso entram o *parelho*, que decide, e o *difíc
 
 **Evidência.** `docs/PROTOCOLO.md`, seção F. A contagem de arestas do *fácil* sai do `arestas.csv` gravado pelo
 `rodar.py --modo sintetico` no branch do PR #49. Nenhum dado real foi lido.
+
+## 2026-12-12 — A regra de aresta da F.5 entra no `redes.py` (issue #41, R4)
+
+**Decisão (João; revisão do Gustavo no pull request).** O `redes.py` passa a usar a regra de aresta do
+`docs/PROTOCOLO.md`, F.5, no lugar de "peso > 0":
+- numa rede de um recorte, há aresta quando o ΔMAE é > 0 em todas as sementes de permutação (coluna `aresta` do
+  `redes.csv`);
+- na rede média, há aresta quando ela existe em mais da metade dos recortes (`redes_media.csv`);
+- o peso, o grau ponderado e os rankings não mudam.
+
+O grau simples, a precisão, a cobertura e as arestas desenhadas seguem a regra nova. O `arestas.csv` traz também a
+contagem pela regra antiga, nas colunas com o final `_peso`. Substitui o parágrafo "Regra de aresta: sem mudança,
+pendente do B0" da entrada de 2026-12-11.
+
+**Por quê.** É o que a F.10 atribui a esta issue. **Evidência.** `testes/test_previsao_t1_redes.py`, seção 7; a
+contagem da execução sintética sai do `arestas.csv`.

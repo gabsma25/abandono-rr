@@ -14,7 +14,8 @@ As etapas de rede e rankings (`redes.py`, #20; rankings, #21) rodam só se os m�
 estiverem no main, o `rodar.py` avisa e segue.
 
 Saídas em `experimentos/previsao_t1/saida/<modo>/` (fora do git): `pares.csv` (só no sintético), `metricas.csv`,
-`importancias.csv`, `verificacao.csv` e, quando houver, os arquivos da rede e dos rankings.
+`importancias.csv`, `verificacao.csv` e, quando houver, os arquivos da rede e dos rankings. No sintético, a rede
+sai com o gabarito das plantadas (`arestas.csv`) e as figuras em `figuras/` (#41).
 
 O teste final (t = 2024 → 2025) fica trancado pelo `recortes.py` em todos os modos.
 
@@ -113,15 +114,16 @@ def verificar_embaralhado(met: pd.DataFrame, base: pd.DataFrame) -> pd.DataFrame
     return pd.DataFrame(linhas)
 
 
-def _rede_e_rankings(imp: pd.DataFrame, pasta: Path) -> list[str]:
-    """Chama o redes.py (#20) e os rankings (#21) se já existirem. Devolve os avisos."""
+def _rede_e_rankings(imp: pd.DataFrame, pasta: Path, **opcoes) -> list[str]:
+    """Chama o redes.py (#20) e os rankings (#21) se já existirem. Devolve os avisos. `opcoes` vão para o
+    `redes.rodar` (no sintético: o gabarito das plantadas e as figuras da rede, #41)."""
     avisos = []
     redes = _modulo("redes")
     if redes is None:
         avisos.append("redes.py (#20) ainda não existe: rede e rankings pulados")
         return avisos
     if hasattr(redes, "rodar"):
-        redes.rodar(imp, pasta)
+        redes.rodar(imp, pasta, **opcoes)
     else:
         avisos.append("redes.py existe mas não tem rodar(imp, pasta): rede e rankings pulados")
     return avisos
@@ -142,7 +144,8 @@ def rodar_sintetico(pasta: Path, semente: int = 0, algoritmos=M.ALGORITMOS, gera
     M.gravar(met, pasta / "metricas.csv")
     M.gravar(imp, pasta / "importancias.csv")
     M.gravar(ver, pasta / "verificacao.csv")
-    avisos = _rede_e_rankings(imp, pasta)
+    avisos = _rede_e_rankings(imp, pasta, plantadas=list(S.PLANTADAS), com_figuras=True,
+                              rotulo="Dados SINTÉTICOS (sintetico.gerar_pares), importâncias dos modelos")
     return {"metricas": met, "importancias": imp, "verificacao": ver, "avisos": avisos,
             "ok": bool(ver["ok"].all())}
 
