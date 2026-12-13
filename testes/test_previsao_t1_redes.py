@@ -204,7 +204,7 @@ def test_rede_ideal_tem_12_arestas_e_plantadas_no_topo(ideal):
 
 
 def test_ruido_com_dmae_positivo_vira_aresta_falsa(ideal):
-    """Regra de aresta atual (peso > 0): uma variável de ruído com ΔMAE médio positivo entra na rede."""
+    """Um ruído com ΔMAE positivo em todas as sementes e em todos os recortes vira aresta falsa."""
     um = ideal.assign(importancia=np.where((ideal["variavel"] == "iep_internet") & (ideal["algoritmo"] == "ridge"),
                                            0.01, ideal["importancia"]))
     ar = R.arestas(R.montar_redes(um), S.PLANTADAS)
@@ -232,8 +232,8 @@ def test_grau_dos_algoritmos_e_das_variaveis(redes):
     rk = rk[rk["agregador"] == "grau_ponderado"].set_index([*R.REDE, "variavel"])["valor"]
     gp = var.rename(columns={"no": "variavel"}).set_index([*R.REDE, "variavel"])["grau_ponderado"]
     assert np.allclose(gp.sort_index(), rk.sort_index())
-    # o grau simples conta as arestas (peso > 0)
-    n = redes.assign(a=redes["peso"] > 0).groupby([*R.REDE, "variavel"])["a"].sum()
+    # o grau simples conta as arestas (F.5)
+    n = redes.groupby([*R.REDE, "variavel"])["aresta"].sum()
     assert (var.set_index([*R.REDE, "no"])["grau"].sort_index().to_numpy() == n.sort_index().to_numpy()).all()
 
 
@@ -272,3 +272,25 @@ def test_linha_de_comando_com_gabarito(tmp_path, ideal):
     R.main(["--importancias", str(tmp_path / "importancias.csv"), "--saida", str(tmp_path / "s"),
             "--gabarito", "sintetico", "--figuras"])
     assert (tmp_path / "s" / "arestas.csv").exists() and (tmp_path / "s" / "figuras" / "rede_historico1.png").exists()
+
+
+def test_uma_semente_sem_efeito_tira_a_aresta_mas_nao_o_peso(ideal):
+    """F.5.1: basta uma semente com ΔMAE <= 0 para não haver aresta; a regra antiga continua contando."""
+    ruido = (ideal["variavel"] == "iep_internet") & (ideal["algoritmo"] == "ridge")
+    um = ideal.assign(importancia=np.where(ruido, np.where(ideal["semente"] == 0, -0.001, 0.01),
+                                           ideal["importancia"]))
+    redes = R.montar_redes(um)
+    r = redes[(redes["variavel"] == "iep_internet") & (redes["algoritmo"] == "ridge")]
+    assert (r["peso"] > 0).all() and (r["aresta"] == 0).all()
+    ar = R.arestas(redes, S.PLANTADAS)
+    assert (ar["arestas_falsas"] == 0).all() and (ar["arestas_falsas_peso"] == 1).all()
+
+
+@pytest.mark.parametrize("fracao, existe", [(0.5, 0), (0.6, 1)])
+def test_rede_media_exige_mais_da_metade_dos_recortes(fracao, existe):
+    """F.5.2: metade exata não basta."""
+    n = 10
+    redes = pd.DataFrame({"recorte": [f"r{i}" for i in range(n)], "etapa": "AF", "historico": 1, "algoritmo": "ridge",
+                          "variavel": "iep_internet", "peso": 0.1,
+                          "aresta": [int(i < fracao * n) for i in range(n)]})
+    assert R.media_recortes(redes)["aresta"].tolist() == [existe]

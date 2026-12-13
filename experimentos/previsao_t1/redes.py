@@ -16,8 +16,11 @@ O peso de cada aresta sai em três passos, sempre dentro de um mesmo modelo (alg
    tamanho, repartido entre as variáveis. Se todos os valores do modelo forem 0 (nenhuma variável importa), todos
    os pesos ficam 0, e `soma_algoritmo` = 0 mostra isso.
 
-Todas as variáveis que entraram em X ficam na tabela, inclusive as de peso 0 (regra 7: todas são reportadas). Uma
-aresta existe quando `peso` > 0.
+Todas as variáveis que entraram em X ficam na tabela, inclusive as de peso 0 (regra 7: todas são reportadas).
+
+**Quando existe aresta** (`docs/PROTOCOLO.md`, F.5): numa rede de um recorte, quando o ΔMAE é > 0 em **todas** as
+sementes de permutação; na rede média, quando ela existe em **mais da metade** dos recortes. A coluna `aresta` (0/1)
+diz isso. O peso não muda com a regra: um peso > 0 sem aresta continua na tabela e no mapa de calor.
 
 **O `supera_persistencia` não filtra nada.** Ele é copiado para a tabela, para ser reportado, mas nenhum modelo sai
 da rede por não superar a persistência: com os recortes de validação em anos que já serviram de teste, esse filtro
@@ -29,8 +32,7 @@ algoritmo × variável de uma rede. A rede multiplex e o acoplamento entre recor
 **Graus, rede média e gabarito (issue #41, R4).**
 
 - `media_recortes()`: a rede de cada etapa × histórico com o peso médio entre os recortes (`recorte` = `media`). Os
-  pesos de um algoritmo continuam somando 1. Uma aresta da rede média existe se o peso médio é > 0, isto é, se ela
-  existe em pelo menos um recorte; por isso a contagem de arestas contra o gabarito sai também recorte a recorte.
+  pesos de um algoritmo continuam somando 1. A aresta segue a regra da F.5 (mais da metade dos recortes).
 - `graus()` (`graus.csv`): uma linha por nó de cada rede, com o grau simples (quantas arestas) e o grau ponderado
   (soma dos pesos das arestas). Num nó de algoritmo o grau ponderado vale 1 (ou 0, se nenhuma variável importa),
   porque os pesos são normalizados dentro do algoritmo: ele só informa nos nós de variável, onde vai de 0 a
@@ -38,13 +40,10 @@ algoritmo × variável de uma rede. A rede multiplex e o acoplamento entre recor
 - `arestas()` (`arestas.csv`): quando há gabarito (as variáveis plantadas do sintético), o número de arestas
   observado contra o esperado (n_algoritmos × n_plantadas no modelo: 4 × 3 = 12 com histórico, 4 × 2 = 8 sem, porque
   o `abandono_tm1` sai de X), as verdadeiras, as falsas e as que faltam, a precisão e a cobertura, e se as
-  plantadas ocupam o topo do grau ponderado. Com dados reais não há gabarito, e o `arestas.csv` não é gravado.
+  plantadas ocupam o topo do grau ponderado. As colunas com o final `_peso` repetem a contagem pela regra antiga
+  (peso > 0), para as duas ficarem lado a lado (F.5). Com dados reais não há gabarito, e o `arestas.csv` não é gravado.
 - `figuras()`: para a rede média de cada histórico, a rede bipartida (dois tipos de nó, espessura da aresta = peso,
   plantadas destacadas) e o mapa de calor algoritmo × variável da matriz de adjacência, AF e EM lado a lado.
-
-A regra de aresta é a deste módulo (peso > 0 depois de truncar a média das sementes). Se exigir também ΔMAE > 0 em
-todas as sementes é decisão do B0 (#36), ainda em aberto; com a regra atual, uma variável de ruído com ΔMAE médio
-positivo por acaso vira aresta, e isso aparece como aresta falsa no `arestas.csv`.
 
 Uso:
     python -m experimentos.previsao_t1.redes --importancias CAMINHO/importancias.csv [--saida PASTA]
@@ -63,14 +62,17 @@ from experimentos.previsao_t1 import contrato as C
 REDE = ["recorte", "etapa", "historico"]                   # uma rede
 MODELO = [*REDE, "algoritmo"]                               # um modelo dentro da rede (algoritmo × recorte)
 COLUNAS_REDES = ["recorte", "ano_validacao", "etapa", "historico", "algoritmo", "variavel", "n_sementes",
-                 "importancia_media", "importancia_truncada", "soma_algoritmo", "peso", "supera_persistencia"]
+                 "importancia_media", "importancia_truncada", "soma_algoritmo", "peso", "aresta", "supera_persistencia"]
 SAIDA_PADRAO = Path(__file__).resolve().parent / "saida"
 RECORTE_MEDIA = "media"
-COLUNAS_MEDIA = ["recorte", "etapa", "historico", "algoritmo", "variavel", "n_recortes", "peso"]
+COLUNAS_MEDIA = ["recorte", "etapa", "historico", "algoritmo", "variavel", "n_recortes", "peso",
+                 "n_recortes_com_aresta", "aresta"]
 COLUNAS_GRAUS = ["recorte", "etapa", "historico", "tipo_no", "no", "grau", "grau_ponderado", "plantada"]
 COLUNAS_ARESTAS = ["recorte", "etapa", "historico", "n_algoritmos", "n_variaveis", "n_plantadas", "arestas_possiveis",
                    "arestas_observadas", "arestas_esperadas", "arestas_verdadeiras", "arestas_falsas",
-                   "arestas_faltantes", "precisao", "cobertura", "plantadas_no_topo"]
+                   "arestas_faltantes", "precisao", "cobertura", "plantadas_no_topo", "arestas_observadas_peso",
+                   "arestas_verdadeiras_peso", "arestas_falsas_peso", "arestas_faltantes_peso", "precisao_peso",
+                   "cobertura_peso"]
 COR_ALGORITMO, COR_PLANTADA, COR_RUIDO = "#257de0", "#f47230", "#9a9a9a"
 TINTA, TINTA_2 = "#191919", "#666666"
 
@@ -82,10 +84,12 @@ def montar_redes(imp: pd.DataFrame) -> pd.DataFrame:
          .agg(ano_validacao=("ano_validacao", "first"),
               n_sementes=("semente", "nunique"),
               importancia_media=("importancia", "mean"),
+              importancia_minima=("importancia", "min"),
               supera_persistencia=("supera_persistencia", "first")))
     r["importancia_truncada"] = r["importancia_media"].clip(lower=0.0)
     r["soma_algoritmo"] = r.groupby(MODELO)["importancia_truncada"].transform("sum")
     r["peso"] = (r["importancia_truncada"] / r["soma_algoritmo"]).where(r["soma_algoritmo"] > 0, 0.0)
+    r["aresta"] = (r["importancia_minima"] > 0).astype("Int8")          # F.5: > 0 em todas as sementes
     r = r.sort_values([*REDE, "algoritmo", "variavel"], ascending=[True, True, False, True, True])
     return r[COLUNAS_REDES].reset_index(drop=True)
 
@@ -102,7 +106,9 @@ def media_recortes(redes: pd.DataFrame) -> pd.DataFrame:
     """A rede de cada etapa × histórico com o peso médio entre os recortes (`recorte` = `media`)."""
     g = [c for c in REDE if c != "recorte"]
     m = (redes.groupby([*g, "algoritmo", "variavel"], as_index=False)
-         .agg(n_recortes=("recorte", "nunique"), peso=("peso", "mean")))
+         .agg(n_recortes=("recorte", "nunique"), peso=("peso", "mean"), n_recortes_com_aresta=("aresta", "sum")))
+    m["n_recortes_com_aresta"] = m["n_recortes_com_aresta"].astype("int64")
+    m["aresta"] = (2 * m["n_recortes_com_aresta"] > m["n_recortes"]).astype("Int8")   # F.5: mais da metade
     m.insert(0, "recorte", RECORTE_MEDIA)
     m["recorte"] = m["recorte"].astype("string")
     m = m.sort_values(["etapa", "historico", "algoritmo", "variavel"], ascending=[True, False, True, True])
@@ -120,7 +126,7 @@ def graus(redes: pd.DataFrame, plantadas=None) -> pd.DataFrame:
 
     Aceita o `redes.csv` ou a saída de `media_recortes()`. `plantada` (0/1) só nos nós de variável e só com gabarito.
     """
-    r = redes.assign(aresta=(redes["peso"] > 0).astype("int64"))
+    r = redes.assign(aresta=redes["aresta"].astype("int64"))
     partes = []
     for tipo, col in (("algoritmo", "algoritmo"), ("variavel", "variavel")):
         g = (r.groupby([*REDE, col], as_index=False)
@@ -148,18 +154,23 @@ def arestas(redes: pd.DataFrame, plantadas) -> pd.DataFrame:
         vars_ = set(g["variavel"])
         alvo = plantadas & vars_
         n_alg, n_var, k = g["algoritmo"].nunique(), len(vars_), len(alvo)
-        obs = g[g["peso"] > 0]
-        verdade = obs["variavel"].isin(list(alvo))
         esperadas = n_alg * k
-        n_v, n_obs = int(verdade.sum()), len(obs)
+        contagem = {}
+        for sufixo, existe in (("", g["aresta"] == 1), ("_peso", g["peso"] > 0)):     # regra da F.5 e a antiga
+            obs = g[existe]
+            n_v, n_obs = int(obs["variavel"].isin(list(alvo)).sum()), len(obs)
+            contagem.update({
+                f"arestas_observadas{sufixo}": n_obs, f"arestas_verdadeiras{sufixo}": n_v,
+                f"arestas_falsas{sufixo}": n_obs - n_v, f"arestas_faltantes{sufixo}": esperadas - n_v,
+                f"precisao{sufixo}": n_v / n_obs if n_obs else np.nan,
+                f"cobertura{sufixo}": n_v / esperadas if esperadas else np.nan,
+            })
         grau = g.groupby("variavel")["peso"].sum().sort_values(ascending=False)
         topo = (k > 0 and set(grau.index[:k]) == alvo
                 and (k == len(grau) or grau.iloc[k - 1] > grau.iloc[k]))
         linhas.append({
             **dict(zip(REDE, chave)), "n_algoritmos": n_alg, "n_variaveis": n_var, "n_plantadas": k,
-            "arestas_possiveis": n_alg * n_var, "arestas_observadas": n_obs, "arestas_esperadas": esperadas,
-            "arestas_verdadeiras": n_v, "arestas_falsas": n_obs - n_v, "arestas_faltantes": esperadas - n_v,
-            "precisao": n_v / n_obs if n_obs else np.nan, "cobertura": n_v / esperadas if esperadas else np.nan,
+            "arestas_possiveis": n_alg * n_var, "arestas_esperadas": esperadas, **contagem,
             "plantadas_no_topo": int(topo),
         })
     out = pd.DataFrame(linhas, columns=COLUNAS_ARESTAS)
@@ -200,12 +211,12 @@ def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str 
             vars_ = _ordem_variaveis(m)
             ya = {a: 1 - (i + 0.5) / len(algs) for i, a in enumerate(algs)}
             yv = {v: 1 - (i + 0.5) / len(vars_) for i, v in enumerate(vars_)}
-            for _, r in m[m["peso"] > 0].iterrows():
+            for _, r in m[m["aresta"] == 1].iterrows():
                 cor = COR_PLANTADA if r["variavel"] in plantadas else COR_RUIDO
                 ax.plot([0, 1], [ya[r["algoritmo"]], yv[r["variavel"]]], color=cor, lw=0.6 + 9 * r["peso"],
                         alpha=0.55, solid_capstyle="round", zorder=1)
             grau = m.groupby("variavel")["peso"].sum()
-            n_arestas = int((m["peso"] > 0).sum())
+            n_arestas = int((m["aresta"] == 1).sum())
             for a, y in ya.items():
                 ax.scatter(0, y, s=260, marker="s", color=COR_ALGORITMO, zorder=3)
                 ax.text(-0.09, y, a, ha="right", va="center", fontsize=9, color=TINTA)
@@ -222,7 +233,7 @@ def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str 
                          fontsize=10, color=TINTA, loc="left")
         fig.suptitle(f"Rede algoritmo–variável, {hist} (número à direita = grau ponderado)", x=0.01, ha="left",
                      fontsize=12, color=TINTA)
-        fig.text(0.01, 0.01, rodape + " Espessura da aresta = peso; aresta quando peso > 0.", fontsize=7.5,
+        fig.text(0.01, 0.01, rodape + " Espessura da aresta = peso; aresta pela regra da F.5.", fontsize=7.5,
                  color=TINTA_2, ha="left", va="bottom")
         fig.tight_layout(rect=(0, 0.04, 1, 0.94))
         caminho = pasta / f"rede_historico{int(historico)}.png"
@@ -271,7 +282,7 @@ def rodar(imp: pd.DataFrame, pasta: str | Path, plantadas=None, com_figuras: boo
     rankings.rodar(redes, pasta)
     media = media_recortes(redes)
     C.gravar(media, pasta / "redes_media.csv")
-    todas = pd.concat([redes[COLUNAS_MEDIA[:5] + ["peso"]], media.drop(columns="n_recortes")], ignore_index=True)
+    todas = pd.concat([redes[[*COLUNAS_MEDIA[:5], "peso", "aresta"]], media.drop(columns=["n_recortes", "n_recortes_com_aresta"])], ignore_index=True)
     C.gravar(graus(todas, plantadas), pasta / "graus.csv")
     if plantadas is not None:
         C.gravar(arestas(todas, plantadas), pasta / "arestas.csv")
@@ -294,7 +305,7 @@ def main(argv=None) -> None:
         plantadas = list(sintetico.PLANTADAS)
     redes = rodar(C.ler_importancias(a.importancias), a.saida, plantadas, a.figuras)
     n = redes.groupby(REDE).ngroups
-    print(f">>> {a.saida / 'redes.csv'}  ({n} redes, {len(redes)} linhas, {int((redes['peso'] > 0).sum())} arestas)")
+    print(f">>> {a.saida / 'redes.csv'}  ({n} redes, {len(redes)} linhas, {int(redes['aresta'].sum())} arestas)")
     print(f">>> {a.saida / 'graus.csv'}, {a.saida / 'redes_media.csv'}")
     if plantadas is not None:
         ar = pd.read_csv(a.saida / "arestas.csv")

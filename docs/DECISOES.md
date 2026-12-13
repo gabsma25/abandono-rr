@@ -1411,3 +1411,19 @@ antes de rodar (issue #37). Por isso entram o *parelho*, que decide, e o *difíc
 
 **Evidência.** `docs/PROTOCOLO.md`, seção F. A contagem de arestas do *fácil* sai do `arestas.csv` gravado pelo
 `rodar.py --modo sintetico` no branch do PR #49. Nenhum dado real foi lido.
+
+## 2026-12-12 — A regra de aresta da F.5 entra no `redes.py` (issue #41, R4)
+
+**Decisão (João; revisão do Gustavo no pull request).** O `redes.py` passa a usar a regra de aresta do
+`docs/PROTOCOLO.md`, F.5, no lugar de "peso > 0":
+- numa rede de um recorte, há aresta quando o ΔMAE é > 0 em todas as sementes de permutação (coluna `aresta` do
+  `redes.csv`);
+- na rede média, há aresta quando ela existe em mais da metade dos recortes (`redes_media.csv`);
+- o peso, o grau ponderado e os rankings não mudam.
+
+O grau simples, a precisão, a cobertura e as arestas desenhadas seguem a regra nova. O `arestas.csv` traz também a
+contagem pela regra antiga, nas colunas com o final `_peso`. Substitui o parágrafo "Regra de aresta: sem mudança,
+pendente do B0" da entrada de 2026-12-11.
+
+**Por quê.** É o que a F.10 atribui a esta issue. **Evidência.** `testes/test_previsao_t1_redes.py`, seção 7; a
+contagem da execução sintética sai do `arestas.csv`.
