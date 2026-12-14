@@ -1720,3 +1720,29 @@ resultado é relatado como está e não muda nada no desenho.
 
 **Evidência do resultado.** `experimentos/previsao_t1/saida/sintetico/dificil/serie_janelas/resumo_f6_por_k.csv`
 e `resumo_mae.csv`; os mesmos arquivos em `.../dificil/serie_janelas_folga0_limite_superior/`.
+
+## 2026-12-14 — Protocolo da execução real da previsão de t+1, escrito antes de rodar (issue #46, X2)
+
+**Decisão (Gabriela).** A seção G do `docs/PROTOCOLO.md` fixa a execução real da cadeia validada na seção F. A
+metodologia (#42) fica para depois: ela documenta, não decide nada que a execução precise. As três escolhas do
+grupo, feitas antes de qualquer modelo com o desfecho verdadeiro:
+
+1. **Preditores: todas as colunas que o contrato aceita**, sem corte por redundância. Foi considerado usar só as 7
+   variáveis da rede validada no sintético, ou só o nível de dimensão. A escolha foi não cortar, para que nenhuma
+   variável fique fora antes de a rede ser vista. O custo fica declarado: itens, dimensões e `iie_prop` entram
+   juntos, como o ruído correlacionado do *difícil*, e a leitura da G.7 passa a ser por família.
+2. **Janelas: a expansiva (principal) e a deslizante de k = 1 a 5 (descritiva)**, com folga 1. A deslizante não
+   escolhe janela.
+3. **O teste final (t = 2024 → 2025) entra, uma vez só,** só com a janela expansiva. É o único desfecho nunca visto
+   e a parte confirmatória da execução.
+
+O controle negativo (modo embaralhado, nos mesmos pares e preditores) roda primeiro e pode parar a execução (G.6).
+
+**Por quê.** A regra 10 pede o desenho antes da execução, e a regra 7 pede a lista de preditores fixada antes. A
+baseline sintética está completa (B0–B4), e o modo real só existe travado no `rodar.py`.
+
+**O que falta para rodar.** (1) Revisão e merge desta seção; (2) o modo `real` do `rodar.py` implementado e
+testado sem dado real (recortes, teste final, controle negativo e a pasta que recusa ser regravada); (3) uma
+entrada neste arquivo mudando o `PROTOCOLO_CONGELADO` para `True`.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção G. A lista de preditores é o `colunas_pares.csv` do `dados.py`.
