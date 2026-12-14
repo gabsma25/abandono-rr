@@ -12,6 +12,8 @@ Este arquivo guarda, nesta ordem:
   desfecho, na associação (desenho do C) e na previsão do ano seguinte, escrito antes da execução;
 - **F.** a **baseline sintética da previsão de t+1**: cenários com resposta conhecida, o gabarito, a regra de
   aresta e o critério de "a metodologia funciona", escritos antes de rodar os cenários novos;
+- **G.** a **execução real da previsão de t+1**: a cadeia validada na F aplicada às escolas de Roraima, com o
+  controle negativo, os recortes, o teste final de 2025 (uma vez só) e a leitura, escritos antes de rodar;
 - no fim, o protocolo da Etapa 4 (regressão do abandono em t+1), registrado em 2026-11-11, **nunca executado**,
   guardado inteiro na seção "Protocolo registrado, não executado, substituído em 2026-11-14".
 
@@ -878,6 +880,122 @@ O `rodar.py` grava as saídas da baseline em `experimentos/previsao_t1/saida/sin
   - qual algoritmo é "melhor" para os dados reais.
 
   Funcionar no sintético é condição necessária para ler a rede dos dados reais, não suficiente.
+
+---
+
+## G. Execução real da previsão de t+1 — a cadeia validada aplicada às escolas de Roraima
+
+Escrito **antes** de rodar com o desfecho verdadeiro (issue #46), em 2026-12-14, sobre a cadeia que a seção F
+validou: modelos → importância por permutação → rede algoritmo × variável → grau ponderado. O modo `real` do
+`rodar.py` só é liberado (`PROTOCOLO_CONGELADO = True`) por uma entrada no `docs/DECISOES.md` depois que esta seção
+for revisada e estiver no `main`. A execução é única (seção D).
+
+### G.1 Perguntas
+
+1. **Previsão:** algum algoritmo prevê o abandono da etapa em t+1 melhor que a persistência (repetir o abandono de
+   t−1, o último publicado)? Com histórico e sem histórico, no AF e no EM.
+2. **O que as outras variáveis acrescentam:** sem o histórico de abandono, os modelos ainda batem a persistência?
+3. **Consenso:** em quais variáveis os quatro algoritmos se apoiam juntos (grau ponderado), e o ranking pelo grau
+   concorda com o de Borda e o da média das posições (`rankings.py`)?
+4. **Estabilidade:** o ranking muda entre recortes, entre janelas (expansiva e deslizante de k anos) e entre as
+   etapas?
+5. **Confirmação:** no teste final (t = 2024, desfecho de 2025, nunca visto), o que se viu nos recortes se mantém?
+
+### G.2 Dados e preditores
+
+- **Pares:** o `pares.csv` gerado pelo `dados.py` (#17) a partir do `dataset/escolas_rr_v0.2.0.csv`, validado pelo
+  `contrato.validar_pares`. O sha256 do dataset vai na primeira linha de cada saída (seção D).
+- **Preditores: todas as colunas que o contrato aceita** (`contrato.preditores`), sem corte adicional. São as
+  "explicativas" do dicionário, menos as `_zano` (regra 5), as taxas de t (nunca preditoras) e o `abandono_tm2`
+  (redundância exata). A lista sai do `colunas_pares.csv` e não é escrita aqui à mão. Decisão do grupo
+  (Gabriela, 2026-12-14): não cortar por redundância, para não escolher variável antes de ver a rede (regra 7).
+  **Consequência declarada:** os itens de infraestrutura, as dimensões `dim_*_prop` que os resumem e o `iie_prop`
+  que resume as dimensões entram juntos. É a armadilha do cenário *difícil* (ruído correlacionado), onde o método
+  não recuperou as plantadas. A leitura da G.7 leva isso em conta.
+- **Sem histórico:** saem as colunas de `contrato.HISTORICO`, como no sintético.
+- **Etapas:** AF e EM, sempre separadas.
+- **Ausentes:** imputação pela mediana do treino com indicador de ausência, dentro do `Pipeline` (regras 5 e 8).
+  Nenhuma linha sai por ausência de preditor.
+
+### G.3 Recortes
+
+- **Janela expansiva (principal):** a do `recortes.gerar_recortes`, com folga 1 e `MIN_ANOS_TREINO`, em todos os
+  t_v disponíveis antes do teste final.
+- **Janela deslizante (descritiva):** a do `recortes.gerar_recortes_deslizantes`, k = 1 a 5, folga 1, nos t_v em
+  que a janela de 5 anos cabe (a F.8). Ela descreve a sensibilidade à janela e **não escolhe** a janela de nada,
+  nem a do teste final.
+- **Anos já vistos:** os desfechos dos recortes de validação vão até 2024 e incluem os já usados como teste
+  (2016–2019 e 2021–2024). O que sai deles é exploratório: descreve, não escolhe (regra 10). Os anos de 2020 e 2021
+  (pandemia) ficam como estão e são relatados como os outros.
+
+### G.4 O teste final (t = 2024 → 2025), uma vez só
+
+- **Treino:** janela expansiva, todos os pares com `ano_alvo` ≤ 2023 (t ≤ 2022), pela mesma folga 1.
+- **Avaliação:** os pares de t = 2024, uma vez, com os mesmos quatro algoritmos, com e sem histórico, nas duas
+  etapas, e a persistência ao lado. Importância por permutação e rede iguais às dos recortes.
+- **Nada é ajustado entre os recortes e o teste final.** Hiperparâmetros, preditores, regra de aresta e sementes
+  são os desta seção. O `recortes.py` continua recusando o t = 2024 em qualquer recorte: o acesso ao teste final é
+  uma função própria, usada só pelo modo `real`.
+
+### G.5 Configuração fixa
+
+- **Algoritmos:** `ridge`, `random_forest`, `mlp_professor` e `mlp_64_32`, com a configuração do `modelos.py`
+  (decisão do B3: o Random Forest não muda).
+- **Sementes:** modelo 0; permutação 0 a 4 (`importancias.SEMENTES_PERMUTACAO`). Os dados reais não têm semente de
+  geração.
+- **Rede:** a do `redes.py`, com a regra de aresta da F.5 (ΔMAE > 0 nas cinco sementes de permutação no recorte; na
+  rede média, aresta em mais da metade dos recortes) e as duas contagens lado a lado.
+- **Consenso:** grau ponderado, Borda e média das posições (`rankings.py`), para todas as variáveis.
+
+### G.6 Controle negativo (roda primeiro; pode parar a execução)
+
+O modo `embaralhado` do `rodar.py`, nos mesmos pares e com os mesmos preditores: o desfecho de t+1 é embaralhado
+dentro de cada ano × etapa e a cadeia roda nos recortes da janela expansiva, com as sementes de modelo do
+`SEMENTES_EMBARALHADO`. **Critério, o do `verificar_embaralhado`:** nenhum algoritmo × histórico supera a média do
+treino por mais de `LIMIAR_EP` erros-padrão, em MAE ou RMSE. Se algum superar, **a execução para** antes de
+qualquer modelo com o desfecho verdadeiro, e a causa é investigada e registrada no `docs/DECISOES.md` (seção D,
+item 5). O teste final não entra no controle.
+
+### G.7 Leitura, fixada antes
+
+- **Previsão (G.1, 1 e 2):** um algoritmo "bate a persistência" num recorte quando o MAE dele é menor nas mesmas
+  linhas (`supera_persistencia`). Relata-se a fração de recortes em que bate, por algoritmo × histórico × etapa,
+  e o resultado do teste final. Bater a persistência nos recortes e não no teste final é relatado como está.
+- **Consenso (G.1, 3):** o ranking pelo grau ponderado é relatado para **todas** as variáveis, inclusive as de
+  grau zero (regra 7), ao lado de Borda e da média das posições. Pode ser ordenado pelo grau.
+- **O que o ranking não diz:** que a variável causa abandono, ou que uma variável fora do topo não importa. Pelo
+  *difícil*, quando variáveis correlacionadas entram juntas, a importância pode se dividir entre elas ou ir para
+  uma só, e prever bem não garante recuperar as variáveis certas. Por isso:
+  - variáveis da mesma família (os itens de uma dimensão, a dimensão e o `iie_prop`) são lidas **juntas**: o que
+    se afirma é sobre a família, não sobre qual item dela ficou no topo;
+  - o grau é lido como "em que os modelos se apoiam para prever", nunca como fator independente.
+- **Estabilidade (G.1, 4):** relata-se o ranking por recorte, por janela e por etapa. Uma variável no topo em só
+  uma janela ou uma etapa é relatada como instável.
+- **Funcionar no sintético é necessário, não suficiente** (F.12). O relato diz que o método funcionou no *fácil*,
+  em parte no *parelho* e não no *difícil*, e que nada mostra a qual deles os dados reais se parecem.
+
+### G.8 Expectativas registradas antes de rodar
+
+- O histórico de abandono deve concentrar o grau com histórico, e a persistência deve ser difícil de bater, mais
+  no EM, que tem menos escolas.
+- Sem histórico, é provável que nenhum algoritmo bata a persistência na maior parte dos recortes.
+- Entre as variáveis de infraestrutura, espera-se a importância espalhada entre itens e dimensões correlacionadas,
+  com rankings instáveis entre recortes.
+- O Random Forest com `max_features=1.0` deve concentrar peso numa variável de cada família (F.11).
+
+### G.9 O que a execução grava
+
+Em `experimentos/previsao_t1/saida/real/`: `controle_negativo/` (as saídas do embaralhado), `expansiva/`,
+`deslizante/` e `teste_final/`, cada uma com `metricas.csv`, `importancias.csv`, `redes.csv`, `redes_media.csv`,
+`graus.csv`, `rankings.csv` e as figuras. O script recusa rodar se a pasta já existir. As saídas entram no git no
+pull request da execução, congeladas (seção D).
+
+### G.10 O que esta seção responde e o que não responde
+
+- **Responde:** se a previsão do abandono do ano seguinte bate a persistência nas escolas de Roraima, com e sem
+  histórico, e em quais variáveis os algoritmos concordam, nos recortes e no teste final de 2025.
+- **Não responde:** causa; o efeito de mudar uma variável; se os dados reais se parecem com algum cenário
+  sintético; qual algoritmo é "melhor" em geral.
 
 ---
 
