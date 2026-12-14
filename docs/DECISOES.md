@@ -1545,3 +1545,30 @@ precisão e a cobertura perfeitas que o *fácil* mostra — o veredito intermedi
 com o *parelho* ter sido desenhado para ser mais difícil que o *fácil* sem ser o *difícil*. É um resultado sobre o
 *método*, no sintético (F.12); não diz nada sobre os dados reais de Roraima.
  
+## 2026-12-14 — O *difícil* entra na baseline sintética, com o sinal da F.3 corrigido, antes de rodar (issue #38, B2)
+
+**Decisão (Gabriela; revisão do Gustavo e do João no pull request #53).** Dois passos, nesta ordem, antes de
+qualquer modelo no cenário *difícil*:
+
+1. **O sinal do efeito não linear da F.3 é corrigido.** A F.3 escrevia `− b · max(0, 0,6 − dim_iib_prop) / 0,6`. Com
+   b = 5 > 0, menos infraestrutura básica dava **menos** abandono, o contrário do efeito linear do *fácil* e do
+   *parelho* (ponto levantado pelo João na entrada de 2026-12-12, B1). Era erro de redação: a simulação só do
+   gerador que deu os coeficientes de partida da F.3 usou a parcela positiva, `+ b · max(0, 0,6 − dim_iib_prop) /
+   0,6`. A F.3 e o `sintetico._parcela_iib` passam a usar o `+`. O efeito padronizado não depende do sinal, e a
+   calibração de 2026-12-12 continua dentro de 10% do alvo e na ordem da F.3
+   (`test_efeitos_a_ate_10_por_cento_do_alvo_e_na_ordem`), então nenhum coeficiente muda. Um teste novo confere o
+   sentido nos três cenários (`test_menos_infraestrutura_basica_da_mais_abandono_em_todo_cenario`).
+2. **O *difícil* entra no `baseline_sintetica.py`** (`CENARIOS_PADRAO`), com o mesmo desenho do *fácil* e do
+   *parelho* (entrada de 2026-12-13): sementes da F.9, recortes expansivos, medidas da F.6, regra de aresta da F.5.
+   O veredito da F.7 é calculado e reportado. Pela F.7, falhar no *difícil* é resultado, não defeito, e nada da
+   rodada muda por causa dele.
+
+**Por quê.** A F.3 e a F.7 pedem os três cenários, e a entrada de 2026-12-13 deixou o *difícil* de fora só até o
+sinal ir para o protocolo. Nenhum modelo rodou no *difícil* até aqui. A correção vem do texto da F.3 (o mesmo
+sentido do efeito nos três cenários) e da simulação do gerador, e não de nenhum resultado.
+
+**Junto.** O `ganho_persistencia.png` dava a mesma opacidade a todo cenário depois do primeiro. Com três cenários, a
+opacidade passa a cair de um cenário para o outro.
+
+**Rodada.** O *fácil* e o *parelho* rodam de novo, com as mesmas sementes e o mesmo código, para que os dois
+gráficos comparem os três cenários. A cadeia é determinística, então os números deles não devem mudar.

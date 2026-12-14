@@ -18,7 +18,8 @@ trancado (t = 2024 → 2025, issue #16) exista também no sintético.
 **Cenários** (`docs/PROTOCOLO.md`, F.3; issue #37). A fórmula acima é a do cenário `facil`. O `parelho` e o
 `dificil` têm as mesmas 7 preditoras e 3 plantadas, com outros coeficientes, mais ruído no desfecho e preditoras de
 ruído correlacionadas com plantadas (sem efeito próprio). No `dificil`, a `dim_iib_prop` entra por
-`− b · max(0, 0,6 − dim_iib_prop) / 0,6`, exatamente como a F.3 escreve. **Depois que qualquer modelo rodar num
+`+ b · max(0, 0,6 − dim_iib_prop) / 0,6`, como a F.3 escreve (sinal corrigido em 2026-12-14, antes de qualquer
+modelo no `dificil`: menos infraestrutura, mais abandono). **Depois que qualquer modelo rodar num
 cenário, nenhum número do gerador daquele cenário muda.**
 
 O `gabarito.csv` tem o efeito de cada variável. O `efeito_padronizado` é o desvio-padrão da parcela que ela soma ao
@@ -79,7 +80,7 @@ SAIDA_PADRAO = PASTA / "saida" / "sintetico"
 def _parcela_iib(c: Cenario, iib):
     """O que a dim_iib_prop soma ao abandono de t+1."""
     if c.iib_nao_linear:
-        return -c.coef_iib * np.maximum(0.0, LIMIAR_IIB - iib) / LIMIAR_IIB
+        return c.coef_iib * np.maximum(0.0, LIMIAR_IIB - iib) / LIMIAR_IIB      # + : menos infra, mais abandono
     return c.coef_iib * iib
 
 

@@ -1,4 +1,4 @@
-"""experimentos/previsao_t1/baseline_sintetica.py (issue #38, B2): a baseline sintética no fácil e no parelho.
+"""experimentos/previsao_t1/baseline_sintetica.py (issue #38, B2): a baseline sintética nos três cenários.
 
   1. roda as sementes de geração pedidas, com recortes expansivos, e devolve os DataFrames certos;
   2. o importancias.csv segue o contrato e só tem a semente de modelo única; o recorte de cada linha tem o

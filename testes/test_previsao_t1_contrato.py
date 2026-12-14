@@ -257,6 +257,14 @@ def test_efeitos_a_ate_10_por_cento_do_alvo_e_na_ordem(cenario):
     assert list(g[ordem].sort_values(ascending=False).index) == ordem
 
 
+@pytest.mark.parametrize("cenario", list(S.CENARIOS))
+def test_menos_infraestrutura_basica_da_mais_abandono_em_todo_cenario(cenario):
+    """O sentido do efeito da dim_iib_prop é o mesmo nos três cenários (sinal da F.3 corrigido em 2026-12-14)."""
+    c = S.CENARIOS[cenario]
+    baixa, alta = S._parcela_iib(c, np.array([0.0])), S._parcela_iib(c, np.array([1.0]))
+    assert baixa[0] > alta[0]
+
+
 @pytest.mark.parametrize("cenario, idp, reprovacao", [("facil", 0.0, 0.0), ("parelho", 0.5, 0.0),
                                                       ("dificil", 0.7, 0.5)])
 def test_correlacao_do_ruido_com_as_plantadas(cenario, idp, reprovacao):

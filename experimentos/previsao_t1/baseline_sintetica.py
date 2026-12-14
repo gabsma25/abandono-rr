@@ -1,9 +1,10 @@
-"""Baseline sintética da previsão de t+1: fácil e parelho, nas sementes e nas medidas da F.6 (issue #38, B2).
+"""Baseline sintética da previsão de t+1: fácil, parelho e difícil, com as sementes e as medidas da F.6 (#38, B2).
 
 Pergunta (`docs/PROTOCOLO.md`, F.2): no sintético, com resposta conhecida, a cadeia modelos → permutação → rede →
 grau ponderado recupera as variáveis plantadas — o conjunto, o topo e a ordem — e em que cenário ela deixa de
-recuperar? O *difícil* fica fora desta rodada, por decisão do grupo (`docs/DECISOES.md`), registrada antes de
-rodar; só o *fácil* (teste de sanidade, F.7) e o *parelho* (o cenário que decide, F.7) rodam aqui.
+recuperar? Rodam os três cenários da F.3: o *fácil* (teste de sanidade, F.7), o *parelho* (o cenário que decide,
+F.7) e o *difícil* (veredito reportado; falhar ali é resultado, não defeito). O *difícil* entrou depois de corrigido
+o sinal do efeito não linear na F.3, antes de qualquer modelo nele (`docs/DECISOES.md`, 2026-12-14).
 
 Desenho (F.6, F.7, F.9, F.10):
 - **sementes (F.9):** geração 0 a 4 (cada uma gera o sintético inteiro e roda a cadeia completa), modelo 0 fixo,
@@ -16,8 +17,8 @@ Desenho (F.6, F.7, F.9, F.10):
 - **medidas da F.6** (`acerto_metodo.medidas`), com a regra de aresta da F.5: por rede (semente de geração ×
   recorte × etapa × histórico) **e** na rede média de cada semente de geração (`acerto_metodo.csv`, com
   `is_media` dizendo qual é qual);
-- **o veredito (F.7)**, no cenário *parelho*, juntando as sementes de geração por recorte (as linhas com
-  `is_media` = 0 do cenário *parelho*), por etapa × histórico;
+- **o veredito (F.7)**, em cada cenário (o que decide é o do *parelho*), juntando as sementes de geração por
+  recorte (as linhas com `is_media` = 0), por etapa × histórico;
 - **no fácil, o veredito é o teste de sanidade** (F.7): se o critério que decide falhar em alguma etapa ×
   histórico do fácil, a rodada para (suspeita de defeito na cadeia, não resultado) e a causa vai para o
   `docs/DECISOES.md`.
@@ -36,7 +37,7 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/baseline/` (fora 
 
 Uso:
     python -m experimentos.previsao_t1.baseline_sintetica
-        # fácil e parelho — dezenas de minutos ou mais; para no fácil se o critério que decide falhar (F.7)
+        # fácil, parelho e difícil — dezenas de minutos ou mais; para no fácil se o critério que decide falhar (F.7)
     python -m experimentos.previsao_t1.baseline_sintetica --cenario parelho
 """
 from __future__ import annotations
@@ -59,7 +60,7 @@ from experimentos.previsao_t1 import sintetico as S
 PASTA_SINTETICO = M.SAIDA_PADRAO / "sintetico"
 SEMENTES_GERACAO = tuple(range(5))              # F.9
 SEMENTE_MODELO = 0                              # F.9
-CENARIOS_PADRAO = ("facil", "parelho")          # o difícil fica fora desta rodada (docs/DECISOES.md)
+CENARIOS_PADRAO = ("facil", "parelho", "dificil")   # F.3; o difícil entrou em 2026-12-14 (docs/DECISOES.md)
 CENARIO_SANIDADE = "facil"                      # F.7: se o critério que decide falhar aqui, para
 CENARIO_DECIDE = "parelho"                      # F.7: o veredito que decide
 
@@ -140,6 +141,7 @@ def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> P
     etapas = sorted(set().union(*[set(m["etapa"]) for m in met.values()]))
     fig, eixos = plt.subplots(1, len(etapas), figsize=(5.0 * len(etapas) + 0.6, 4.2), squeeze=False, sharey=True)
     largura = 0.8 / len(cenarios)
+    opacidade = {c: 1.0 - 0.65 * i / max(1, len(cenarios) - 1) for i, c in enumerate(cenarios)}   # 1º = mais opaco
     for j, etapa in enumerate(etapas):
         ax = eixos[0][j]
         for i, cenario in enumerate(cenarios):
@@ -150,7 +152,7 @@ def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> P
             algs = [a for a in M.ALGORITMOS if a in set(res["algoritmo"])]
             xs = [algs.index(a) + i * largura for a in algs]
             ax.bar(xs, [res.set_index("algoritmo").loc[a, "mae"] for a in algs], width=largura,
-                  color=[COR_ALG[a] for a in algs], alpha=0.55 + 0.45 * (i == 0))
+                  color=[COR_ALG[a] for a in algs], alpha=opacidade[cenario])
             ax.axhline(pers, color=TINTA_2, lw=1.2, ls=(0, (4, 3)))
         ax.set_xticks([k + largura * (len(cenarios) - 1) / 2 for k in range(len(M.ALGORITMOS))])
         ax.set_xticklabels(M.ALGORITMOS, rotation=25, ha="right", fontsize=8.5)
@@ -164,7 +166,7 @@ def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> P
     # a cor identifica o algoritmo; a opacidade identifica o cenário (1a barra = mais opaca), por isso a legenda
     # usa um cinza neutro na opacidade de cada cenário, não a cor de um algoritmo qualquer.
     from matplotlib.patches import Patch
-    alças = [Patch(facecolor=TINTA_2, alpha=0.55 + 0.45 * (i == 0), label=cenario) for i, cenario in enumerate(cenarios)]
+    alças = [Patch(facecolor=TINTA_2, alpha=opacidade[cenario], label=cenario) for cenario in cenarios]
     fig.legend(handles=alças, loc="upper left", ncol=len(cenarios), frameon=False, fontsize=9, labelcolor=TINTA_2,
               bbox_to_anchor=(0.005, 0.99))
     fig.suptitle("MAE por algoritmo × cenário, contra a persistência (linha tracejada)", x=0.01, ha="left",
