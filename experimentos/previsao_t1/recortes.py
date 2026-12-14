@@ -28,8 +28,9 @@ cabe inteira nos anos disponíveis. O `MIN_ANOS_TREINO` não vale para a desliza
 
 **Teste final trancado.** O par t = `ANO_T_TESTE_FINAL` (2024, desfecho de 2025) é o teste final. Ele é descartado
 antes de qualquer conta e nunca aparece em recorte algum, nem no treino nem na validação; `dividir` levanta erro se
-ele aparecer. Nenhuma função deste módulo devolve essas linhas: o acesso ao teste final fica para o modo real do
-`rodar.py` (#22), bloqueado até o protocolo ser congelado no `docs/PROTOCOLO.md`.
+ele aparecer. A única exceção é o `recorte_teste_final` (`docs/PROTOCOLO.md`, G.4): janela expansiva, mesma folga,
+validação só no t = 2024. Ele recusa ser criado sem `liberado=True`, que só o modo real do `rodar.py` (#22) passa, e
+só depois de o protocolo ser congelado. O treino dele nunca tem o teste final.
 
 **Anos já vistos.** Os desfechos de 2016–2019 e de 2021–2024 já foram usados como teste (`CLAUDE.md`, regra 10). O
 que sair dos recortes nesses anos é exploratório e não escolhe nada.
@@ -60,8 +61,9 @@ class RecorteInvalido(ValueError):
 
 @dataclass(frozen=True)
 class Recorte:
-    id: str                     # "expansiva_{t_v}" ou "deslizante_k{k}_{t_v}": o `recorte` do importancias.csv (#15)
-    tipo: str                   # "expansiva" ou "deslizante"
+    id: str                     # "expansiva_{t_v}", "deslizante_k{k}_{t_v}" ou "teste_final_2024": o `recorte` do
+                                # importancias.csv (#15)
+    tipo: str                   # "expansiva", "deslizante" ou "teste_final"
     ano_validacao: int          # t_v: a validação usa os pares de ano = t_v (desfecho de t_v + 1)
     anos_treino: tuple[int, ...]
     folga: int
@@ -114,9 +116,34 @@ def gerar_recortes_deslizantes(anos, ks=KS_PADRAO, folga: int = FOLGA_DESLIZANTE
     return recortes
 
 
+TIPO_TESTE_FINAL = "teste_final"
+
+
+def recorte_teste_final(anos, folga: int = FOLGA_PADRAO, *, liberado: bool = False) -> Recorte:
+    """O recorte do teste final (t = 2024 → 2025, `docs/PROTOCOLO.md`, G.4): janela expansiva com todos os anos
+    disponíveis cujo desfecho já tinha saído no começo de 2025 (`ano_alvo` <= 2024 − folga), validação só no t = 2024.
+    Recusa sem `liberado=True`: só o modo real do `rodar.py` o pede, com o protocolo congelado."""
+    if not liberado:
+        raise RecorteInvalido("o teste final só é aberto pelo modo real do rodar.py, com o protocolo congelado")
+    if folga < 0:
+        raise ValueError("folga não pode ser negativa")
+    disponiveis = sorted({int(a) for a in anos})
+    if ANO_T_TESTE_FINAL not in disponiveis:
+        raise RecorteInvalido(f"não há pares de t = {ANO_T_TESTE_FINAL} (o teste final)")
+    treino = tuple(a for a in disponiveis if a + 1 <= ANO_T_TESTE_FINAL - folga)
+    r = Recorte(id=f"teste_final_{ANO_T_TESTE_FINAL}", tipo=TIPO_TESTE_FINAL, ano_validacao=ANO_T_TESTE_FINAL,
+                anos_treino=treino, folga=folga)
+    _conferir(r)
+    return r
+
+
 def _conferir(recorte: Recorte) -> None:
     problemas = []
-    if recorte.ano_validacao >= ANO_T_TESTE_FINAL:
+    if recorte.tipo == TIPO_TESTE_FINAL:
+        if recorte.ano_validacao != ANO_T_TESTE_FINAL:
+            problemas.append(f"o recorte do teste final valida em t = {recorte.ano_validacao}, não em "
+                             f"{ANO_T_TESTE_FINAL}")
+    elif recorte.ano_validacao >= ANO_T_TESTE_FINAL:
         problemas.append(f"a validação t = {recorte.ano_validacao} é o teste final ou depois dele")
     tardios = [a for a in recorte.anos_treino if a >= ANO_T_TESTE_FINAL]
     if tardios:
@@ -136,8 +163,12 @@ def dividir(pares: pd.DataFrame, recorte: Recorte, etapa: str | None = None) -> 
     validacao = base[base["ano"] == recorte.ano_validacao].copy()
 
     problemas = []
+    final = recorte.tipo == TIPO_TESTE_FINAL
     for nome, parte in (("treino", treino), ("validação", validacao)):
-        if (parte["ano"] >= ANO_T_TESTE_FINAL).any() or (parte["ano_alvo"] >= ANO_T_TESTE_FINAL + 1).any():
+        if final and nome == "validação":       # só o t = 2024 → 2025, e nada depois
+            if (parte["ano"] != ANO_T_TESTE_FINAL).any() or (parte["ano_alvo"] != ANO_T_TESTE_FINAL + 1).any():
+                problemas.append("a validação do teste final tem linhas fora do t = 2024 → 2025")
+        elif (parte["ano"] >= ANO_T_TESTE_FINAL).any() or (parte["ano_alvo"] >= ANO_T_TESTE_FINAL + 1).any():
             problemas.append(f"o {nome} tem linhas do teste final")
     if len(treino) and treino["ano_alvo"].max() > recorte.ano_validacao - recorte.folga:
         problemas.append("o treino tem desfecho que ainda não saiu na hora da previsão")
