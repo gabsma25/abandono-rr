@@ -9,7 +9,11 @@ Três modos:
   sementes. É o controle negativo. O `metricas.csv` tem todas as sementes de modelo; o `importancias.csv`, só a
   primeira, para seguir o contrato (uma linha por semente de permutação); as outras sementes de modelo nem calculam
   a permutação.
-- `real`: **bloqueado** até o protocolo da previsão de t+1 ser congelado no `docs/PROTOCOLO.md`. Recusa rodar.
+- `real`: a execução da seção G do `docs/PROTOCOLO.md`, **bloqueada** até o `PROTOCOLO_CONGELADO` virar `True` numa
+  entrada do `docs/DECISOES.md`. Gera os pares do dataset (`dados.py`), roda o controle negativo primeiro (G.6) e
+  para se ele reprovar; se passar, roda a janela expansiva, a deslizante (k = 1 a 5) e o teste final de 2025, uma vez
+  (G.3, G.4). Recusa rodar com a árvore do git suja ou com a pasta de saída já existente, e toda saída CSV começa
+  com uma linha `#` com o commit, o branch e o sha256 do dataset (seção D).
 
 A rede e os rankings saem do `redes.rodar` (#20, #21). Os pares e as importâncias passam pelo contrato
 (`contrato.py`) antes de qualquer modelo e antes de gravar.
@@ -27,7 +31,10 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +49,7 @@ from experimentos.previsao_t1 import redes as RD
 from experimentos.previsao_t1 import sintetico as S
 
 PASTA_SAIDA = Path(__file__).resolve().parent / "saida"
+RAIZ = Path(__file__).resolve().parents[2]
 # Só muda para True numa decisão registrada no DECISOES.md, quando o protocolo da previsão de t+1 for congelado.
 PROTOCOLO_CONGELADO = False
 SEMENTES_EMBARALHADO = (0, 1, 2)
@@ -174,11 +182,89 @@ def rodar_embaralhado(pares: pd.DataFrame, pasta: Path, sementes=SEMENTES_EMBARA
     return {"metricas": met, "importancias": imp, "verificacao": ver, "avisos": [], "ok": bool(ver["ok"].all())}
 
 
-def rodar_real(*_, **__):
-    if not PROTOCOLO_CONGELADO:
+def estado_git() -> dict:
+    """Commit, branch e se a árvore está limpa (nada modificado nem não rastreado), como no estudo de fatores."""
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, text=True, cwd=RAIZ, check=True).stdout.strip()
+    return {"commit": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
+            "limpa": git("status", "--porcelain") == ""}
+
+
+def cabecalho(caminho_dataset: Path, estado: dict) -> str:
+    """Seção D.1: commit, branch e sha256 do dataset na primeira linha de toda saída."""
+    sha = hashlib.sha256(Path(caminho_dataset).read_bytes()).hexdigest()
+    return (f"# commit={estado['commit']} branch={estado['branch']} dataset_sha256={sha} "
+            f"gerado={date.today().isoformat()}")
+
+
+def carimbar(pasta: Path, cab: str) -> None:
+    """Põe o cabeçalho na primeira linha de cada CSV da pasta (lidos depois com `comment="#"`)."""
+    for csv in sorted(Path(pasta).rglob("*.csv")):
+        texto = csv.read_text(encoding="utf-8")
+        if not texto.startswith("# "):
+            csv.write_text(f"{cab}\n{texto}", encoding="utf-8", newline="\n")
+
+
+def _cadeia(pares: pd.DataFrame, recortes: list, pasta: Path, rotulo: str, algoritmos) -> dict:
+    """Modelos → importâncias → rede e rankings (G.5), gravados em `pasta`."""
+    met, imp = I.rodar(pares, recortes, algoritmos=algoritmos, semente=0)   # valida pares e importâncias
+    pasta.mkdir(parents=True, exist_ok=True)
+    C.gravar(met, pasta / "metricas.csv")
+    C.gravar(imp, pasta / "importancias.csv")
+    redes = RD.rodar(imp, pasta, com_figuras=True, rotulo=rotulo)
+    return {"metricas": met, "importancias": imp, "redes": redes}
+
+
+def rodar_real(pasta: Path | None = None, pares: pd.DataFrame | None = None, algoritmos=M.ALGORITMOS,
+               congelado: bool | None = None, exigir_git_limpo: bool = True, caminho_dataset: Path | None = None,
+               sementes_controle=SEMENTES_EMBARALHADO) -> dict:
+    """A execução da seção G do `docs/PROTOCOLO.md`. `pares`, `congelado` e `exigir_git_limpo` existem só para os
+    testes (pares inventados); a execução de verdade usa os padrões: os pares do dataset, o `PROTOCOLO_CONGELADO` e a
+    árvore do git limpa."""
+    if not (PROTOCOLO_CONGELADO if congelado is None else congelado):
         raise ModoBloqueado("modo real bloqueado: o protocolo da previsão de t+1 ainda não foi congelado no "
                             "docs/PROTOCOLO.md (o teste final t = 2024 → 2025 continua fechado)")
-    raise NotImplementedError("modo real ainda não implementado")
+    from experimentos.previsao_t1 import dados as D
+
+    pasta = Path(pasta or PASTA_SAIDA / "real")
+    if pasta.exists():
+        raise ModoBloqueado(f"{pasta} já existe: a execução é única (regra 10, seção D). Uma nova execução exige "
+                            "a causa registrada no docs/DECISOES.md e as saídas antigas movidas, não apagadas")
+    estado = estado_git()
+    if exigir_git_limpo and not estado["limpa"]:
+        raise ModoBloqueado("a árvore do git não está limpa (arquivo modificado ou não rastreado): o commit gravado "
+                            "nas saídas tem de ser exatamente o código que rodou")
+    caminho_dataset = Path(caminho_dataset or D.DATASET)
+    cab = cabecalho(caminho_dataset, estado)
+    if pares is None:
+        d = D.ler_dataset(caminho_dataset)
+        pares = D.montar_pares(d)
+        pasta.mkdir(parents=True)
+        C.gravar(pares, pasta / "pares.csv")
+        C.gravar(D.fluxo(d), pasta / "fluxo_amostra.csv")
+        C.gravar(D.colunas(), pasta / "colunas_pares.csv")
+    C.validar_pares(pares)
+    anos = pares["ano"].unique()
+
+    # G.6: o controle negativo roda primeiro e pode parar tudo
+    controle = rodar_embaralhado(pares, pasta / "controle_negativo", sementes=sementes_controle,
+                                 algoritmos=algoritmos)
+    res = {"controle_negativo": controle, "verificacao": controle["verificacao"], "avisos": [], "ok": controle["ok"]}
+    if not controle["ok"]:
+        res["avisos"].append("controle negativo REPROVADO: a execução parou antes de qualquer modelo com o desfecho "
+                             "verdadeiro (G.6). Registrar a causa no docs/DECISOES.md antes de qualquer nova execução")
+        carimbar(pasta, cab)
+        return res
+
+    rotulo = "Dados REAIS (escolas de Roraima), importâncias dos modelos"
+    res["expansiva"] = _cadeia(pares, R.gerar_recortes(anos), pasta / "expansiva",
+                               f"{rotulo}: janela expansiva", algoritmos)
+    res["deslizante"] = _cadeia(pares, R.gerar_recortes_deslizantes(anos), pasta / "deslizante",
+                                f"{rotulo}: janela deslizante (k = 1 a 5)", algoritmos)
+    res["teste_final"] = _cadeia(pares, [R.recorte_teste_final(anos, liberado=True)], pasta / "teste_final",
+                                 f"{rotulo}: teste final (t = 2024 → 2025)", algoritmos)
+    carimbar(pasta, cab)
+    return res
 
 
 def main(argv=None) -> int:
@@ -197,7 +283,7 @@ def main(argv=None) -> int:
                 ap.error("--pares é obrigatório no modo embaralhado")
             res = rodar_embaralhado(C.ler_pares(a.pares), pasta)
         else:
-            rodar_real()
+            res = rodar_real(pasta)
     except ModoBloqueado as e:
         print(f"BLOQUEADO: {e}")
         return 2

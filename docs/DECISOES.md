@@ -1746,3 +1746,28 @@ testado sem dado real (recortes, teste final, controle negativo e a pasta que re
 entrada neste arquivo mudando o `PROTOCOLO_CONGELADO` para `True`.
 
 **Evidência.** `docs/PROTOCOLO.md`, seção G. A lista de preditores é o `colunas_pares.csv` do `dados.py`.
+
+## 2026-12-14 — O modo real do `rodar.py`, ainda travado (issue #46)
+
+**Decisão (Gabriela).** O modo `real` passa a fazer o que a seção G do `docs/PROTOCOLO.md` descreve, mas continua
+travado: o `PROTOCOLO_CONGELADO` segue `False`, e só muda numa entrada própria deste arquivo, depois de a seção G
+estar no `main`.
+- **Ordem:** gera os pares do dataset (`dados.py`) na pasta da execução, roda o controle negativo (o modo
+  embaralhado) e **para** se ele reprovar, sem nenhum modelo com o desfecho verdadeiro (G.6); se passar, roda a
+  janela expansiva, a deslizante (k = 1 a 5) e o teste final.
+- **Teste final:** o `recortes.recorte_teste_final` é a única porta para o t = 2024. Ele recusa sem
+  `liberado=True`, valida só em t = 2024 → 2025 e treina só com `ano_alvo` <= 2023 (folga 1). Todos os outros
+  recortes continuam recusando o t = 2024.
+- **Seção D:** recusa rodar com a árvore do git suja ou com `saida/real/` já existente, e cada CSV começa com uma
+  linha `#` com o commit, o branch e o sha256 do dataset, como no estudo de fatores.
+- **Semente de modelo 0 e permutação 0 a 4** (G.5). O controle negativo usa as sementes do `SEMENTES_EMBARALHADO`.
+
+**Por quê.** Para que a execução, quando liberada, seja só mudar a trava e rodar um comando, sem código novo escrito
+depois de o protocolo ser congelado.
+
+**Evidência.** `testes/test_previsao_t1_rodar.py` (com pares inventados e a trava aberta só no teste: as quatro
+pastas, o teste final só em 2024, o cabeçalho, a recusa com pasta existente e com git sujo, e a parada quando o
+controle reprova) e `testes/test_previsao_t1_recortes.py` (o teste final trancado sem liberação, o treino até
+`ano_alvo` 2023, um recorte de teste final feito à mão em outro ano recusado). Nenhum modelo rodou com o desfecho
+verdadeiro: só se conferiu, sem modelo, que os pares reais passam no contrato e que os recortes saem como na G.3 e
+na G.4.
