@@ -6,6 +6,8 @@
   3. embaralhado: o desfecho é embaralhado só dentro de ano × etapa, e nenhum modelo supera a média do treino;
   4. com o desfecho verdadeiro, o mesmo verificador acusa que os modelos superam a média (o controle funciona);
   5. real: recusa rodar enquanto o protocolo não for congelado;
+  7. real, com pares inventados e a trava aberta só no teste: controle negativo primeiro (e para se reprovar),
+     janelas, teste final só em t = 2024, cabeçalho da seção D, pasta existente e git sujo recusados;
   6. a média do treino e as métricas têm de vir dos mesmos recortes (merge validado, regra 9).
 
 O gerador pequeno é o de test_previsao_t1_modelos.py; o sintetico.py entra com um algoritmo só, para ficar rápido.
@@ -113,3 +115,53 @@ def test_real_bloqueado():
     with pytest.raises(X.ModoBloqueado, match="protocolo"):
         X.rodar_real()
     assert X.main(["--modo", "real"]) == 2
+
+
+# ------------------------------------------------------------------ 7. real (PROTOCOLO G), com pares inventados
+def _pares_com_teste_final():
+    return _pares(n_escolas=30, anos=range(2014, 2025))          # t até 2024: tem o teste final
+
+
+def test_real_roda_controle_janelas_e_teste_final(tmp_path):
+    pasta = tmp_path / "real"
+    res = X.rodar_real(pasta, pares=_pares_com_teste_final(), algoritmos=("ridge",), congelado=True,
+                       exigir_git_limpo=False, sementes_controle=(0,))
+    assert res["ok"], res["verificacao"]
+    for sub in ("controle_negativo", "expansiva", "deslizante", "teste_final"):
+        assert (pasta / sub / "metricas.csv").exists(), sub
+    for sub in ("expansiva", "deslizante", "teste_final"):
+        for nome in ("importancias.csv", "redes.csv", "redes_media.csv", "graus.csv", "rankings.csv"):
+            assert (pasta / sub / nome).exists(), (sub, nome)
+    # o teste final valida só em t = 2024, e só nele; os recortes nunca o usam
+    tf = res["teste_final"]["metricas"]
+    assert set(tf["recorte"]) == {"teste_final_2024"} and set(tf["ano_validacao"]) == {2024}
+    for sub in ("expansiva", "deslizante"):
+        assert res[sub]["metricas"]["ano_validacao"].max() < 2024
+    # seção D: toda saída CSV começa com o commit e o sha256 do dataset
+    for csv in pasta.rglob("*.csv"):
+        assert csv.read_text(encoding="utf-8").startswith("# commit="), csv
+    lida = pd.read_csv(pasta / "teste_final" / "metricas.csv", comment="#")
+    assert len(lida) == len(tf)
+
+
+def test_real_recusa_pasta_existente_e_git_sujo(tmp_path, monkeypatch):
+    pasta = tmp_path / "real"
+    pasta.mkdir()
+    with pytest.raises(X.ModoBloqueado, match="já existe"):
+        X.rodar_real(pasta, pares=_pares_com_teste_final(), congelado=True, exigir_git_limpo=False)
+    monkeypatch.setattr(X, "estado_git", lambda: {"commit": "x", "branch": "y", "limpa": False})
+    with pytest.raises(X.ModoBloqueado, match="não está limpa"):
+        X.rodar_real(tmp_path / "outra", pares=_pares_com_teste_final(), congelado=True)
+
+
+def test_real_para_se_o_controle_negativo_reprovar(tmp_path, monkeypatch):
+    def reprovado(pares, pasta, **_):
+        pasta.mkdir(parents=True)
+        C.gravar(pd.DataFrame({"ok": [0]}), pasta / "verificacao.csv")
+        return {"verificacao": pd.DataFrame({"ok": [0]}), "ok": False}
+    monkeypatch.setattr(X, "rodar_embaralhado", reprovado)
+    pasta = tmp_path / "real"
+    res = X.rodar_real(pasta, pares=_pares_com_teste_final(), algoritmos=ALGS, congelado=True,
+                       exigir_git_limpo=False)
+    assert not res["ok"] and "REPROVADO" in res["avisos"][0]
+    assert [p.name for p in pasta.iterdir()] == ["controle_negativo"]       # nada com o desfecho verdadeiro
