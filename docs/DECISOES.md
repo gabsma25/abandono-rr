@@ -1572,3 +1572,24 @@ opacidade passa a cair de um cenário para o outro.
 
 **Rodada.** O *fácil* e o *parelho* rodam de novo, com as mesmas sementes e o mesmo código, para que os dois
 gráficos comparem os três cenários. A cadeia é determinística, então os números deles não devem mudar.
+
+**Resultado (rodada única de 2026-12-14, depois do commit `e2abb81`).** `python -m
+experimentos.previsao_t1.baseline_sintetica`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho,dificil>/baseline/`, fora do git.
+- **Fácil e parelho:** o mesmo veredito da rodada de 2026-12-13 em toda etapa × histórico, FUNCIONA no *fácil* e
+  FUNCIONA EM PARTE no *parelho* (`veredito.csv`). A cadeia reproduz o resultado com as mesmas sementes.
+- **Difícil: NÃO FUNCIONA nas quatro combinações de etapa × histórico** (`veredito.csv`). O critério que decide
+  fica bem abaixo dos 80% em todas, e mais baixo com histórico que sem. A cobertura e a precisão medianas não
+  qualificam em nenhuma, e o Spearman mediano só qualifica no AF com histórico (`acerto_metodo.csv`). Com
+  histórico, a `ordem_correta` cai mais que sem histórico, e no EM com histórico fica na minoria das redes. Com o
+  efeito não linear e as duas armadilhas de correlação, a rede perde arestas verdadeiras e ganha arestas falsas ao
+  mesmo tempo (`arestas_faltantes`, `arestas_falsas`).
+- **A previsão continua melhor que a persistência no *difícil*,** em todo algoritmo e etapa, com MAE maior que no
+  *parelho* e pouca diferença entre os quatro algoritmos. A Ridge não fica atrás dos não lineares, apesar do
+  efeito não linear (`metricas.csv`, `ganho_persistencia.png`).
+
+**Leitura.** No sintético, o método recupera as plantadas quando os efeitos são lineares e parecidos (*parelho*),
+com arestas falsas ou faltantes acima do limiar, e deixa de recuperar quando há um efeito não linear e ruído
+correlacionado com as plantadas (*difícil*). Prever bem e recuperar as variáveis certas são coisas diferentes: no
+*difícil* todo modelo supera a persistência, e a rede ainda assim erra o conjunto e a ordem. Pela F.7, isso é
+resultado, não defeito, e nada da rodada muda por causa dele. Também não diz nada sobre os dados reais (F.12).
