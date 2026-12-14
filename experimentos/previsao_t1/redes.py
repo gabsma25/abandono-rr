@@ -185,8 +185,10 @@ def _ordem_variaveis(m: pd.DataFrame) -> list[str]:
     return g.sort_values(["peso", "variavel"], ascending=[False, True])["variavel"].tolist()
 
 
-def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str = "") -> list[Path]:
-    """Rede bipartida e mapa de calor da rede média, uma figura de cada por histórico, AF e EM lado a lado."""
+def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str = "",
+            titulo: str = "") -> list[Path]:
+    """Rede bipartida e mapa de calor da rede média, uma figura de cada por histórico, AF e EM lado a lado.
+    `rotulo` abre o rodapé; `titulo` entra no título (no sintético, o cenário)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -202,6 +204,8 @@ def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str 
         dh = media[media["historico"] == historico]
         etapas = sorted(dh["etapa"].unique())
         hist = "com histórico" if historico else "sem histórico"
+        if titulo:
+            hist = f"{titulo}, {hist}"
 
         # --- rede bipartida
         fig, axes = plt.subplots(1, len(etapas), figsize=(6.2 * len(etapas), 5.6), squeeze=False)

@@ -7,7 +7,9 @@
      média de cada semente de geração (is_media = 1), com a regra de aresta da F.5 e as medidas da F.6;
   4. o veredito da F.7 é calculado só nas redes que não são a rede média;
   5. `rodar()` levanta `CriterioFalhouNoFacil` quando o critério que decide (F.7) falha no fácil, e só quando
-     `parar_na_sanidade=True`.
+     `parar_na_sanidade=True`;
+  6. a figura da rede (#41) sai para os três cenários, sempre na rede média da semente de geração `SEMENTE_FIGURA`, e
+     não troca de semente se ela não estiver na rodada.
 
 O teste não exige nenhum veredito específico: com poucas escolas e poucas sementes isso pode variar, e é o que a
 rodada real mede. Só pares sintéticos pequenos (sintetico.gerar_pares, códigos começando por 99). Nenhum dado real
@@ -124,3 +126,42 @@ def test_nao_para_quando_parar_na_sanidade_e_falso(monkeypatch, tmp_path):
     out = B.rodar(cenarios=("facil",), sementes_geracao=(0,), algoritmos=("ridge",), n_escolas=40,
                  parar_na_sanidade=False, log=lambda m: None)
     assert "facil" in out
+
+
+def test_figura_da_rede_em_cada_cenario(monkeypatch, tmp_path):
+    vistas = {}
+    original = B.RD.figuras
+
+    def espia(media, pasta, plantadas=None, rotulo="", titulo=""):
+        vistas[titulo] = (set(media["recorte"]), set(plantadas), rotulo)
+        return original(media, pasta, plantadas, rotulo, titulo)
+
+    monkeypatch.setattr(B.RD, "figuras", espia)
+    monkeypatch.setattr(B, "PASTA_SINTETICO", tmp_path)
+    B.rodar(sementes_geracao=SEMENTES_GERACAO, algoritmos=("ridge",), n_escolas=40, parar_na_sanidade=False,
+            log=lambda m: None)
+    assert set(vistas) == {f"cenário {B.ROTULO_CENARIO[c]}" for c in S.CENARIOS}
+    for cenario in S.CENARIOS:
+        recortes, plantadas, rotulo = vistas[f"cenário {B.ROTULO_CENARIO[cenario]}"]
+        assert recortes == {f"g{B.SEMENTE_FIGURA}_media"} and plantadas == set(S.PLANTADAS)
+        assert "SINTÉTICOS" in rotulo and B.ROTULO_CENARIO[cenario] in rotulo
+        pasta = B.pasta_padrao(cenario)
+        assert {f.name for f in (pasta / "figuras").iterdir()} == {
+            "rede_historico0.png", "rede_historico1.png", "mapa_calor_historico0.png", "mapa_calor_historico1.png"}
+        assert (pasta / "graus.csv").is_file()
+
+
+def test_figura_nao_troca_de_semente(resultado, tmp_path):
+    media = resultado["redes_media"]
+    sem = media[media["recorte"] != f"g{B.SEMENTE_FIGURA}_media"]
+    assert len(sem) and B.figuras_rede(sem, "facil", tmp_path / "figuras") == []
+    assert not (tmp_path / "figuras").exists()
+
+
+def test_graus_por_rede_e_por_rede_media(resultado):
+    """O grau simples das variáveis é a contagem de arestas do acerto_metodo.csv, em toda rede."""
+    graus, acerto = resultado["graus"], resultado["acerto_metodo"]
+    chave = ["recorte", "etapa", "historico"]
+    n = graus[graus["tipo_no"] == "variavel"].groupby(chave)["grau"].sum()
+    esperado = acerto.set_index(chave)["arestas_observadas"]
+    assert len(n) == len(esperado) and (n == esperado.reindex(n.index)).all()
