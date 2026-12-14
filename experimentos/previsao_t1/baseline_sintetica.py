@@ -148,9 +148,9 @@ def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> P
             res = (m[m["algoritmo"] != "persistencia"].groupby("algoritmo", as_index=False)["mae"].mean())
             pers = m.loc[m["algoritmo"] == "persistencia", "mae"].mean()
             algs = [a for a in M.ALGORITMOS if a in set(res["algoritmo"])]
-            xs = [algs.index(a) + i * largura for a in res["algoritmo"] if a in algs]
+            xs = [algs.index(a) + i * largura for a in algs]
             ax.bar(xs, [res.set_index("algoritmo").loc[a, "mae"] for a in algs], width=largura,
-                  color=[COR_ALG[a] for a in algs], alpha=0.55 + 0.45 * (i == 0), label=cenario if j == 0 else None)
+                  color=[COR_ALG[a] for a in algs], alpha=0.55 + 0.45 * (i == 0))
             ax.axhline(pers, color=TINTA_2, lw=1.2, ls=(0, (4, 3)))
         ax.set_xticks([k + largura * (len(cenarios) - 1) / 2 for k in range(len(M.ALGORITMOS))])
         ax.set_xticklabels(M.ALGORITMOS, rotation=25, ha="right", fontsize=8.5)
@@ -161,7 +161,11 @@ def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> P
             ax.spines[lado].set_visible(False)
         if j == 0:
             ax.set_ylabel("MAE médio, com histórico (p.p.)", color=TINTA_2, fontsize=9)
-    fig.legend(loc="upper left", ncol=len(cenarios), frameon=False, fontsize=9, labelcolor=TINTA_2,
+    # a cor identifica o algoritmo; a opacidade identifica o cenário (1a barra = mais opaca), por isso a legenda
+    # usa um cinza neutro na opacidade de cada cenário, não a cor de um algoritmo qualquer.
+    from matplotlib.patches import Patch
+    alças = [Patch(facecolor=TINTA_2, alpha=0.55 + 0.45 * (i == 0), label=cenario) for i, cenario in enumerate(cenarios)]
+    fig.legend(handles=alças, loc="upper left", ncol=len(cenarios), frameon=False, fontsize=9, labelcolor=TINTA_2,
               bbox_to_anchor=(0.005, 0.99))
     fig.suptitle("MAE por algoritmo × cenário, contra a persistência (linha tracejada)", x=0.01, ha="left",
                 fontsize=12, color=TINTA, y=1.06)
