@@ -15,7 +15,8 @@ A rede e os rankings saem do `redes.rodar` (#20, #21). Os pares e as importânci
 (`contrato.py`) antes de qualquer modelo e antes de gravar.
 
 Saídas em `experimentos/previsao_t1/saida/<modo>/` (fora do git): `pares.csv` (só no sintético), `metricas.csv`,
-`importancias.csv`, `verificacao.csv` e, no sintético, `redes.csv`, `rankings.csv` e `verificacao_rankings.csv`.
+`importancias.csv`, `verificacao.csv` e, no sintético, `redes.csv`, `rankings.csv`, `verificacao_rankings.csv`, a
+rede com o gabarito das plantadas (`arestas.csv`) e as figuras em `figuras/` (#41).
 
 O teste final (t = 2024 → 2025) fica trancado pelo `recortes.py` em todos os modos.
 
@@ -134,7 +135,9 @@ def rodar_sintetico(pasta: Path, semente: int = 0, algoritmos=M.ALGORITMOS, gera
     C.gravar(met, pasta / "metricas.csv")
     C.gravar(imp, pasta / "importancias.csv")
     C.gravar(ver, pasta / "verificacao.csv")
-    redes = RD.rodar(imp, pasta)                                # grava redes.csv e rankings.csv
+    # grava a rede, os rankings, o gabarito das plantadas e as figuras (#41)
+    redes = RD.rodar(imp, pasta, plantadas=list(gerador.PLANTADAS), com_figuras=True,
+                     rotulo="Dados SINTÉTICOS (sintetico.gerar_pares), importâncias dos modelos")
     ver_rk = verificar_rankings(RK.montar_rankings(redes), gerador.PLANTADAS)
     C.gravar(ver_rk, pasta / "verificacao_rankings.csv")
     return {"metricas": met, "importancias": imp, "verificacao": ver, "verificacao_rankings": ver_rk,

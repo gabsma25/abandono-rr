@@ -1,7 +1,7 @@
 """Aquisição dos dados do INEP: descoberta dos links, download ou cópia local
 dos zips para dados/origem/ e extração para dados/bruto/.
 
-Cria em dados/origem/ e dados/bruto/ só o que não existe (CLAUDE.md §3,
+Cria em dados/origem/ e dados/bruto/ só o que não existe (CLAUDE.md,
 regra 1): todo arquivo passa por src/integridade.py (temporário → hash
 conferido → renomeio). A especificação do que obter é dados/MANIFEST.csv:
 só se baixa ou copia o que está nele, e o sha256 dele é o teste.
@@ -209,8 +209,8 @@ def extrair_membro(
         )
     with zipfile.ZipFile(zip_path) as zf:
         info = _localizar_membro(zf, membro, zip_path)
-        # Caixa ignorada DE PROPÓSITO (CLAUDE.md §7): o .txt de md5 do INEP grafa o
-        # nome com outra caixa ('.csv' para '.CSV' em 2020, '_v2' para '_V2' em 2025,
+        # Caixa ignorada DE PROPÓSITO (§7 do CLAUDE.md antigo, abandono-escolar `878930f`): o .txt de md5 do INEP
+        # grafa o nome com outra caixa ('.csv' para '.CSV' em 2020, '_v2' para '_V2' em 2025,
         # '.xlsX' em HAD municípios 2019–2021). O arquivo em si é localizado pelo nome exato.
         ref = Referencia(sha_esperado, md5_do_zip(zf).get(membro.lower()), info.CRC)
         with zf.open(info) as fonte:
@@ -287,7 +287,8 @@ class ClienteInep:
                 # Tentar de novo não resolve certificado: para tudo com o motivo.
                 raise ErroTLS(
                     f"Conexão HTTPS recusada em {url}: {e}\nSe o INEP trocou de certificado, o "
-                    f"intermediário em {CERT_INTERMEDIARIO} pode estar desatualizado (ver CLAUDE.md §2.0, P022)."
+                    f"intermediário em {CERT_INTERMEDIARIO} pode estar desatualizado (ver §2.0 do CLAUDE.md "
+                    f"antigo, abandono-escolar 878930f, P022)."
                 ) from e
             except requests.RequestException as e:
                 erro = e
@@ -479,7 +480,7 @@ def _data_atualizacao(texto: str | None) -> dt.date | None:
 def comparar_com_manifesto(links: dict[str, Link], linhas: list[dict]) -> list[str]:
     """Linhas propostas para docs/problemas.csv (tipo versionamento) quando o
     INEP declara atualização posterior à data de download do manifesto. Só
-    propõe no log — o arquivo é mantido à mão (CLAUDE.md §6)."""
+    propõe no log — o arquivo é mantido à mão (§6 do CLAUDE.md antigo, abandono-escolar `878930f`)."""
     propostas = []
     for lin in linhas:
         nome = pathlib.PurePosixPath(lin["arquivo"]).name
@@ -924,8 +925,8 @@ def verificar_manifesto(manifesto: pathlib.Path = MANIFEST, raiz: pathlib.Path =
     """Confere cada linha do manifesto no disco → (erros, avisos).
 
     origem/ e bruto/: ausência ou hash divergente é erro (regra 1).
-    externo/: ausência é aviso (dado de terceiro, CLAUDE.md §2.3); hash
-    divergente é erro. processado/: regenerável — ausência e divergência são
+    externo/: ausência é aviso (dado de terceiro, §2.3 do CLAUDE.md antigo, abandono-escolar `878930f`);
+    hash divergente é erro. processado/: regenerável — ausência e divergência são
     avisos; divergência quer dizer "a saída mudou", não "o dado foi violado"."""
     erros, avisos = [], []
     for lin in linhas_manifesto(manifesto):
@@ -963,7 +964,7 @@ def main() -> None:
     ap.add_argument("--descobrir-do-cache", metavar="AAAA-MM-DD",
                     help="só reexamina a captura de páginas dessa data, sem rede, e regrava src/fontes_inep.csv")
     ap.add_argument("--sobrescrever", action="store_true",
-                    help="regrava arquivos extraídos já presentes (CLAUDE.md §3, regra 1)")
+                    help="regrava arquivos extraídos já presentes (CLAUDE.md, regra 1)")
     ap.add_argument("--registrar", metavar="ANOS",
                     help="obtém os zips de microdados e de rendimento por escola desses anos (ex.: 2007-2018) "
                          "para dados/cache_download/registro/ e propõe as linhas do manifesto; "

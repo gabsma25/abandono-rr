@@ -17,15 +17,45 @@ conhecidas, e só depois com os pares reais. O protocolo da execução real (ano
 ## Como rodar
 
 ```bash
-python -m experimentos.previsao_t1.sintetico       # pares.csv e importancias.csv sintéticos em saida/sintetico/
-python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv
+python -m experimentos.previsao_t1.sintetico --cenario parelho   # pares, importâncias falsas e gabarito em saida/sintetico/parelho/
+python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/facil/importancias.csv
+python -m experimentos.previsao_t1.dados           # pares.csv real, fluxo_amostra.csv e colunas_pares.csv em saida/dados/
 ```
 
 O segundo comando grava o `redes.csv` e, a partir dele, o `rankings.csv` (#21) na pasta `saida/`.
 
+```bash
+python -m experimentos.previsao_t1.rodar --modo sintetico   # inclui a rede 4 × 7 com gabarito e figuras (#41, R4)
+python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1/saida/sintetico/importancias.csv \
+    --gabarito sintetico --figuras
+```
+
+Além do `redes.csv` e do `rankings.csv`, a rede grava o `redes_media.csv` (peso médio entre os recortes), o
+`graus.csv` (grau simples e grau ponderado de cada nó) e, só com gabarito, o `arestas.csv` (arestas observadas
+contra as esperadas, 4 × 3 com histórico e 4 × 2 sem). Com `--figuras`, a rede bipartida e o mapa de calor da rede
+média vão para `figuras/`. A regra de aresta é a da F.5 do `docs/PROTOCOLO.md`; o `arestas.csv` traz também a
+contagem pela regra antiga (colunas `_peso`).
+
+```bash
+python -m experimentos.previsao_t1.diagnostico_rf  # diagnóstico do Random Forest no sintético (#39, B3)
+```
+
+O diagnóstico compara o RF do `modelos.py` (`max_features=1.0`) com `max_features=1/3`, sem mudar o `modelos.py`, e
+grava em `saida/sintetico/diagnostico_rf/`; o desenho e a leitura estão no `docs/DECISOES.md` (2026-12-10).
+
+```bash
+python -m experimentos.previsao_t1.serie_janelas   # série de janelas deslizantes no sintético (#40, B4)
+```
+
+A série treina com k = 1 a 5 anos (janela deslizante, `folga=0`) e grava em `saida/sintetico/serie_janelas/`,
+separada da rede principal; o desenho e a ressalva da `folga=0` estão no `docs/DECISOES.md` (2026-12-10).
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.
+
+O `dados.py` lê só o `dataset/escolas_rr_v0.2.0.csv` (versionado) e não calcula nada com o desfecho: tira as
+linhas sem `abandono_t1` e as colunas que o contrato recusa, com o motivo de cada uma.
 
 O formato dos arquivos que passam de uma parte para a outra está em [`CONTRATO.md`](CONTRATO.md), e o
 `contrato.py` o confere.

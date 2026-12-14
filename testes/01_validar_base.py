@@ -131,7 +131,7 @@ info(f"anos: {anos}")
 # ==================================================================
 # 1. Tipagem (regra 6)
 # ==================================================================
-secao("1. TIPAGEM (regra 6 do CLAUDE.md)")
+secao("1. TIPAGEM (regra 9 do CLAUDE.md)")
 
 if str(sel["CO_ENTIDADE"].dtype) == "string":
     ok("CO_ENTIDADE é string")

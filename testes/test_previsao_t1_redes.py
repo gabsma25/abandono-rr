@@ -6,13 +6,18 @@ Só o `importancias.csv` sintético e tabelas pequenas montadas à mão; nenhum 
   3. a normalização não depende da escala do algoritmo, e um recorte não interfere no outro;
   4. o supera_persistencia não muda nenhum peso;
   5. no sintético, as plantadas têm os maiores pesos em todas as redes;
-  6. entrada fora do contrato é recusada; a gravação é reprodutível.
+  6. entrada fora do contrato é recusada; a gravação é reprodutível;
+  7. graus, rede média e arestas × gabarito (issue #41, R4): com importâncias ideais, a rede 4 × 7 tem exatamente
+     12 arestas (8 sem histórico) e as 3 plantadas no topo do grau ponderado; o ruído com ΔMAE positivo vira aresta
+     falsa e aparece no arestas.csv; as figuras são gravadas.
 """
 import numpy as np
 import pandas as pd
 import pytest
 
 from experimentos.previsao_t1 import contrato as C
+from experimentos.previsao_t1 import modelos as M
+from experimentos.previsao_t1 import rankings as RK
 from experimentos.previsao_t1 import redes as R
 from experimentos.previsao_t1 import sintetico as S
 
@@ -169,3 +174,123 @@ def test_linha_de_comando(tmp_path, imp):
     C.gravar(imp, tmp_path / "importancias.csv")
     R.main(["--importancias", str(tmp_path / "importancias.csv"), "--saida", str(tmp_path / "saida")])
     assert (tmp_path / "saida" / "redes.csv").exists()
+
+
+# ------------------------------------------------------------------ 7. graus, rede média e gabarito (R4, #41)
+@pytest.fixture(scope="module")
+def ideal():
+    """importancias.csv ideal: 4 algoritmos × 7 variáveis, as plantadas com ΔMAE positivo e o ruído com ΔMAE 0."""
+    imp = S.gerar_importancias(C.preditores(S.gerar_pares(0)), 0, algoritmos=M.ALGORITMOS)
+    plantada = imp["variavel"].isin(list(S.PLANTADAS))
+    return imp.assign(importancia=np.where(plantada, imp["importancia"].abs() + 0.1, 0.0))
+
+
+def test_rede_ideal_tem_12_arestas_e_plantadas_no_topo(ideal):
+    redes = R.montar_redes(ideal)
+    ar = R.arestas(redes, S.PLANTADAS)
+    com, sem = ar[ar["historico"] == 1], ar[ar["historico"] == 0]
+    assert (com["n_algoritmos"] == 4).all() and (com["n_variaveis"] == 7).all()
+    assert (com["arestas_observadas"] == 12).all() and (com["arestas_esperadas"] == 12).all()
+    assert (sem["arestas_observadas"] == 8).all() and (sem["arestas_esperadas"] == 8).all()   # sai o abandono_tm1
+    assert (ar["arestas_falsas"] == 0).all() and (ar["arestas_faltantes"] == 0).all()
+    assert (ar["precisao"] == 1).all() and (ar["cobertura"] == 1).all() and (ar["plantadas_no_topo"] == 1).all()
+    g = R.graus(redes, S.PLANTADAS)
+    var = g[g["tipo_no"] == "variavel"]
+    for _, rede in var.groupby(R.REDE):
+        k = int(rede["plantada"].sum())
+        assert set(rede.nlargest(k, "grau_ponderado")["no"]) == set(rede.loc[rede["plantada"] == 1, "no"])
+        assert (rede.loc[rede["plantada"] == 1, "grau"] == 4).all()
+        assert (rede.loc[rede["plantada"] == 0, "grau"] == 0).all()
+
+
+def test_ruido_com_dmae_positivo_vira_aresta_falsa(ideal):
+    """Um ruído com ΔMAE positivo em todas as sementes e em todos os recortes vira aresta falsa."""
+    um = ideal.assign(importancia=np.where((ideal["variavel"] == "iep_internet") & (ideal["algoritmo"] == "ridge"),
+                                           0.01, ideal["importancia"]))
+    ar = R.arestas(R.montar_redes(um), S.PLANTADAS)
+    assert (ar["arestas_falsas"] == 1).all() and (ar["arestas_observadas"] == ar["arestas_esperadas"] + 1).all()
+    assert (ar["arestas_faltantes"] == 0).all() and (ar["precisao"] < 1).all()
+
+
+def test_plantada_sem_aresta_conta_como_faltante(ideal):
+    zero = ideal.assign(importancia=np.where((ideal["variavel"] == "dim_iib_prop") & (ideal["algoritmo"] == "ridge"),
+                                             -0.2, ideal["importancia"]))
+    ar = R.arestas(R.montar_redes(zero), S.PLANTADAS)
+    assert (ar["arestas_faltantes"] == 1).all() and (ar["cobertura"] < 1).all()
+
+
+def test_grau_dos_algoritmos_e_das_variaveis(redes):
+    g = R.graus(redes, S.PLANTADAS)
+    alg = g[g["tipo_no"] == "algoritmo"]
+    assert np.allclose(alg["grau_ponderado"], 1.0)        # pesos normalizados dentro do algoritmo
+    assert alg["plantada"].isna().all()
+    var = g[g["tipo_no"] == "variavel"]
+    assert ((var["grau"] >= 0) & (var["grau"] <= var.groupby(R.REDE)["no"].transform("size"))).all()
+    assert set(var["plantada"].dropna().unique()) <= {0, 1}
+    # o grau ponderado das variáveis é o mesmo valor do agregador grau_ponderado do rankings.csv
+    rk = RK.montar_rankings(redes)
+    rk = rk[rk["agregador"] == "grau_ponderado"].set_index([*R.REDE, "variavel"])["valor"]
+    gp = var.rename(columns={"no": "variavel"}).set_index([*R.REDE, "variavel"])["grau_ponderado"]
+    assert np.allclose(gp.sort_index(), rk.sort_index())
+    # o grau simples conta as arestas (F.5)
+    n = redes.groupby([*R.REDE, "variavel"])["aresta"].sum()
+    assert (var.set_index([*R.REDE, "no"])["grau"].sort_index().to_numpy() == n.sort_index().to_numpy()).all()
+
+
+def test_rede_media_soma_um_e_tem_todos_os_recortes(redes):
+    m = R.media_recortes(redes)
+    assert list(m.columns) == R.COLUNAS_MEDIA and (m["recorte"] == R.RECORTE_MEDIA).all()
+    assert np.allclose(m.groupby(["etapa", "historico", "algoritmo"])["peso"].sum(), 1.0)
+    assert (m["n_recortes"] == redes["recorte"].nunique()).all()
+    sel = redes[(redes["etapa"] == "AF") & (redes["historico"] == 1) & (redes["algoritmo"] == "ridge")
+                & (redes["variavel"] == "abandono_tm1")]
+    linha = m[(m["etapa"] == "AF") & (m["historico"] == 1) & (m["algoritmo"] == "ridge")
+              & (m["variavel"] == "abandono_tm1")]
+    assert float(linha["peso"].iloc[0]) == pytest.approx(sel["peso"].mean())
+
+
+def test_rodar_com_gabarito_e_figuras(tmp_path, ideal):
+    R.rodar(ideal, tmp_path, plantadas=list(S.PLANTADAS), com_figuras=True, rotulo="teste")
+    for nome in ("redes.csv", "rankings.csv", "redes_media.csv", "graus.csv", "arestas.csv"):
+        assert (tmp_path / nome).exists(), nome
+    for h in (0, 1):
+        for f in (f"rede_historico{h}.png", f"mapa_calor_historico{h}.png"):
+            assert (tmp_path / "figuras" / f).stat().st_size > 0, f
+    ar = pd.read_csv(tmp_path / "arestas.csv")
+    media = ar[(ar["recorte"] == R.RECORTE_MEDIA) & (ar["historico"] == 1)]
+    assert set(media["etapa"]) == {"AF", "EM"} and (media["arestas_observadas"] == 12).all()
+
+
+def test_sem_gabarito_nao_grava_arestas(tmp_path, imp):
+    R.rodar(imp, tmp_path)
+    assert (tmp_path / "graus.csv").exists() and not (tmp_path / "arestas.csv").exists()
+    assert pd.read_csv(tmp_path / "graus.csv")["plantada"].isna().all()
+
+
+def test_linha_de_comando_com_gabarito(tmp_path, ideal):
+    C.gravar(ideal, tmp_path / "importancias.csv")
+    R.main(["--importancias", str(tmp_path / "importancias.csv"), "--saida", str(tmp_path / "s"),
+            "--gabarito", "sintetico", "--figuras"])
+    assert (tmp_path / "s" / "arestas.csv").exists() and (tmp_path / "s" / "figuras" / "rede_historico1.png").exists()
+
+
+def test_uma_semente_sem_efeito_tira_a_aresta_mas_nao_o_peso(ideal):
+    """F.5.1: basta uma semente com ΔMAE <= 0 para não haver aresta; a regra antiga continua contando."""
+    ruido = (ideal["variavel"] == "iep_internet") & (ideal["algoritmo"] == "ridge")
+    um = ideal.assign(importancia=np.where(ruido, np.where(ideal["semente"] == 0, -0.001, 0.01),
+                                           ideal["importancia"]))
+    redes = R.montar_redes(um)
+    r = redes[(redes["variavel"] == "iep_internet") & (redes["algoritmo"] == "ridge")]
+    assert (r["peso"] > 0).all() and (r["aresta"] == 0).all()
+    ar = R.arestas(redes, S.PLANTADAS)
+    assert (ar["arestas_falsas"] == 0).all() and (ar["arestas_falsas_peso"] == 1).all()
+
+
+@pytest.mark.parametrize("fracao, existe", [(0.5, 0), (0.6, 1)])
+def test_rede_media_exige_mais_da_metade_dos_recortes(fracao, existe):
+    """F.5.2: metade exata não basta."""
+    n = 10
+    redes = pd.DataFrame({"recorte": [f"r{i}" for i in range(n)], "etapa": "AF", "historico": 1, "algoritmo": "ridge",
+                          "variavel": "iep_internet", "peso": 0.1,
+                          "aresta": [int(i < fracao * n) for i in range(n)]})
+    assert R.media_recortes(redes)["aresta"].tolist() == [existe]

@@ -6,9 +6,18 @@ A versão fica em `src/versao.py`, e o dataset leva a versão no nome do arquivo
 
 ## [Não lançado]
 
+### Corrigido
+- **Previsão de t+1: o contrato é o portão único** (revisão dos PRs #25–#28). `modelos.py`, `importancias.py` e
+  `rodar.py` usam as constantes, a leitura, a gravação e os validadores do `contrato.py`. O `REDUNDANTES` sai, porque
+  a escolha das colunas é do `pares.csv`. O `merge` do modo embaralhado ganha `validate=` (regra 9). O sintético
+  confere também os rankings, e o embaralhado deixa de calcular permutações descartadas (`docs/DECISOES.md`,
+  2026-12-02).
+
+## [0.2.0] — 2026-12-02
+
 Mudança de escopo: o projeto passa a estudar os fatores associados ao nível de abandono (`docs/DECISOES.md`,
 2026-11-14). O dataset ganha as dimensões de infraestrutura em proporção; as 44 colunas da v0.1.0 não mudam.
-Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no dia do merge no `main`.
+Versão em `src/versao.py`; tag `v0.2.0` no commit do merge deste lançamento no `main`.
 
 ### Mudado
 - **Pipeline em grupos de colunas** (`docs/DECISOES.md`, 2026-11-19): o `03_censo_features.py`, o
@@ -44,6 +53,10 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
 - `experimentos/previsao_t1/recortes.py` (issue #16): recortes da previsão de t+1 com janela expansiva, folga de
   1 ano (o treino só usa desfechos já publicados na hora da previsão) e o teste final (t = 2024 → 2025) trancado
   (`docs/DECISOES.md`, 2026-11-27). Testes em `testes/test_previsao_t1_recortes.py`.
+- `experimentos/previsao_t1/dados.py` (issue #17): o `pares.csv` real a partir do dataset v0.2.0, com o
+  `fluxo_amostra.csv` (motivo de cada linha excluída, por etapa) e o `colunas_pares.csv` (uso e motivo de cada
+  coluna), em `saida/dados/`, fora do git (`docs/DECISOES.md`, 2026-11-29). Testes em
+  `testes/test_previsao_t1_dados.py`.
 - `experimentos/selecao_grupos/01_inventario_colunas.py`: inventário das colunas do Censo de RR, 2007–2025, ano a
   ano (presença no layout, coleta no Brasil, preenchimento nas escolas em atividade, descrição do dicionário do
   INEP), com saídas em CSV e um `LEIA_ME.md` para outra pessoa ou IA propor os grupos de colunas; a pasta
@@ -117,11 +130,6 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `OneHotEncoder`. Só texto da seção C do protocolo. O `README.md` pede Python 3.12 ou mais recente.
 
 ### Corrigido
-- **Previsão de t+1: o contrato é o portão único** (revisão dos PRs #25–#28). `modelos.py`, `importancias.py` e
-  `rodar.py` usam as constantes, a leitura, a gravação e os validadores do `contrato.py`. O `REDUNDANTES` sai, porque
-  a escolha das colunas é do `pares.csv`. O `merge` do modo embaralhado ganha `validate=` (regra 9). O sintético
-  confere também os rankings, e o embaralhado deixa de calcular permutações descartadas (`docs/DECISOES.md`,
-  2026-12-02).
 - `testes/test_fatores.py::test_sem_executar_nada_roda` usa uma pasta temporária: falhava em qualquer clone depois
   de as saídas do estudo de fatores serem versionadas (`c2b9adb`). Mergeado direto, sem revisão (`docs/DECISOES.md`,
   2026-11-18).
@@ -136,6 +144,10 @@ Será lançado como 0.2.0 (`src/versao.py`); a data e a tag `v0.2.0` entram no d
   `test_base_atual_identica` compara o `IIE_zano` com tolerância de 1e-12.
 - `docs/PROTOCOLO.md`: os títulos do protocolo da Etapa 4 preservado descem dois níveis, sem mudar o texto
   (`testes/test_protocolo.py` confere contra o original).
+- **Referências ao `CLAUDE.md`** (issue #3): os comentários e textos impressos de `src/` e `testes/` que citavam a
+  numeração do projeto anterior (§3, regra 6 etc.) apontam para a regra certa do `CLAUDE.md` atual ou, quando o
+  assunto não tem regra aqui (§2.0, §2.3, §4, §6 e §7), para o `CLAUDE.md` antigo (abandono-escolar `878930f`).
+  Nenhum resultado muda.
 
 ### Pendências abertas
 - **Pipeline oficial 2019–2025 (TDI, ATU, IED) fora do núcleo.** Volta por pull request quando a meta M5

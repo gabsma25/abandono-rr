@@ -10,6 +10,8 @@ Este arquivo guarda, nesta ordem:
 - **D.** o que acontece depois de uma execução (as saídas, o relato e a correção de erros);
 - **E.** o **estudo exploratório E (v0)**: as colunas brutas do Censo, escolhidas por um filtro mecânico sem
   desfecho, na associação (desenho do C) e na previsão do ano seguinte, escrito antes da execução;
+- **F.** a **baseline sintética da previsão de t+1**: cenários com resposta conhecida, o gabarito, a regra de
+  aresta e o critério de "a metodologia funciona", escritos antes de rodar os cenários novos;
 - no fim, o protocolo da Etapa 4 (regressão do abandono em t+1), registrado em 2026-11-11, **nunca executado**,
   guardado inteiro na seção "Protocolo registrado, não executado, substituído em 2026-11-14".
 
@@ -669,6 +671,213 @@ entram no git no pull request da execução (seção D).
   - se os dados limpos dariam outro resultado. Isso é o trabalho seguinte, guiado pela qualidade do dado. A
     métrica nunca decide qual coluna fica (regra 7). O desempenho só volta a ser medido em marcos com protocolo
     próprio.
+
+---
+
+## F. Baseline sintética da previsão de t+1 — a metodologia recupera o que foi plantado?
+
+**Estado: escrito em 2026-12-12, antes de rodar os cenários *parelho* e *difícil* (B2, #38) e a série de janelas
+(B4, #40).** Esses cenários ainda não existem no `sintetico.py` (B1, #37). O cenário *fácil*, o gerador atual, já
+foi rodado: pelo `rodar.py --modo sintetico` (#22), pelo diagnóstico do Random Forest (#39) e pela rede do PR #49
+(#41). O que foi visto nele está declarado na F.5 e no `docs/DECISOES.md` (2026-12-12).
+
+**Nenhum dado real entra nesta seção.** Os anos dos pares sintéticos têm os nomes dos anos reais só para que o
+mesmo código rode nos dois. Nenhum desfecho real é lido, e a regra 10 sobre os anos de teste não é tocada. O modo
+real do `rodar.py` continua bloqueado (`PROTOCOLO_CONGELADO`).
+
+### F.1 O nome: "baseline sintética" não é "régua"
+
+- **Baseline sintética** é o caso de teste do **método**. São dados gerados com uma resposta conhecida (o
+  gabarito), nos quais se mede se a cadeia modelos → permutação → rede → grau ponderado acha as variáveis
+  plantadas. Ela não diz nada sobre as escolas de Roraima.
+- **Régua** é a comparação obrigatória da **previsão**: a B1R_lag do `docs/BASELINE.md`, o abandono de t−1, que o
+  `modelos.py` chama de persistência. Ela continua sendo a referência de MAE em todas as tabelas, também no
+  sintético.
+
+No artigo e nos relatórios, as duas palavras não se trocam. "Baseline", sozinha, não se usa.
+
+### F.2 Perguntas
+
+- **F-a (conjunto).** A rede liga cada algoritmo às variáveis plantadas e a nenhuma outra?
+- **F-b (topo).** As plantadas ocupam as primeiras posições do grau ponderado?
+- **F-c (ordem).** O grau ponderado segue a ordem dos efeitos verdadeiros, e não só o conjunto?
+- **F-d (previsão).** Descritiva: o MAE de cada algoritmo contra a persistência em cada cenário (B2).
+
+### F.3 Os cenários, fixados antes
+
+Em todos os cenários entram as mesmas **7 preditoras**: **3 plantadas** (`abandono_tm1`, `localizacao`,
+`dim_iib_prop`) e **4 de ruído** (`reprovacao_tm1`, `dim_idp_prop`, `idp_biblioteca`, `iep_internet`), com os
+nomes do `sintetico.py`. A rede continua 4 × 7, e o gabarito, 4 × 3.
+
+**O efeito padronizado** de uma variável é o desvio-padrão da parcela que ela soma ao abandono de t+1, nos pares
+gerados com a semente de geração 0, em pontos percentuais. Vale para efeito linear (|coeficiente| × DP da variável)
+e para efeito não linear. O ruído tem efeito padronizado 0. O `gabarito.csv` (B1) grava esse valor, calculado por
+código.
+
+| | *fácil* | *parelho* | *difícil* |
+|---|---|---|---|
+| Gerador | o atual, sem mudança | linear | um efeito não linear |
+| Efeito-alvo de `abandono_tm1` | o que o atual der | ≈ 1,1 | ≈ 0,65 |
+| Efeito-alvo de `localizacao` (Rural) | o que o atual der | ≈ 0,85 | ≈ 0,45 |
+| Efeito-alvo de `dim_iib_prop` | o que o atual der | ≈ 0,6 (linear, negativo) | ≈ 0,85 (só abaixo de 0,6, ver abaixo) |
+| DP do ruído do desfecho | 2 | 3 | 4 |
+| Ruído correlacionado com plantada | não | `dim_idp_prop` com `dim_iib_prop`, ρ ≈ 0,5 | o do *parelho* com ρ ≈ 0,7, e `reprovacao_tm1` com `abandono_tm1`, ρ ≈ 0,5 |
+| Ordem verdadeira das plantadas | a que o `gabarito.csv` der | `abandono_tm1` > Rural > `dim_iib_prop` | `dim_iib_prop` > `abandono_tm1` > Rural |
+
+- **Fácil** fica como está, para comparação com tudo o que já rodou.
+- **Parelho:** os três efeitos são diferentes entre si e próximos, e o ruído do desfecho é maior que no *fácil*. A
+  correlação entre `dim_idp_prop` e `dim_iib_prop` é entre preditores: a `dim_idp_prop` continua sem efeito
+  próprio. É a armadilha mais comum dos rankings de importância.
+- **Difícil:** efeitos menores, ruído maior, duas armadilhas de correlação e um efeito não linear. A
+  `dim_iib_prop` só pesa abaixo de 0,6, como `+b · max(0, 0,6 − dim_iib_prop) / 0,6` (menos infraestrutura,
+  mais abandono, no mesmo sentido do efeito linear dos outros cenários; sinal corrigido em 2026-12-14, antes de
+  qualquer modelo no *difícil*, `docs/DECISOES.md`), então a Ridge não o
+  representa inteiro e as florestas e as MLPs podem discordar dela. A ordem verdadeira muda de propósito: a
+  plantada de maior efeito deixa de ser o `abandono_tm1`.
+- **Os coeficientes de partida**, de uma simulação só do gerador, sem modelo: *parelho* com 0,3 no
+  `abandono_tm1`, 1,8 em Rural e −3 na `dim_iib_prop`; *difícil* com 0,15 no `abandono_tm1`, 1,0 em Rural e b = 5.
+- **Calibração permitida, antes de qualquer modelo.** O B1 confere, com a semente de geração 0, se cada efeito
+  padronizado está a até 10% do alvo e se a ordem verdadeira é a da tabela. Se não estiver, ajusta só os
+  coeficientes, olhando só o gerador, e registra os coeficientes finais no `docs/DECISOES.md`. Essa é uma
+  propriedade do gerador, não do método. **Depois que qualquer modelo rodar num cenário, nenhum número do gerador
+  daquele cenário muda.**
+- O resto do gerador (120 escolas, anos t de 2009 a 2024, fração rural, vazios nas duas colunas de ruído,
+  truncamento em [0, 100] com uma casa decimal) é o do `sintetico.py` atual, em todos os cenários.
+
+**Todos os cenários são reportados**, inclusive se o método falhar no *difícil*. Esse é um resultado esperado
+como possível, não um defeito.
+
+### F.4 O gabarito
+
+- **Com histórico:** 7 variáveis em X, 3 plantadas. A rede ideal liga os 4 algoritmos às 3 plantadas e a nenhuma
+  outra variável: **4 × 3 = 12 arestas**.
+- **Sem histórico:** sai o `abandono_tm1` (`modelos.py`), e ficam 6 variáveis em X, 2 plantadas: **4 × 2 = 8
+  arestas**.
+- O `gabarito.csv` (B1) tem uma linha por variável: `variavel`, `efeito_verdadeiro` (coeficiente ou parâmetro do
+  gerador), `efeito_padronizado` (F.3), `plantada` (0/1). Ele é gravado junto com os pares de cada cenário.
+
+### F.5 A regra de aresta
+
+**O que já foi visto.** Na rede média do *fácil*, com histórico, saíram muito mais arestas que as 12 do gabarito,
+a ponto de a rede ficar perto de completa, com todo algoritmo ligado a quase toda variável (`arestas.csv` do
+`rodar.py --modo sintetico` no branch do PR #49). Com a regra do `redes.py` (#20), "peso > 0 depois de truncar a
+média das sementes", uma aresta da rede média existe se existir em **pelo menos um** recorte. Uma variável de
+ruído com ΔMAE médio positivo por acaso, em qualquer um dos recortes, vira aresta, e quanto mais recortes, mais
+perto se chega da rede completa. É uma regra que depende do número de recortes, não do sinal.
+
+**A regra, fixada agora e justificada pelo método, não por essa contagem:**
+
+1. **Numa rede de um recorte**, há aresta algoritmo → variável quando o ΔMAE é **> 0 em todas as 5 sementes de
+   permutação** (`importancias.SEMENTES_PERMUTACAO`). Daí o peso truncado também é > 0. Uma variável que o modelo
+   não usa tem ΔMAE em torno de 0, com sinal que muda de semente para semente. Exigir o mesmo sinal nas 5 é um
+   teste de sinal sobre o ruído da permutação, sem limiar escolhido a olho.
+2. **Na rede média**, há aresta quando ela existe em **mais da metade** dos recortes daquela etapa × histórico,
+   pela regra 1. Assim o número de arestas não cresce com o número de recortes.
+3. **O peso não muda.** O peso da aresta continua o do #20 (média, truncamento, normalização), e o grau ponderado
+   e os rankings do #21 continuam os mesmos. A regra só define **quais arestas existem**: grau simples, precisão,
+   cobertura e as arestas desenhadas nas figuras. Um peso > 0 sem aresta aparece no mapa de calor e na tabela, e
+   não aparece como aresta.
+
+**O que se reporta das duas regras.** O `arestas.csv` traz a contagem pela regra antiga (peso > 0) **e** pela
+nova, lado a lado, em todos os cenários. No *fácil*, a regra antiga é o que já foi visto. Nos outros, as duas
+saem juntas da mesma execução. A conclusão usa só a regra nova.
+
+### F.6 As medidas de acerto do método
+
+Calculadas por rede (semente de geração × recorte × etapa × histórico) e na rede média de cada semente de
+geração. Saem no `acerto_metodo.csv` (B2), uma linha por rede:
+
+- **precisão** = arestas verdadeiras / arestas observadas; **cobertura** = arestas verdadeiras / arestas
+  esperadas (F.4), pela regra da F.5;
+- **`plantadas_no_topo`**: 1 se as k plantadas do modelo ocupam as k primeiras posições do grau ponderado. Empate
+  na fronteira conta como fora (a definição do PR #49). Ao lado, a posição de cada plantada;
+- **Spearman** entre o grau ponderado e o efeito padronizado verdadeiro, nas variáveis do modelo (7 com
+  histórico, 6 sem). As de ruído empatam em 0 e entram com a posição média;
+- **`ordem_correta`**: 1 se as plantadas aparecem, no grau ponderado, na ordem do efeito padronizado verdadeiro.
+
+O MAE, o RMSE e o R² de cada algoritmo contra a persistência saem no `metricas.csv`, descritivos (F-d).
+
+### F.7 O critério de "funciona", escrito antes
+
+**O critério que decide** vale para o cenário *parelho*, com histórico, AF e EM separados: `plantadas_no_topo` =
+1 em **pelo menos 80%** das redes por recorte, juntando as 5 sementes de geração.
+
+**Os critérios que qualificam**, nas mesmas redes:
+- Spearman mediano **≥ 0,7**;
+- cobertura mediana **= 1** e precisão mediana **≥ 0,75**. Com 12 arestas esperadas, isso admite até 4 arestas
+  falsas.
+
+**Veredito, por etapa:**
+- **FUNCIONA:** o critério que decide e os dois que qualificam são atendidos;
+- **FUNCIONA EM PARTE:** o critério que decide é atendido e algum dos que qualificam não é;
+- **NÃO FUNCIONA:** o critério que decide não é atendido.
+
+**Nos outros casos:**
+- **Fácil:** funciona como teste de sanidade. Se o critério que decide falhar no *fácil*, a suspeita é de defeito
+  na cadeia: a execução para, a causa fica registrada no `docs/DECISOES.md` e a correção segue a seção D.3.
+- **Difícil:** o mesmo veredito é calculado e reportado. A falha é resultado, não defeito.
+- **Sem histórico:** o mesmo veredito, com k = 2, em todos os cenários, reportado ao lado.
+- **Fora do veredito:** a `ordem_correta` e os resultados por algoritmo são reportados, descritivos.
+
+Os limiares (80%, 0,7, 0,75) são julgamento, fixado aqui. Nenhum deles muda depois de visto o *parelho*.
+
+### F.8 Série de janelas (B4)
+
+- **Janela deslizante de k anos de treino**, com **k = 1, 2, 3, 4 e 5**, ao lado da expansiva que já existe
+  (`recortes.py`). O 5 é o teto da faixa de 3 a 5 anos que o professor deu. O 1 e o 2 entram porque a série da
+  reunião de 03/12 pede "um ano com um, 2 com 1".
+- **A regra de tempo é a do `recortes.py`: folga de 1 ano.** Para validar t_v → t_v + 1, o treino só usa pares
+  com `ano_alvo` ≤ t_v − 1 (ano t ≤ t_v − 2). O texto da issue #40 ("ano-alvo ≤ t_v") corresponde à folga 0, que
+  só existe como sensibilidade, rotulada como limite superior.
+- **Os mesmos anos de validação para todo k:** os t_v em que a janela de 5 anos cabe. No sintético (t de 2009 a
+  2024), isso dá t_v de 2015 a 2023. Assim todas as janelas são medidas nas mesmas linhas. O t = 2024 continua
+  trancado.
+- **O que se reporta:** MAE por algoritmo × k × t_v × etapa × histórico (`serie_janelas.csv`), a persistência
+  como referência, e as medidas da F.6 por k.
+- **Escolha da janela:** a série descreve. Ela não escolhe a janela da execução real. Se a janela da execução
+  real mudar, a mudança vai para este protocolo antes, justificada pelo método.
+- **Dados reais:** só no modo embaralhado, até o protocolo da execução real ser congelado.
+
+### F.9 Sementes
+
+- **Geração dos pares:** 0, 1, 2, 3 e 4. Cada semente gera um conjunto de pares e roda a cadeia inteira.
+- **Modelo:** 0 (`random_state` do `modelos.py`), uma por geração, como no contrato.
+- **Permutação:** 0 a 4 (`importancias.SEMENTES_PERMUTACAO`).
+
+Nenhuma semente é trocada, acrescentada ou retirada depois de ver um resultado.
+
+### F.10 O que fica com cada issue
+
+| Issue | O que faz com esta seção |
+|---|---|
+| B1 (#37) | `gerar_pares(cenario=...)` com a F.3, a calibração permitida e o `gabarito.csv` (F.4) |
+| R4 (#41, PR #49) | a regra de aresta da F.5 no `redes.py`, com as duas contagens no `arestas.csv` |
+| B2 (#38) | roda os três cenários com as sementes da F.9 e grava `acerto_metodo.csv` (F.6) e os vereditos (F.7) |
+| B4 (#40) | a série da F.8 |
+
+O `rodar.py` grava as saídas da baseline em `experimentos/previsao_t1/saida/sintetico/`, uma pasta por cenário.
+
+### F.11 Expectativas registradas antes de rodar
+
+- **No *fácil*,** o critério que decide deve passar: as plantadas já ficam no topo em todas as redes (#39).
+- **No *parelho*,** a armadilha `dim_idp_prop` × `dim_iib_prop` pode dividir a importância entre as duas.
+  Aresta falsa na `dim_idp_prop`, sobretudo no Random Forest, é possível.
+- **O Random Forest com `max_features=1.0`** concentra o peso na variável que entra primeiro nas árvores (#39).
+  Isso pode baixar o Spearman e a `ordem_correta`. A configuração dele não muda por causa disto (decisão do B3).
+- **No *difícil*,** é provável que a Ridge subestime a `dim_iib_prop` (efeito não linear) e que a ordem saia
+  errada em parte das redes.
+
+### F.12 O que esta seção responde e o que não responde
+
+- **Responde:** se, em dados com resposta conhecida, a cadeia do projeto recupera as variáveis plantadas (o
+  conjunto, o topo e a ordem), e em que nível de dificuldade ela deixa de recuperar.
+- **Não responde:**
+  - nada sobre as escolas de Roraima;
+  - se os dados reais se parecem com algum dos cenários;
+  - causa;
+  - qual algoritmo é "melhor" para os dados reais.
+
+  Funcionar no sintético é condição necessária para ler a rede dos dados reais, não suficiente.
 
 ---
 
