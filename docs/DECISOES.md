@@ -1593,3 +1593,9 @@ com arestas falsas ou faltantes acima do limiar, e deixa de recuperar quando há
 correlacionado com as plantadas (*difícil*). Prever bem e recuperar as variáveis certas são coisas diferentes: no
 *difícil* todo modelo supera a persistência, e a rede ainda assim erra o conjunto e a ordem. Pela F.7, isso é
 resultado, não defeito, e nada da rodada muda por causa dele. Também não diz nada sobre os dados reais (F.12).
+
+**Revisão da Gabriela no PR #53: a posição de cada plantada (F.6).** A F.6 pede, ao lado do `plantadas_no_topo`, a
+posição de cada plantada. O `acerto_metodo.posicoes_plantadas` já existia e não era gravado pela baseline. Passa a
+sair o `posicoes_plantadas.csv`, por rede e na rede média de cada semente de geração (`is_media`). Ele não muda
+nenhuma medida nem nenhum veredito. Nesta rodada, foi gerado a partir dos `redes.csv` e `redes_media.csv` já
+gravados, com as mesmas funções (`redes.graus`, `acerto_metodo.posicoes_plantadas`), sem rodar modelo de novo.

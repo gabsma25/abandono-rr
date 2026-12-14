@@ -53,6 +53,21 @@ def test_importancias_no_contrato_e_prefixo_da_semente_de_geracao(resultado):
     assert set(imp["recorte"].map(B._semente_geracao)) == set(SEMENTES_GERACAO)
 
 
+def test_posicoes_de_cada_plantada_por_rede_e_na_rede_media(resultado):
+    """F.6: ao lado das medidas, a posição de cada plantada no grau ponderado, em toda rede e na rede média."""
+    pos = resultado["posicoes_plantadas"]
+    acerto = resultado["acerto_metodo"]
+    chave = ["recorte", "etapa", "historico"]
+    assert set(map(tuple, pos[chave].values)) == set(map(tuple, acerto[chave].values))
+    assert set(pos["variavel"]) <= set(S.PLANTADAS)
+    assert not pos.duplicated([*chave, "variavel"]).any()
+    assert set(pos["is_media"]) == {0, 1}
+    assert (pos["posicao"] >= 1).all()
+    # com o histórico as 3 plantadas estão em X; sem ele, só 2 (o abandono_tm1 sai)
+    assert set(pos.loc[pos["historico"] == 1, "n_plantadas_na_rede"]) == {3}
+    assert set(pos.loc[pos["historico"] == 0, "n_plantadas_na_rede"]) == {2}
+
+
 def test_redes_media_uma_por_semente_de_geracao(resultado):
     redes_media = resultado["redes_media"]
     assert set(redes_media["recorte"]) == {f"g{g}_media" for g in SEMENTES_GERACAO}

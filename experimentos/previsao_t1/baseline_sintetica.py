@@ -31,6 +31,8 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/baseline/` (fora 
 - `importancias.csv`, `redes.csv`, `redes_media.csv`: os do `importancias.py` e do `redes.py`, com o `recorte`
   prefixado pela semente de geração;
 - `acerto_metodo.csv`: as medidas da F.6, por rede e na rede média de cada semente de geração;
+- `posicoes_plantadas.csv`: a posição de cada plantada no grau ponderado (F.6, "ao lado, a posição de cada
+  plantada"), por rede e na rede média de cada semente de geração (`is_media`);
 - `veredito.csv`: o veredito da F.7 (só nas linhas que não são a rede média);
 - `ganho_persistencia.png`: o MAE de cada algoritmo contra a persistência, por cenário;
 - `acerto_metodo.png`: o acerto do método (fração com plantadas no topo) por cenário.
@@ -66,6 +68,7 @@ CENARIO_DECIDE = "parelho"                      # F.7: o veredito que decide
 
 COLUNAS_METRICAS = ["semente_geracao", *M.COLUNAS_METRICAS]
 COLUNAS_ACERTO = ["semente_geracao", "is_media", *AM.COLUNAS_MEDIDAS]
+COLUNAS_POSICOES = ["semente_geracao", "is_media", *AM.COLUNAS_POSICOES]
 
 # Cores (paleta validada).
 COR_ALG = {"ridge": "#257de0", "random_forest": "#f47230", "mlp_professor": "#2fa87a", "mlp_64_32": "#9a6bd6"}
@@ -126,8 +129,17 @@ def rodar_cenario(cenario: str, sementes_geracao=SEMENTES_GERACAO, semente_model
     acerto = acerto[COLUNAS_ACERTO].sort_values(
         ["is_media", "semente_geracao", "recorte", "etapa", "historico"]).reset_index(drop=True)
 
+    pos_rec = AM.posicoes_plantadas(graus_rec, plantadas)
+    pos_rec.insert(0, "is_media", 0)
+    pos_med = AM.posicoes_plantadas(graus_med, plantadas)
+    pos_med.insert(0, "is_media", 1)
+    posicoes = pd.concat([pos_rec, pos_med], ignore_index=True)
+    posicoes.insert(0, "semente_geracao", posicoes["recorte"].map(_semente_geracao))
+    posicoes = posicoes[COLUNAS_POSICOES].sort_values(
+        ["is_media", "semente_geracao", "recorte", "etapa", "historico", "posicao"]).reset_index(drop=True)
+
     veredito = AM.veredito(acerto[acerto["is_media"] == 0])
-    return {"metricas": met, "importancias": imp, "redes": redes, "redes_media": redes_media,
+    return {"posicoes_plantadas": posicoes, "metricas": met, "importancias": imp, "redes": redes, "redes_media": redes_media,
             "acerto_metodo": acerto, "veredito": veredito, "gabarito": gabarito}
 
 
@@ -240,6 +252,7 @@ def rodar(cenarios=CENARIOS_PADRAO, sementes_geracao=SEMENTES_GERACAO, semente_m
         M.gravar(res["redes"], pasta / "redes.csv")
         M.gravar(res["redes_media"], pasta / "redes_media.csv")
         M.gravar(res["acerto_metodo"], pasta / "acerto_metodo.csv")
+        M.gravar(res["posicoes_plantadas"], pasta / "posicoes_plantadas.csv")
         M.gravar(res["veredito"], pasta / "veredito.csv")
         out[cenario] = res
         if cenario == CENARIO_SANIDADE and parar_na_sanidade and not (res["veredito"]["criterio_decide"]).all():
