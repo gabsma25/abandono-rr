@@ -1377,7 +1377,7 @@ validação saíram do código (`serie_janelas.csv`, coluna `ano_validacao`), os
 **Leitura.** No sintético, o ranking de variáveis da rede não depende do tamanho da janela; o erro depende, e janelas
 de 1 ano são as piores. Vale só para o sintético atual (cenário "fácil" da B0/B1): nos cenários mais parelhos da B1
 (#37) a série tem de ser repetida (B2, #38). Por causa da `folga=0`, não é a previsão que se faria de verdade.
- 
+
 ## 2026-12-11 — Graus, rede média e arestas contra o gabarito na rede dos dados simulados (issue #41, R4)
  
 **Decisão (João; revisão do Gustavo no pull request).** O `experimentos/previsao_t1/redes.py` ganha, sem mudar o
@@ -1495,4 +1495,181 @@ pendente do B0" da entrada de 2026-12-11.
  
 **Por quê.** É o que a F.10 atribui a esta issue. **Evidência.** `testes/test_previsao_t1_redes.py`, seção 7; a
 contagem da execução sintética sai do `arestas.csv`.
+
+## 2026-12-13 — Série de janelas deslizantes refeita conforme F.8/F.9, antes de rodar (issue #40, B4)
+
+**Decisão (Gustavo).** Com a seção F do `docs/PROTOCOLO.md` no main (B0, #50), a série pedida em 2026-12-10 é refeita
+para seguir a F.8 e a F.9, antes de qualquer rodada (regra 10). A rodada de 2026-12-10, registrada acima, **não é
+apagada**: fica como execução anterior ao protocolo, agora lida como a sensibilidade de `folga=0` ("limite
+superior"), não como a previsão principal.
+
+1. **`folga=1` é a janela deslizante principal**, não mais `folga=0`. A F.8 define a regra de tempo da série como a
+   mesma da expansiva (`recortes.py`, `folga=1`): o treino só usa `ano_alvo` ≤ t_v − 1. A `folga=0` da rodada de
+   2026-12-10 usa um desfecho que ainda não estaria publicado na hora da previsão; ela continua rodando, mas só como
+   sensibilidade, numa pasta separada, rotulada "limite superior, não é a previsão que se faria de verdade".
+   Com `folga=1`, os anos de validação do sintético passam de 2014–2023 para **2015–2023** (calculado pelo código,
+   `recortes.gerar_recortes_deslizantes`).
+2. **Sementes da F.9**: geração 0–4 (cada uma gera o sintético inteiro e roda a cadeia completa), modelo 0 fixo,
+   permutação 0–4 (`importancias.SEMENTES_PERMUTACAO`) — no lugar das 3 sementes de modelo (0, 1, 2) da rodada
+   anterior. Para distinguir as redes de cada semente de geração sem mudar o `redes.py` nem o `rankings.py`, o
+   `recorte` de cada linha ganha o prefixo `g{semente}_`; é só um rótulo, a regra de tempo não muda.
+3. **Cenários**: *fácil* e *parelho* (F.3), não só o *fácil*. O *difícil* fica fora desta rodada: a F.3 deixa em
+   aberto o sinal do efeito não linear da `dim_iib_prop` (entrada de 2026-12-12, B1), e isso tem de ir primeiro para
+   o protocolo, antes de qualquer modelo nesse cenário.
+4. **Medidas**: além do MAE, RMSE e R² (descritivos, F-d), a série passa a reportar as medidas da F.6 (precisão,
+   cobertura, `plantadas_no_topo`, Spearman, `ordem_correta`), com a regra de aresta da F.5, por rede e resumidas por
+   k (`medidas_f6.csv`, `resumo_f6_por_k.csv`, módulo novo `acerto_metodo.py`, compartilhado com a B2).
+
+**Onde roda.** Só no sintético (`sintetico.gerar_pares`), nos cenários *fácil* e *parelho*. Nada com o desfecho real;
+dados reais só no modo embaralhado, e não nesta rodada.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção F (F.8, F.9); `testes/test_previsao_t1_recortes.py` e
+`testes/test_previsao_t1_serie_janelas.py`, atualizados para `FOLGA_DESLIZANTE=1` e para as sementes de geração.
+
+**Resultado (rodada de 2026-12-13).** `python -m experimentos.previsao_t1.serie_janelas`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho>/serie_janelas/` (principal, `folga=1`) e
+`.../serie_janelas_folga0_limite_superior/` (sensibilidade), fora do git. Os anos de validação do código
+(`serie_janelas.csv`) saem 2015–2023 com `folga=1`, como esperado.
+- **No *fácil*, o veredito da F.6 é perfeito em todo k:** `fracao_plantadas_no_topo` = 1,0 em toda combinação de
+  k × etapa × histórico, com Spearman e cobertura no máximo (`resumo_f6_por_k.csv`). Igual com `folga=0`. Confirma a
+  B0/B1: o cenário *fácil* não muda com o tamanho da janela.
+- **No *parelho*, o acerto do método piora bastante em janelas curtas e sobe com k.** Com histórico, no EM, a
+  fração de redes com plantadas no topo começa baixa em k=1 e sobe de forma quase monotônica até k=5
+  (`resumo_f6_por_k.csv`, coluna `fracao_plantadas_no_topo`); no AF, sem histórico, o método já acerta quase sempre
+  mesmo em k=1. O Spearman mediano e a cobertura mediana seguem o mesmo padrão, mais fracos em k pequeno.
+  `folga=0` (sensibilidade) mostra o mesmo formato, um pouco mais alto em cada k (mais anos de treino disponíveis
+  por t_v).
+- **O MAE cai com o tamanho da janela**, com o maior ganho de k=1 para k=2, em todos os algoritmos
+  (`resumo_mae.csv`, `mae_por_janela.png`, por cenário e `folga`). Com histórico, Ridge e Random Forest ficam
+  estáveis em todo k; as MLPs são as mais sensíveis a janelas curtas, caindo bastante até k≈3–4. Sem histórico, os
+  modelos ficam mais perto da persistência, principalmente no *parelho*.
+
+**Leitura.** No *fácil*, uma janela de treino curta já basta para o método recuperar as plantadas; no *parelho*
+(o cenário que decide a F.7), uma janela de 1 ano não é suficiente — o acerto só se estabiliza com k maior,
+sobretudo com histórico no EM. Isso é um resultado sobre o *método*, no sintético; não diz nada sobre o tamanho de
+janela certo para os dados reais.
+
+## 2026-12-13 — Baseline sintética: fácil e parelho, antes de rodar (issue #38, B2)
+
+**Decisão (Gustavo).** Com a F.10 (`docs/PROTOCOLO.md`) atribuindo esta issue à rodada que decide se o método
+funciona, o desenho é fixado assim, antes de qualquer rodada (regra 10):
+
+1. **Cenários: *fácil* e *parelho*, não o *difícil*.** O *fácil* é o teste de sanidade da F.7 (se o critério que
+   decide falhar ali, é suspeita de defeito, não resultado); o *parelho* é o cenário que decide. O *difícil* fica de
+   fora: a F.3 deixa em aberto o sinal do efeito não linear da `dim_iib_prop` (entrada de 2026-12-12, B1), e isso
+   tem de ir primeiro para o protocolo.
+2. **Recortes expansivos** (`recortes.py`, padrões: `folga=1`, `MIN_ANOS_TREINO=3`), não a janela deslizante (essa é
+   a série do B4). **Sementes da F.9**: geração 0–4, modelo 0, permutação 0–4. Para distinguir as redes de cada
+   semente de geração sem mudar o `redes.py` nem o `rankings.py`, o `recorte` de cada linha ganha o prefixo
+   `g{semente}_`, igual à série do B4; a rede média de cada semente de geração vira `recorte = "gN_media"`.
+3. **Medidas da F.6** (`acerto_metodo.py`, módulo novo, compartilhado com a série do B4), com a regra de aresta da
+   F.5: por rede (semente de geração × recorte × etapa × histórico) **e** na rede média de cada semente de geração,
+   marcadas por uma coluna `is_media` (o `arestas()`/`graus()` do `redes.py` não exige o formato completo das
+   colunas de rede para a rede média, ao contrário do `rankings.py`, por isso o acerto do método usa `graus()`, não
+   o `rankings.csv`).
+4. **O veredito da F.7** junta as sementes de geração de cada recorte (as linhas com `is_media = 0`), por
+   etapa × histórico; a rede média de cada semente **não entra** no veredito (ela resume uma semente de geração só,
+   o veredito é sobre o conjunto das redes).
+5. **Parada no fácil.** Se o critério que decide (F.7) falhar em qualquer etapa × histórico do *fácil*, a rodada
+   para antes do *parelho*: a causa vai para este arquivo, e o Gustavo é avisado antes de continuar.
+
+**Onde roda.** Só no sintético (`sintetico.gerar_pares`), nos cenários *fácil* e *parelho*. Nada com o desfecho
+real; dados reais só no modo embaralhado, e não nesta rodada.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção F (F.2, F.6, F.7, F.9, F.10); `testes/test_previsao_t1_baseline_sintetica.py`.
+
+**Resultado (rodada de 2026-12-13).** `python -m experimentos.previsao_t1.baseline_sintetica`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho>/baseline/`, fora do git. A rodada não parou no *fácil*: o
+critério que decide (F.7) passou em toda etapa × histórico.
+- **No *fácil*, o veredito é FUNCIONA em toda etapa × histórico** (precisão, cobertura e Spearman no máximo ou perto
+  dele, `veredito.csv`). Confirma a B0/B1: o cenário *fácil* já tinha a resposta decidida antes de rodar.
+- **No *parelho*, o veredito é FUNCIONA EM PARTE nas quatro combinações de etapa × histórico** (`veredito.csv`): o
+  critério que decide passa em todas (`fracao_plantadas_no_topo` acima de 80%, pior caso no EM com histórico), mas
+  nenhuma passa nos três critérios que qualificam ao mesmo tempo — cobertura e/ou precisão ficam abaixo do limiar em
+  toda etapa × histórico, mesmo com o Spearman sempre qualificando (`acerto_metodo.csv`, `veredito.csv`). Ou seja: o
+  método quase sempre encontra as plantadas no topo do grau ponderado, mas junto com elas aparece pelo menos uma
+  aresta falsa (ou falta uma verdadeira) com frequência maior do que o limiar admite.
+- **O MAE de todo algoritmo fica bem abaixo da persistência nos dois cenários**, com pouca diferença entre os 4
+  algoritmos dentro de cada cenário (`metricas.csv`, `ganho_persistencia.png`). O *parelho* tem MAE maior que o
+  *fácil* em todo algoritmo e etapa, como esperado (mais ruído e efeitos mais parecidos entre si).
+
+**Leitura.** No sintético, o método recupera o conjunto de plantadas no *parelho* quase sempre, mas não com a
+precisão e a cobertura perfeitas que o *fácil* mostra — o veredito intermediário (FUNCIONA EM PARTE) é consistente
+com o *parelho* ter sido desenhado para ser mais difícil que o *fácil* sem ser o *difícil*. É um resultado sobre o
+*método*, no sintético (F.12); não diz nada sobre os dados reais de Roraima.
  
+## 2026-12-14 — O *difícil* entra na baseline sintética, com o sinal da F.3 corrigido, antes de rodar (issue #38, B2)
+
+**Decisão (Gabriela; revisão do Gustavo e do João no pull request #53).** Dois passos, nesta ordem, antes de
+qualquer modelo no cenário *difícil*:
+
+1. **O sinal do efeito não linear da F.3 é corrigido.** A F.3 escrevia `− b · max(0, 0,6 − dim_iib_prop) / 0,6`. Com
+   b = 5 > 0, menos infraestrutura básica dava **menos** abandono, o contrário do efeito linear do *fácil* e do
+   *parelho* (ponto levantado pelo João na entrada de 2026-12-12, B1). Era erro de redação: a simulação só do
+   gerador que deu os coeficientes de partida da F.3 usou a parcela positiva, `+ b · max(0, 0,6 − dim_iib_prop) /
+   0,6`. A F.3 e o `sintetico._parcela_iib` passam a usar o `+`. O efeito padronizado não depende do sinal, e a
+   calibração de 2026-12-12 continua dentro de 10% do alvo e na ordem da F.3
+   (`test_efeitos_a_ate_10_por_cento_do_alvo_e_na_ordem`), então nenhum coeficiente muda. Um teste novo confere o
+   sentido nos três cenários (`test_menos_infraestrutura_basica_da_mais_abandono_em_todo_cenario`).
+2. **O *difícil* entra no `baseline_sintetica.py`** (`CENARIOS_PADRAO`), com o mesmo desenho do *fácil* e do
+   *parelho* (entrada de 2026-12-13): sementes da F.9, recortes expansivos, medidas da F.6, regra de aresta da F.5.
+   O veredito da F.7 é calculado e reportado. Pela F.7, falhar no *difícil* é resultado, não defeito, e nada da
+   rodada muda por causa dele.
+
+**Por quê.** A F.3 e a F.7 pedem os três cenários, e a entrada de 2026-12-13 deixou o *difícil* de fora só até o
+sinal ir para o protocolo. Nenhum modelo rodou no *difícil* até aqui. A correção vem do texto da F.3 (o mesmo
+sentido do efeito nos três cenários) e da simulação do gerador, e não de nenhum resultado.
+
+**Junto.** O `ganho_persistencia.png` dava a mesma opacidade a todo cenário depois do primeiro. Com três cenários, a
+opacidade passa a cair de um cenário para o outro.
+
+**Rodada.** O *fácil* e o *parelho* rodam de novo, com as mesmas sementes e o mesmo código, para que os dois
+gráficos comparem os três cenários. A cadeia é determinística, então os números deles não devem mudar.
+
+**Resultado (rodada única de 2026-12-14, depois do commit `e2abb81`).** `python -m
+experimentos.previsao_t1.baseline_sintetica`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho,dificil>/baseline/`, fora do git.
+- **Fácil e parelho:** o mesmo veredito da rodada de 2026-12-13 em toda etapa × histórico, FUNCIONA no *fácil* e
+  FUNCIONA EM PARTE no *parelho* (`veredito.csv`). A cadeia reproduz o resultado com as mesmas sementes.
+- **Difícil: NÃO FUNCIONA nas quatro combinações de etapa × histórico** (`veredito.csv`). O critério que decide
+  fica bem abaixo dos 80% em todas, e mais baixo com histórico que sem. A cobertura e a precisão medianas não
+  qualificam em nenhuma, e o Spearman mediano só qualifica no AF com histórico (`acerto_metodo.csv`). Com
+  histórico, a `ordem_correta` cai mais que sem histórico, e no EM com histórico fica na minoria das redes. Com o
+  efeito não linear e as duas armadilhas de correlação, a rede perde arestas verdadeiras e ganha arestas falsas ao
+  mesmo tempo (`arestas_faltantes`, `arestas_falsas`).
+- **A previsão continua melhor que a persistência no *difícil*,** em todo algoritmo e etapa, com MAE maior que no
+  *parelho* e pouca diferença entre os quatro algoritmos. A Ridge não fica atrás dos não lineares, apesar do
+  efeito não linear (`metricas.csv`, `ganho_persistencia.png`).
+
+**Leitura.** No sintético, o método recupera as plantadas quando os efeitos são lineares e parecidos (*parelho*),
+com arestas falsas ou faltantes acima do limiar, e deixa de recuperar quando há um efeito não linear e ruído
+correlacionado com as plantadas (*difícil*). Prever bem e recuperar as variáveis certas são coisas diferentes: no
+*difícil* todo modelo supera a persistência, e a rede ainda assim erra o conjunto e a ordem. Pela F.7, isso é
+resultado, não defeito, e nada da rodada muda por causa dele. Também não diz nada sobre os dados reais (F.12).
+
+**Revisão da Gabriela no PR #53: a posição de cada plantada (F.6).** A F.6 pede, ao lado do `plantadas_no_topo`, a
+posição de cada plantada. O `acerto_metodo.posicoes_plantadas` já existia e não era gravado pela baseline. Passa a
+sair o `posicoes_plantadas.csv`, por rede e na rede média de cada semente de geração (`is_media`). Ele não muda
+nenhuma medida nem nenhum veredito. Nesta rodada, foi gerado a partir dos `redes.csv` e `redes_media.csv` já
+gravados, com as mesmas funções (`redes.graus`, `acerto_metodo.posicoes_plantadas`), sem rodar modelo de novo.
+
+## 2026-12-14 — Série de janelas: o *difícil* entra, e sai a rede média que misturava sementes e janelas, antes de rodar (issue #40, B4)
+
+**Decisão (Gabriela, na revisão do PR #52; revisão do Gustavo).** Duas mudanças no `serie_janelas.py`, antes de
+qualquer modelo da série no cenário *difícil*:
+
+1. **O *difícil* entra na série** (`CENARIOS_PRINCIPAIS`), com folga 1 (principal) e folga 0 (sensibilidade), pelo
+   mesmo desenho da entrada de 2026-12-13. Ele estava fora só até o sinal do efeito não linear da F.3 ser
+   corrigido, e a correção é a da entrada de 2026-12-14 da baseline (B2). Por isso este branch traz o do PR #53, que
+   precisa entrar no `main` antes.
+2. **A pasta da série deixa de ter `redes_media.csv` e `arestas.csv`.** O `redes.rodar` gravava uma rede média por
+   cima de todas as sementes de geração e de todos os k juntos, e o próprio código dizia que isso "não tem
+   sentido aqui". Mesmo assim, os arquivos eram gravados e apareciam na docstring como saídas. Agora a série grava
+   só as redes de cada recorte (`redes.csv`, `rankings.csv` e `graus.csv`, este sem linha "media"). As arestas
+   contra o gabarito de cada rede continuam no `medidas_f6.csv`. Nenhuma medida da F.6 nem nenhum resumo por k
+   usava esses arquivos, então os resultados do *fácil* e do *parelho* não mudam.
+
+**Por quê.** A F.8 pede a série nos três cenários. Um arquivo de saída que mistura sementes e janelas pode ser
+lido como resultado, e não é.
+
+**Evidência.** `testes/test_previsao_t1_serie_janelas.py`: a pasta tem os arquivos da série e não tem rede média.

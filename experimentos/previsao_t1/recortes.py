@@ -18,11 +18,13 @@ ano a cada recorte. Só há recorte quando o treino tem pelo menos `MIN_ANOS_TRE
 
 **Janela deslizante** (`gerar_recortes_deslizantes`, a série de janelas da issue #40, B4). Para cada tamanho k, o
 treino são os k anos t imediatamente antes do limite da folga: `ano` em [t_v − folga − k, t_v − folga − 1]. O padrão
-aqui é `folga=0` (`ano_alvo` <= t_v, "treinar com k anos e prever o seguinte"), decisão do Gustavo registrada no
-`docs/DECISOES.md` (2026-12-10) com a mesma ressalva acima: com `folga=0` o treino usa um desfecho que ainda não
-estava publicado na hora da previsão, então a série não é a previsão que se faria de verdade. Todos os k são
-validados nos mesmos anos: só os t_v em que a janela do maior k cabe inteira nos anos disponíveis. O
-`MIN_ANOS_TREINO` não vale para a deslizante (k começa em 1).
+aqui é `folga=1`, a mesma regra de tempo da expansiva (`docs/PROTOCOLO.md`, F.8; `docs/DECISOES.md`, 2026-12-12,
+B0): para validar t_v → t_v + 1, o treino só usa pares cujo desfecho já tinha saído, `ano_alvo` <= t_v − 1. O
+`folga=0` (`ano_alvo` <= t_v, "treinar com k anos e prever o seguinte") só existe como análise de sensibilidade e é
+rotulado **limite superior**, pela mesma razão da expansiva: usa um desfecho que ainda não estava publicado na hora
+da previsão. A rodada de 10/12 (`docs/DECISOES.md`), anterior a este protocolo, usou `folga=0` como principal; ela
+fica registrada como sensibilidade. Todos os k são validados nos mesmos anos: só os t_v em que a janela do maior k
+cabe inteira nos anos disponíveis. O `MIN_ANOS_TREINO` não vale para a deslizante (k começa em 1).
 
 **Teste final trancado.** O par t = `ANO_T_TESTE_FINAL` (2024, desfecho de 2025) é o teste final. Ele é descartado
 antes de qualquer conta e nunca aparece em recorte algum, nem no treino nem na validação; `dividir` levanta erro se
@@ -82,8 +84,8 @@ def gerar_recortes(anos, folga: int = FOLGA_PADRAO, min_anos_treino: int = MIN_A
     return recortes
 
 
-KS_PADRAO = (1, 2, 3, 4, 5)         # tamanhos da janela deslizante (docs/DECISOES.md, 2026-12-10)
-FOLGA_DESLIZANTE = 0                # idem: "treinar com k anos e prever o seguinte", com a ressalva da docstring
+KS_PADRAO = (1, 2, 3, 4, 5)         # tamanhos da janela deslizante (docs/PROTOCOLO.md, F.8)
+FOLGA_DESLIZANTE = 1                 # a regra de tempo da expansiva (F.8); folga=0 só como sensibilidade (limite superior)
 
 
 def _janela(t_v: int, k: int, folga: int) -> tuple[int, ...]:
@@ -164,6 +166,8 @@ def main() -> None:
     print(tabela_recortes(gerar_recortes(anos)).to_string(index=False))
     print(f"\nRecortes da janela deslizante (k = {', '.join(map(str, KS_PADRAO))}, folga = {FOLGA_DESLIZANTE}):")
     print(tabela_recortes(gerar_recortes_deslizantes(anos)).to_string(index=False))
+    print("\nSensibilidade (folga = 0, limite superior, não é a previsão que se faria de verdade):")
+    print(tabela_recortes(gerar_recortes_deslizantes(anos, folga=0)).to_string(index=False))
 
 
 if __name__ == "__main__":
