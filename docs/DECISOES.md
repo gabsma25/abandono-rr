@@ -1822,3 +1822,46 @@ etapa × histórico (`veredito.csv`). Na semente 0 (`acerto_metodo.csv`, linhas 
 **Cuidado ao ler a figura do *difícil*.** No AF com histórico, a semente 0 é a que tem mais arestas verdadeiras entre as
 cinco, e na maioria das outras as plantadas não ocupam o topo. A figura, sozinha, mostra o método melhor do que ele foi:
 ela deve ser apresentada junto com o veredito (NÃO FUNCIONA). A semente não é trocada por causa disso (F.9).
+
+## 2026-12-14 — A execução real da previsão de t+1: saídas congeladas, resumos e o notebook 04 (issue #46)
+
+**Decisão (Gabriela).**
+- **Saídas congeladas.** A execução única da seção G (`python -m experimentos.previsao_t1.rodar --modo real`, no
+  commit `15469ed` do `main`, com a árvore limpa) entra inteira no git em `experimentos/previsao_t1/saida/real/`,
+  como pede a seção D: os pares, o controle negativo, a janela expansiva, a deslizante e o teste final, cada CSV com
+  o commit e o sha256 do dataset na primeira linha. O `.gitignore` ganha a exceção, e com a pasta versionada a trava
+  "recusa se `saida/real/` existe" vale em qualquer clone.
+- **Resumos.** O `experimentos/previsao_t1/resumo_real.py` calcula, a partir das saídas congeladas, as tabelas que o
+  notebook desenha (`saida/real_resumo/`, também versionada e regerada pelo `rodar_tudo.py`). As famílias de
+  variáveis da leitura da G.7 são fixadas por prefixo do nome. A rede média da deslizante, que mistura os k, não é
+  usada: a deslizante entra por k.
+- **O notebook 04 muda.** O `notebooks/04_mlp_regressao.ipynb`, esqueleto da Etapa 4 que nunca rodou (protocolo
+  substituído em 2026-11-14), sai, e o `notebooks/04_previsao_t1.ipynb` entra no lugar dele, mantendo o limite de
+  dois notebooks do README. Ele só lê, filtra e desenha (regra 4). O esqueleto antigo fica no histórico do git.
+
+**Resultado (como saiu; os números estão nos CSVs, não aqui).**
+- **Controle negativo:** aprovado. Nenhum algoritmo × histórico ganhou da média do treino além do limite com o
+  desfecho embaralhado (`real_resumo/controle.csv`).
+- **Previsão (G.1, 1 e 2):** na janela expansiva, todos os algoritmos batem a persistência na maior parte dos
+  recortes, com e sem histórico, nas duas etapas, e de forma mais consistente no EM (`bate_persistencia.csv`). Isso
+  **contraria duas expectativas da G.8**: a de que a persistência seria difícil de bater, mais no EM, e a de que, sem
+  histórico, nenhum algoritmo a bateria na maior parte dos recortes.
+- **Teste final (G.1, 5):** no t = 2024 → 2025, quase todos os modelos batem a persistência nas duas etapas; a
+  exceção é a `mlp_64_32` com histórico no AF (`teste_final.csv`).
+- **Consenso (G.1, 3):** com histórico, o `abandono_tm1` lidera o grau ponderado nas duas etapas. Sem histórico,
+  lideram, no AF, o `reprovacao_tm1` e as variáveis de contexto (localização e rede pública) e, no EM, a dependência
+  e a rede pública, que são redundantes entre si. A infraestrutura aparece espalhada entre itens, dimensões e o `iie_prop`, e as
+  posições dentro dela mudam entre a expansiva e o teste final, como a G.8 esperava (`grau_rede_media.csv`,
+  `grau_familia.csv`). Os marcadores da fonte têm grau zero.
+- **Agregadores:** o ranking pelo grau ponderado concorda de perto com Borda e com a média das posições, e esses
+  dois ordenam as variáveis da mesma forma (`concordancia.csv`).
+- **Estabilidade e janela (G.1, 4):** o histórico e o contexto ficam no topo em quase todos os recortes; os itens de
+  infraestrutura entram e saem do topo conforme a janela (`estabilidade.csv`). Na deslizante, o erro cai de um para
+  poucos anos de treino e depois quase não muda; a série descreve e não escolhe janela.
+
+**Leitura (G.7).** O grau diz em que os modelos se apoiam para prever, não o que causa abandono. A infraestrutura é
+lida por família. O método funcionou no sintético *fácil*, em parte no *parelho* e não no *difícil*, e nada mostra a
+qual deles os dados reais se parecem.
+
+**Evidência.** `experimentos/previsao_t1/saida/real/` e `saida/real_resumo/`; `notebooks/04_previsao_t1.ipynb`;
+`testes/test_previsao_t1_resumo_real.py`.

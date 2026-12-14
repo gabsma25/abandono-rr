@@ -1,0 +1,65 @@
+janela,etapa,historico,familia,grau_ponderado,n_variaveis
+expansiva,AF,0,histórico,0.6278563618982935,1
+expansiva,AF,0,contexto,1.1761203659230364,3
+expansiva,AF,0,iib,0.3434082871897069,5
+expansiva,AF,0,ida,0.6308025975454687,6
+expansiva,AF,0,idp,0.4784997579501391,6
+expansiva,AF,0,iep,0.4368476813382709,5
+expansiva,AF,0,iie (composto),0.3064649481550834,1
+expansiva,AF,0,marcadores,2.2509376900677126e-17,2
+expansiva,AF,1,histórico,1.83650380025431,3
+expansiva,AF,1,contexto,0.748368504852954,3
+expansiva,AF,1,iib,0.17236550471774378,5
+expansiva,AF,1,ida,0.42753925439624396,6
+expansiva,AF,1,idp,0.3619019898043041,6
+expansiva,AF,1,iep,0.2028240499566693,5
+expansiva,AF,1,iie (composto),0.2504968960177736,1
+expansiva,AF,1,marcadores,2.0110385178976683e-16,2
+expansiva,EM,0,histórico,0.1127249925514769,1
+expansiva,EM,0,contexto,1.7009795561636816,3
+expansiva,EM,0,iib,0.4493548260702342,5
+expansiva,EM,0,ida,0.4237806791398766,6
+expansiva,EM,0,idp,0.6087591840468597,6
+expansiva,EM,0,iep,0.6371850614734008,5
+expansiva,EM,0,iie (composto),0.0672157005544691,1
+expansiva,EM,0,marcadores,2.264783244041119e-16,2
+expansiva,EM,1,histórico,1.201822550168337,3
+expansiva,EM,1,contexto,1.1840447175104438,3
+expansiva,EM,1,iib,0.33498026972723816,5
+expansiva,EM,1,ida,0.293137315093536,6
+expansiva,EM,1,idp,0.47567240074899747,6
+expansiva,EM,1,iep,0.4665666293527926,5
+expansiva,EM,1,iie (composto),0.0437761173986535,1
+expansiva,EM,1,marcadores,4.0348304431478333e-16,2
+teste final,AF,0,histórico,0.4026663240807285,1
+teste final,AF,0,contexto,0.6952822585261723,3
+teste final,AF,0,iib,0.4737207613934772,5
+teste final,AF,0,ida,1.0717505123994684,6
+teste final,AF,0,idp,0.6897571433689507,6
+teste final,AF,0,iep,0.268309142830721,5
+teste final,AF,0,iie (composto),0.3985138574004808,1
+teste final,AF,0,marcadores,3.403343261304629e-16,2
+teste final,AF,1,histórico,1.517508252907451,3
+teste final,AF,1,contexto,0.8243469926800477,3
+teste final,AF,1,iib,0.2528133609571178,5
+teste final,AF,1,ida,0.5425605938735931,6
+teste final,AF,1,idp,0.2953792161939389,6
+teste final,AF,1,iep,0.0853425982209237,5
+teste final,AF,1,iie (composto),0.4820489851669268,1
+teste final,AF,1,marcadores,0.0,2
+teste final,EM,0,histórico,0.1981529684835069,1
+teste final,EM,0,contexto,0.8264841122188076,3
+teste final,EM,0,iib,0.3503749768390536,5
+teste final,EM,0,ida,0.9011802980662809,6
+teste final,EM,0,idp,0.7274298217942449,6
+teste final,EM,0,iep,0.7869616891146998,5
+teste final,EM,0,iie (composto),0.2094161334834052,1
+teste final,EM,0,marcadores,9.40292819916634e-17,2
+teste final,EM,1,histórico,1.497672833097095,3
+teste final,EM,1,contexto,0.3829292972773808,3
+teste final,EM,1,iib,0.1388913258245065,5
+teste final,EM,1,ida,0.9031449625979476,6
+teste final,EM,1,idp,0.4010628196626755,6
+teste final,EM,1,iep,0.4473541823050745,5
+teste final,EM,1,iie (composto),0.2289445792353182,1
+teste final,EM,1,marcadores,8.508878200476826e-16,2

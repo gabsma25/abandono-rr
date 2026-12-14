@@ -1,0 +1,721 @@
+janela,etapa,historico,variavel,n_recortes,fracao_topo,posicao_mediana,familia,topo
+deslizante k=1,AF,0,dependencia,11,0.45454545454545453,6.0,contexto,5
+deslizante k=1,AF,0,dim_ida_prop,11,0.0,17.0,ida,5
+deslizante k=1,AF,0,dim_idp_prop,11,0.09090909090909091,15.0,idp,5
+deslizante k=1,AF,0,dim_iep_prop,11,0.0,15.0,iep,5
+deslizante k=1,AF,0,dim_iib_prop,11,0.09090909090909091,10.0,iib,5
+deslizante k=1,AF,0,ida_despensa,11,0.09090909090909091,17.0,ida,5
+deslizante k=1,AF,0,ida_refeitorio,11,0.0,21.0,ida,5
+deslizante k=1,AF,0,ida_sala_diretoria,11,0.09090909090909091,13.0,ida,5
+deslizante k=1,AF,0,ida_sala_professor,11,0.09090909090909091,16.0,ida,5
+deslizante k=1,AF,0,ida_secretaria,11,0.09090909090909091,20.0,ida,5
+deslizante k=1,AF,0,idp_biblioteca,11,0.18181818181818182,16.0,idp,5
+deslizante k=1,AF,0,idp_lab_informatica,11,0.0,15.0,idp,5
+deslizante k=1,AF,0,idp_patio_coberto,11,0.09090909090909091,16.0,idp,5
+deslizante k=1,AF,0,idp_patio_descoberto,11,0.0,23.0,idp,5
+deslizante k=1,AF,0,idp_quadra_esportes,11,0.0,13.0,idp,5
+deslizante k=1,AF,0,iep_computador,11,0.0,22.0,iep,5
+deslizante k=1,AF,0,iep_impressora,11,0.2727272727272727,7.0,iep,5
+deslizante k=1,AF,0,iep_internet,11,0.2727272727272727,17.0,iep,5
+deslizante k=1,AF,0,iep_projetor,11,0.0,19.0,iep,5
+deslizante k=1,AF,0,iib_agua_potavel,11,0.18181818181818182,10.0,iib,5
+deslizante k=1,AF,0,iib_banheiro,11,0.0,25.0,iib,5
+deslizante k=1,AF,0,iib_coleta_lixo,11,0.36363636363636365,10.0,iib,5
+deslizante k=1,AF,0,iib_energia_rede,11,0.09090909090909091,13.0,iib,5
+deslizante k=1,AF,0,iie_prop,11,0.5454545454545454,5.0,iie (composto),5
+deslizante k=1,AF,0,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=1,AF,0,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=1,AF,0,localizacao,11,0.6363636363636364,2.0,contexto,5
+deslizante k=1,AF,0,rede_publica,11,0.7272727272727273,2.0,contexto,5
+deslizante k=1,AF,0,reprovacao_tm1,11,0.6363636363636364,3.0,histórico,5
+deslizante k=1,AF,1,abandono_tm1,11,0.9090909090909091,1.0,histórico,5
+deslizante k=1,AF,1,dependencia,11,0.0,16.0,contexto,5
+deslizante k=1,AF,1,dim_ida_prop,11,0.0,24.0,ida,5
+deslizante k=1,AF,1,dim_idp_prop,11,0.0,21.0,idp,5
+deslizante k=1,AF,1,dim_iep_prop,11,0.0,19.0,iep,5
+deslizante k=1,AF,1,dim_iib_prop,11,0.0,20.0,iib,5
+deslizante k=1,AF,1,ida_despensa,11,0.0,16.0,ida,5
+deslizante k=1,AF,1,ida_refeitorio,11,0.09090909090909091,20.0,ida,5
+deslizante k=1,AF,1,ida_sala_diretoria,11,0.0,15.0,ida,5
+deslizante k=1,AF,1,ida_sala_professor,11,0.0,19.0,ida,5
+deslizante k=1,AF,1,ida_secretaria,11,0.09090909090909091,15.0,ida,5
+deslizante k=1,AF,1,idp_biblioteca,11,0.0,12.0,idp,5
+deslizante k=1,AF,1,idp_lab_informatica,11,0.0,19.0,idp,5
+deslizante k=1,AF,1,idp_patio_coberto,11,0.18181818181818182,12.0,idp,5
+deslizante k=1,AF,1,idp_patio_descoberto,11,0.0,24.0,idp,5
+deslizante k=1,AF,1,idp_quadra_esportes,11,0.36363636363636365,8.0,idp,5
+deslizante k=1,AF,1,iep_computador,11,0.0,17.0,iep,5
+deslizante k=1,AF,1,iep_impressora,11,0.09090909090909091,16.0,iep,5
+deslizante k=1,AF,1,iep_internet,11,0.18181818181818182,14.0,iep,5
+deslizante k=1,AF,1,iep_projetor,11,0.09090909090909091,23.0,iep,5
+deslizante k=1,AF,1,iib_agua_potavel,11,0.09090909090909091,15.0,iib,5
+deslizante k=1,AF,1,iib_banheiro,11,0.0,25.0,iib,5
+deslizante k=1,AF,1,iib_coleta_lixo,11,0.36363636363636365,8.0,iib,5
+deslizante k=1,AF,1,iib_energia_rede,11,0.0,18.0,iib,5
+deslizante k=1,AF,1,iie_prop,11,0.18181818181818182,11.0,iie (composto),5
+deslizante k=1,AF,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=1,AF,1,infra_itens_completos,11,0.0,29.0,marcadores,5
+deslizante k=1,AF,1,localizacao,11,0.45454545454545453,7.0,contexto,5
+deslizante k=1,AF,1,rede_publica,11,0.7272727272727273,2.0,contexto,5
+deslizante k=1,AF,1,reprovacao_tm1,11,0.36363636363636365,6.0,histórico,5
+deslizante k=1,AF,1,variacao_abandono_defasada,11,0.8181818181818182,4.0,histórico,5
+deslizante k=1,EM,0,dependencia,11,0.7272727272727273,1.0,contexto,5
+deslizante k=1,EM,0,dim_ida_prop,11,0.2727272727272727,13.0,ida,5
+deslizante k=1,EM,0,dim_idp_prop,11,0.18181818181818182,19.0,idp,5
+deslizante k=1,EM,0,dim_iep_prop,11,0.0,22.0,iep,5
+deslizante k=1,EM,0,dim_iib_prop,11,0.0,15.0,iib,5
+deslizante k=1,EM,0,ida_despensa,11,0.0,19.0,ida,5
+deslizante k=1,EM,0,ida_refeitorio,11,0.2727272727272727,9.0,ida,5
+deslizante k=1,EM,0,ida_sala_diretoria,11,0.2727272727272727,11.0,ida,5
+deslizante k=1,EM,0,ida_sala_professor,11,0.18181818181818182,17.0,ida,5
+deslizante k=1,EM,0,ida_secretaria,11,0.0,20.0,ida,5
+deslizante k=1,EM,0,idp_biblioteca,11,0.09090909090909091,14.0,idp,5
+deslizante k=1,EM,0,idp_lab_informatica,11,0.09090909090909091,12.0,idp,5
+deslizante k=1,EM,0,idp_patio_coberto,11,0.0,16.0,idp,5
+deslizante k=1,EM,0,idp_patio_descoberto,11,0.0,20.0,idp,5
+deslizante k=1,EM,0,idp_quadra_esportes,11,0.09090909090909091,15.0,idp,5
+deslizante k=1,EM,0,iep_computador,11,0.0,21.0,iep,5
+deslizante k=1,EM,0,iep_impressora,11,0.09090909090909091,14.0,iep,5
+deslizante k=1,EM,0,iep_internet,11,0.18181818181818182,15.0,iep,5
+deslizante k=1,EM,0,iep_projetor,11,0.2727272727272727,14.0,iep,5
+deslizante k=1,EM,0,iib_agua_potavel,11,0.0,16.0,iib,5
+deslizante k=1,EM,0,iib_banheiro,11,0.2727272727272727,21.0,iib,5
+deslizante k=1,EM,0,iib_coleta_lixo,11,0.36363636363636365,8.0,iib,5
+deslizante k=1,EM,0,iib_energia_rede,11,0.18181818181818182,17.0,iib,5
+deslizante k=1,EM,0,iie_prop,11,0.18181818181818182,9.0,iie (composto),5
+deslizante k=1,EM,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=1,EM,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=1,EM,0,localizacao,11,0.18181818181818182,14.0,contexto,5
+deslizante k=1,EM,0,rede_publica,11,0.8181818181818182,3.0,contexto,5
+deslizante k=1,EM,0,reprovacao_tm1,11,0.2727272727272727,7.0,histórico,5
+deslizante k=1,EM,1,abandono_tm1,11,0.7272727272727273,1.0,histórico,5
+deslizante k=1,EM,1,dependencia,11,0.8181818181818182,3.0,contexto,5
+deslizante k=1,EM,1,dim_ida_prop,11,0.0,17.0,ida,5
+deslizante k=1,EM,1,dim_idp_prop,11,0.0,19.0,idp,5
+deslizante k=1,EM,1,dim_iep_prop,11,0.0,21.0,iep,5
+deslizante k=1,EM,1,dim_iib_prop,11,0.0,18.0,iib,5
+deslizante k=1,EM,1,ida_despensa,11,0.0,19.0,ida,5
+deslizante k=1,EM,1,ida_refeitorio,11,0.2727272727272727,11.0,ida,5
+deslizante k=1,EM,1,ida_sala_diretoria,11,0.09090909090909091,15.0,ida,5
+deslizante k=1,EM,1,ida_sala_professor,11,0.18181818181818182,15.0,ida,5
+deslizante k=1,EM,1,ida_secretaria,11,0.0,23.0,ida,5
+deslizante k=1,EM,1,idp_biblioteca,11,0.18181818181818182,11.0,idp,5
+deslizante k=1,EM,1,idp_lab_informatica,11,0.09090909090909091,18.0,idp,5
+deslizante k=1,EM,1,idp_patio_coberto,11,0.0,13.0,idp,5
+deslizante k=1,EM,1,idp_patio_descoberto,11,0.0,24.0,idp,5
+deslizante k=1,EM,1,idp_quadra_esportes,11,0.09090909090909091,9.0,idp,5
+deslizante k=1,EM,1,iep_computador,11,0.0,23.0,iep,5
+deslizante k=1,EM,1,iep_impressora,11,0.18181818181818182,15.0,iep,5
+deslizante k=1,EM,1,iep_internet,11,0.18181818181818182,17.0,iep,5
+deslizante k=1,EM,1,iep_projetor,11,0.18181818181818182,17.0,iep,5
+deslizante k=1,EM,1,iib_agua_potavel,11,0.0,12.0,iib,5
+deslizante k=1,EM,1,iib_banheiro,11,0.18181818181818182,14.0,iib,5
+deslizante k=1,EM,1,iib_coleta_lixo,11,0.2727272727272727,7.0,iib,5
+deslizante k=1,EM,1,iib_energia_rede,11,0.09090909090909091,19.0,iib,5
+deslizante k=1,EM,1,iie_prop,11,0.2727272727272727,17.0,iie (composto),5
+deslizante k=1,EM,1,infra_fonte_artigo,11,0.0,29.0,marcadores,5
+deslizante k=1,EM,1,infra_itens_completos,11,0.0,29.0,marcadores,5
+deslizante k=1,EM,1,localizacao,11,0.09090909090909091,17.0,contexto,5
+deslizante k=1,EM,1,rede_publica,11,0.6363636363636364,5.0,contexto,5
+deslizante k=1,EM,1,reprovacao_tm1,11,0.18181818181818182,13.0,histórico,5
+deslizante k=1,EM,1,variacao_abandono_defasada,11,0.2727272727272727,7.0,histórico,5
+deslizante k=2,AF,0,dependencia,11,0.36363636363636365,8.0,contexto,5
+deslizante k=2,AF,0,dim_ida_prop,11,0.0,15.0,ida,5
+deslizante k=2,AF,0,dim_idp_prop,11,0.09090909090909091,17.0,idp,5
+deslizante k=2,AF,0,dim_iep_prop,11,0.0,16.0,iep,5
+deslizante k=2,AF,0,dim_iib_prop,11,0.0,12.0,iib,5
+deslizante k=2,AF,0,ida_despensa,11,0.0,16.0,ida,5
+deslizante k=2,AF,0,ida_refeitorio,11,0.0,18.0,ida,5
+deslizante k=2,AF,0,ida_sala_diretoria,11,0.09090909090909091,16.0,ida,5
+deslizante k=2,AF,0,ida_sala_professor,11,0.0,20.0,ida,5
+deslizante k=2,AF,0,ida_secretaria,11,0.0,23.0,ida,5
+deslizante k=2,AF,0,idp_biblioteca,11,0.18181818181818182,14.0,idp,5
+deslizante k=2,AF,0,idp_lab_informatica,11,0.0,21.0,idp,5
+deslizante k=2,AF,0,idp_patio_coberto,11,0.0,13.0,idp,5
+deslizante k=2,AF,0,idp_patio_descoberto,11,0.0,21.0,idp,5
+deslizante k=2,AF,0,idp_quadra_esportes,11,0.0,14.0,idp,5
+deslizante k=2,AF,0,iep_computador,11,0.09090909090909091,23.0,iep,5
+deslizante k=2,AF,0,iep_impressora,11,0.36363636363636365,6.0,iep,5
+deslizante k=2,AF,0,iep_internet,11,0.18181818181818182,13.0,iep,5
+deslizante k=2,AF,0,iep_projetor,11,0.0,17.0,iep,5
+deslizante k=2,AF,0,iib_agua_potavel,11,0.18181818181818182,14.0,iib,5
+deslizante k=2,AF,0,iib_banheiro,11,0.09090909090909091,22.0,iib,5
+deslizante k=2,AF,0,iib_coleta_lixo,11,0.5454545454545454,5.0,iib,5
+deslizante k=2,AF,0,iib_energia_rede,11,0.0,15.0,iib,5
+deslizante k=2,AF,0,iie_prop,11,0.5454545454545454,5.0,iie (composto),5
+deslizante k=2,AF,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=2,AF,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=2,AF,0,localizacao,11,0.8181818181818182,1.0,contexto,5
+deslizante k=2,AF,0,rede_publica,11,0.7272727272727273,2.0,contexto,5
+deslizante k=2,AF,0,reprovacao_tm1,11,0.7272727272727273,4.0,histórico,5
+deslizante k=2,AF,1,abandono_tm1,11,0.9090909090909091,1.0,histórico,5
+deslizante k=2,AF,1,dependencia,11,0.0,19.0,contexto,5
+deslizante k=2,AF,1,dim_ida_prop,11,0.0,19.0,ida,5
+deslizante k=2,AF,1,dim_idp_prop,11,0.0,21.0,idp,5
+deslizante k=2,AF,1,dim_iep_prop,11,0.0,17.0,iep,5
+deslizante k=2,AF,1,dim_iib_prop,11,0.0,19.0,iib,5
+deslizante k=2,AF,1,ida_despensa,11,0.0,20.0,ida,5
+deslizante k=2,AF,1,ida_refeitorio,11,0.09090909090909091,21.0,ida,5
+deslizante k=2,AF,1,ida_sala_diretoria,11,0.0,16.0,ida,5
+deslizante k=2,AF,1,ida_sala_professor,11,0.0,19.0,ida,5
+deslizante k=2,AF,1,ida_secretaria,11,0.0,17.0,ida,5
+deslizante k=2,AF,1,idp_biblioteca,11,0.09090909090909091,14.0,idp,5
+deslizante k=2,AF,1,idp_lab_informatica,11,0.0,18.0,idp,5
+deslizante k=2,AF,1,idp_patio_coberto,11,0.18181818181818182,12.0,idp,5
+deslizante k=2,AF,1,idp_patio_descoberto,11,0.0,24.0,idp,5
+deslizante k=2,AF,1,idp_quadra_esportes,11,0.09090909090909091,11.0,idp,5
+deslizante k=2,AF,1,iep_computador,11,0.0,19.0,iep,5
+deslizante k=2,AF,1,iep_impressora,11,0.2727272727272727,15.0,iep,5
+deslizante k=2,AF,1,iep_internet,11,0.36363636363636365,8.0,iep,5
+deslizante k=2,AF,1,iep_projetor,11,0.0,27.0,iep,5
+deslizante k=2,AF,1,iib_agua_potavel,11,0.18181818181818182,13.0,iib,5
+deslizante k=2,AF,1,iib_banheiro,11,0.0,22.0,iib,5
+deslizante k=2,AF,1,iib_coleta_lixo,11,0.09090909090909091,12.0,iib,5
+deslizante k=2,AF,1,iib_energia_rede,11,0.09090909090909091,17.0,iib,5
+deslizante k=2,AF,1,iie_prop,11,0.36363636363636365,8.0,iie (composto),5
+deslizante k=2,AF,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=2,AF,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=2,AF,1,localizacao,11,0.6363636363636364,3.0,contexto,5
+deslizante k=2,AF,1,rede_publica,11,0.7272727272727273,3.0,contexto,5
+deslizante k=2,AF,1,reprovacao_tm1,11,0.36363636363636365,7.0,histórico,5
+deslizante k=2,AF,1,variacao_abandono_defasada,11,0.5454545454545454,5.0,histórico,5
+deslizante k=2,EM,0,dependencia,11,0.8181818181818182,1.0,contexto,5
+deslizante k=2,EM,0,dim_ida_prop,11,0.18181818181818182,9.0,ida,5
+deslizante k=2,EM,0,dim_idp_prop,11,0.18181818181818182,14.0,idp,5
+deslizante k=2,EM,0,dim_iep_prop,11,0.0,16.0,iep,5
+deslizante k=2,EM,0,dim_iib_prop,11,0.09090909090909091,20.0,iib,5
+deslizante k=2,EM,0,ida_despensa,11,0.0,17.0,ida,5
+deslizante k=2,EM,0,ida_refeitorio,11,0.2727272727272727,7.0,ida,5
+deslizante k=2,EM,0,ida_sala_diretoria,11,0.09090909090909091,9.0,ida,5
+deslizante k=2,EM,0,ida_sala_professor,11,0.0,16.0,ida,5
+deslizante k=2,EM,0,ida_secretaria,11,0.0,19.0,ida,5
+deslizante k=2,EM,0,idp_biblioteca,11,0.09090909090909091,14.0,idp,5
+deslizante k=2,EM,0,idp_lab_informatica,11,0.09090909090909091,16.0,idp,5
+deslizante k=2,EM,0,idp_patio_coberto,11,0.0,19.0,idp,5
+deslizante k=2,EM,0,idp_patio_descoberto,11,0.0,19.0,idp,5
+deslizante k=2,EM,0,idp_quadra_esportes,11,0.09090909090909091,12.0,idp,5
+deslizante k=2,EM,0,iep_computador,11,0.0,21.0,iep,5
+deslizante k=2,EM,0,iep_impressora,11,0.36363636363636365,6.0,iep,5
+deslizante k=2,EM,0,iep_internet,11,0.18181818181818182,14.0,iep,5
+deslizante k=2,EM,0,iep_projetor,11,0.18181818181818182,9.0,iep,5
+deslizante k=2,EM,0,iib_agua_potavel,11,0.09090909090909091,19.0,iib,5
+deslizante k=2,EM,0,iib_banheiro,11,0.18181818181818182,22.0,iib,5
+deslizante k=2,EM,0,iib_coleta_lixo,11,0.45454545454545453,8.0,iib,5
+deslizante k=2,EM,0,iib_energia_rede,11,0.2727272727272727,18.0,iib,5
+deslizante k=2,EM,0,iie_prop,11,0.09090909090909091,15.0,iie (composto),5
+deslizante k=2,EM,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=2,EM,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=2,EM,0,localizacao,11,0.18181818181818182,15.0,contexto,5
+deslizante k=2,EM,0,rede_publica,11,0.8181818181818182,2.0,contexto,5
+deslizante k=2,EM,0,reprovacao_tm1,11,0.2727272727272727,13.0,histórico,5
+deslizante k=2,EM,1,abandono_tm1,11,0.7272727272727273,1.0,histórico,5
+deslizante k=2,EM,1,dependencia,11,0.6363636363636364,3.0,contexto,5
+deslizante k=2,EM,1,dim_ida_prop,11,0.18181818181818182,16.0,ida,5
+deslizante k=2,EM,1,dim_idp_prop,11,0.0,17.0,idp,5
+deslizante k=2,EM,1,dim_iep_prop,11,0.0,23.0,iep,5
+deslizante k=2,EM,1,dim_iib_prop,11,0.0,19.0,iib,5
+deslizante k=2,EM,1,ida_despensa,11,0.0,18.0,ida,5
+deslizante k=2,EM,1,ida_refeitorio,11,0.36363636363636365,9.0,ida,5
+deslizante k=2,EM,1,ida_sala_diretoria,11,0.09090909090909091,12.0,ida,5
+deslizante k=2,EM,1,ida_sala_professor,11,0.0,18.0,ida,5
+deslizante k=2,EM,1,ida_secretaria,11,0.0,25.0,ida,5
+deslizante k=2,EM,1,idp_biblioteca,11,0.0,11.0,idp,5
+deslizante k=2,EM,1,idp_lab_informatica,11,0.0,21.0,idp,5
+deslizante k=2,EM,1,idp_patio_coberto,11,0.0,16.0,idp,5
+deslizante k=2,EM,1,idp_patio_descoberto,11,0.0,19.0,idp,5
+deslizante k=2,EM,1,idp_quadra_esportes,11,0.36363636363636365,10.0,idp,5
+deslizante k=2,EM,1,iep_computador,11,0.0,24.0,iep,5
+deslizante k=2,EM,1,iep_impressora,11,0.2727272727272727,14.0,iep,5
+deslizante k=2,EM,1,iep_internet,11,0.0,16.0,iep,5
+deslizante k=2,EM,1,iep_projetor,11,0.2727272727272727,11.0,iep,5
+deslizante k=2,EM,1,iib_agua_potavel,11,0.09090909090909091,20.0,iib,5
+deslizante k=2,EM,1,iib_banheiro,11,0.0,16.0,iib,5
+deslizante k=2,EM,1,iib_coleta_lixo,11,0.18181818181818182,6.0,iib,5
+deslizante k=2,EM,1,iib_energia_rede,11,0.18181818181818182,23.0,iib,5
+deslizante k=2,EM,1,iie_prop,11,0.09090909090909091,14.0,iie (composto),5
+deslizante k=2,EM,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=2,EM,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=2,EM,1,localizacao,11,0.09090909090909091,15.0,contexto,5
+deslizante k=2,EM,1,rede_publica,11,0.7272727272727273,3.0,contexto,5
+deslizante k=2,EM,1,reprovacao_tm1,11,0.18181818181818182,13.0,histórico,5
+deslizante k=2,EM,1,variacao_abandono_defasada,11,0.5454545454545454,5.0,histórico,5
+deslizante k=3,AF,0,dependencia,11,0.18181818181818182,7.0,contexto,5
+deslizante k=3,AF,0,dim_ida_prop,11,0.18181818181818182,13.0,ida,5
+deslizante k=3,AF,0,dim_idp_prop,11,0.0,16.0,idp,5
+deslizante k=3,AF,0,dim_iep_prop,11,0.09090909090909091,19.0,iep,5
+deslizante k=3,AF,0,dim_iib_prop,11,0.0,10.0,iib,5
+deslizante k=3,AF,0,ida_despensa,11,0.09090909090909091,18.0,ida,5
+deslizante k=3,AF,0,ida_refeitorio,11,0.0,19.0,ida,5
+deslizante k=3,AF,0,ida_sala_diretoria,11,0.09090909090909091,14.0,ida,5
+deslizante k=3,AF,0,ida_sala_professor,11,0.0,19.0,ida,5
+deslizante k=3,AF,0,ida_secretaria,11,0.0,19.0,ida,5
+deslizante k=3,AF,0,idp_biblioteca,11,0.18181818181818182,12.0,idp,5
+deslizante k=3,AF,0,idp_lab_informatica,11,0.0,15.0,idp,5
+deslizante k=3,AF,0,idp_patio_coberto,11,0.09090909090909091,16.0,idp,5
+deslizante k=3,AF,0,idp_patio_descoberto,11,0.0,22.0,idp,5
+deslizante k=3,AF,0,idp_quadra_esportes,11,0.0,15.0,idp,5
+deslizante k=3,AF,0,iep_computador,11,0.09090909090909091,21.0,iep,5
+deslizante k=3,AF,0,iep_impressora,11,0.36363636363636365,9.0,iep,5
+deslizante k=3,AF,0,iep_internet,11,0.0,13.0,iep,5
+deslizante k=3,AF,0,iep_projetor,11,0.0,17.0,iep,5
+deslizante k=3,AF,0,iib_agua_potavel,11,0.18181818181818182,16.0,iib,5
+deslizante k=3,AF,0,iib_banheiro,11,0.0,24.0,iib,5
+deslizante k=3,AF,0,iib_coleta_lixo,11,0.5454545454545454,5.0,iib,5
+deslizante k=3,AF,0,iib_energia_rede,11,0.18181818181818182,16.0,iib,5
+deslizante k=3,AF,0,iie_prop,11,0.45454545454545453,6.0,iie (composto),5
+deslizante k=3,AF,0,infra_fonte_artigo,11,0.0,25.0,marcadores,5
+deslizante k=3,AF,0,infra_itens_completos,11,0.0,25.0,marcadores,5
+deslizante k=3,AF,0,localizacao,11,0.9090909090909091,1.0,contexto,5
+deslizante k=3,AF,0,rede_publica,11,0.6363636363636364,2.0,contexto,5
+deslizante k=3,AF,0,reprovacao_tm1,11,0.7272727272727273,4.0,histórico,5
+deslizante k=3,AF,1,abandono_tm1,11,1.0,1.0,histórico,5
+deslizante k=3,AF,1,dependencia,11,0.09090909090909091,14.0,contexto,5
+deslizante k=3,AF,1,dim_ida_prop,11,0.0,16.0,ida,5
+deslizante k=3,AF,1,dim_idp_prop,11,0.0,18.0,idp,5
+deslizante k=3,AF,1,dim_iep_prop,11,0.0,18.0,iep,5
+deslizante k=3,AF,1,dim_iib_prop,11,0.0,19.0,iib,5
+deslizante k=3,AF,1,ida_despensa,11,0.09090909090909091,24.0,ida,5
+deslizante k=3,AF,1,ida_refeitorio,11,0.0,15.0,ida,5
+deslizante k=3,AF,1,ida_sala_diretoria,11,0.0,21.0,ida,5
+deslizante k=3,AF,1,ida_sala_professor,11,0.0,17.0,ida,5
+deslizante k=3,AF,1,ida_secretaria,11,0.0,18.0,ida,5
+deslizante k=3,AF,1,idp_biblioteca,11,0.18181818181818182,12.0,idp,5
+deslizante k=3,AF,1,idp_lab_informatica,11,0.0,18.0,idp,5
+deslizante k=3,AF,1,idp_patio_coberto,11,0.09090909090909091,12.0,idp,5
+deslizante k=3,AF,1,idp_patio_descoberto,11,0.0,23.0,idp,5
+deslizante k=3,AF,1,idp_quadra_esportes,11,0.18181818181818182,16.0,idp,5
+deslizante k=3,AF,1,iep_computador,11,0.09090909090909091,22.0,iep,5
+deslizante k=3,AF,1,iep_impressora,11,0.0,10.0,iep,5
+deslizante k=3,AF,1,iep_internet,11,0.18181818181818182,8.0,iep,5
+deslizante k=3,AF,1,iep_projetor,11,0.0,25.0,iep,5
+deslizante k=3,AF,1,iib_agua_potavel,11,0.0,15.0,iib,5
+deslizante k=3,AF,1,iib_banheiro,11,0.0,23.0,iib,5
+deslizante k=3,AF,1,iib_coleta_lixo,11,0.18181818181818182,10.0,iib,5
+deslizante k=3,AF,1,iib_energia_rede,11,0.09090909090909091,14.0,iib,5
+deslizante k=3,AF,1,iie_prop,11,0.36363636363636365,8.0,iie (composto),5
+deslizante k=3,AF,1,infra_fonte_artigo,11,0.0,29.0,marcadores,5
+deslizante k=3,AF,1,infra_itens_completos,11,0.0,29.0,marcadores,5
+deslizante k=3,AF,1,localizacao,11,0.8181818181818182,3.0,contexto,5
+deslizante k=3,AF,1,rede_publica,11,0.5454545454545454,4.0,contexto,5
+deslizante k=3,AF,1,reprovacao_tm1,11,0.45454545454545453,7.0,histórico,5
+deslizante k=3,AF,1,variacao_abandono_defasada,11,0.6363636363636364,5.0,histórico,5
+deslizante k=3,EM,0,dependencia,11,0.9090909090909091,1.0,contexto,5
+deslizante k=3,EM,0,dim_ida_prop,11,0.36363636363636365,10.0,ida,5
+deslizante k=3,EM,0,dim_idp_prop,11,0.09090909090909091,15.0,idp,5
+deslizante k=3,EM,0,dim_iep_prop,11,0.0,16.0,iep,5
+deslizante k=3,EM,0,dim_iib_prop,11,0.09090909090909091,18.0,iib,5
+deslizante k=3,EM,0,ida_despensa,11,0.0,17.0,ida,5
+deslizante k=3,EM,0,ida_refeitorio,11,0.18181818181818182,13.0,ida,5
+deslizante k=3,EM,0,ida_sala_diretoria,11,0.09090909090909091,14.0,ida,5
+deslizante k=3,EM,0,ida_sala_professor,11,0.0,17.0,ida,5
+deslizante k=3,EM,0,ida_secretaria,11,0.0,24.0,ida,5
+deslizante k=3,EM,0,idp_biblioteca,11,0.09090909090909091,12.0,idp,5
+deslizante k=3,EM,0,idp_lab_informatica,11,0.0,15.0,idp,5
+deslizante k=3,EM,0,idp_patio_coberto,11,0.0,22.0,idp,5
+deslizante k=3,EM,0,idp_patio_descoberto,11,0.0,13.0,idp,5
+deslizante k=3,EM,0,idp_quadra_esportes,11,0.2727272727272727,11.0,idp,5
+deslizante k=3,EM,0,iep_computador,11,0.0,20.0,iep,5
+deslizante k=3,EM,0,iep_impressora,11,0.18181818181818182,6.0,iep,5
+deslizante k=3,EM,0,iep_internet,11,0.09090909090909091,15.0,iep,5
+deslizante k=3,EM,0,iep_projetor,11,0.18181818181818182,9.0,iep,5
+deslizante k=3,EM,0,iib_agua_potavel,11,0.09090909090909091,14.0,iib,5
+deslizante k=3,EM,0,iib_banheiro,11,0.09090909090909091,20.0,iib,5
+deslizante k=3,EM,0,iib_coleta_lixo,11,0.45454545454545453,7.0,iib,5
+deslizante k=3,EM,0,iib_energia_rede,11,0.18181818181818182,21.0,iib,5
+deslizante k=3,EM,0,iie_prop,11,0.18181818181818182,16.0,iie (composto),5
+deslizante k=3,EM,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=3,EM,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=3,EM,0,localizacao,11,0.18181818181818182,12.0,contexto,5
+deslizante k=3,EM,0,rede_publica,11,0.9090909090909091,2.0,contexto,5
+deslizante k=3,EM,0,reprovacao_tm1,11,0.36363636363636365,11.0,histórico,5
+deslizante k=3,EM,1,abandono_tm1,11,0.7272727272727273,1.0,histórico,5
+deslizante k=3,EM,1,dependencia,11,0.6363636363636364,2.0,contexto,5
+deslizante k=3,EM,1,dim_ida_prop,11,0.09090909090909091,14.0,ida,5
+deslizante k=3,EM,1,dim_idp_prop,11,0.0,19.0,idp,5
+deslizante k=3,EM,1,dim_iep_prop,11,0.0,15.0,iep,5
+deslizante k=3,EM,1,dim_iib_prop,11,0.0,20.0,iib,5
+deslizante k=3,EM,1,ida_despensa,11,0.0,20.0,ida,5
+deslizante k=3,EM,1,ida_refeitorio,11,0.09090909090909091,12.0,ida,5
+deslizante k=3,EM,1,ida_sala_diretoria,11,0.09090909090909091,15.0,ida,5
+deslizante k=3,EM,1,ida_sala_professor,11,0.0,21.0,ida,5
+deslizante k=3,EM,1,ida_secretaria,11,0.0,21.0,ida,5
+deslizante k=3,EM,1,idp_biblioteca,11,0.0,11.0,idp,5
+deslizante k=3,EM,1,idp_lab_informatica,11,0.0,24.0,idp,5
+deslizante k=3,EM,1,idp_patio_coberto,11,0.0,20.0,idp,5
+deslizante k=3,EM,1,idp_patio_descoberto,11,0.0,21.0,idp,5
+deslizante k=3,EM,1,idp_quadra_esportes,11,0.36363636363636365,9.0,idp,5
+deslizante k=3,EM,1,iep_computador,11,0.0,20.0,iep,5
+deslizante k=3,EM,1,iep_impressora,11,0.36363636363636365,9.0,iep,5
+deslizante k=3,EM,1,iep_internet,11,0.0,13.0,iep,5
+deslizante k=3,EM,1,iep_projetor,11,0.09090909090909091,10.0,iep,5
+deslizante k=3,EM,1,iib_agua_potavel,11,0.18181818181818182,22.0,iib,5
+deslizante k=3,EM,1,iib_banheiro,11,0.09090909090909091,14.0,iib,5
+deslizante k=3,EM,1,iib_coleta_lixo,11,0.18181818181818182,10.0,iib,5
+deslizante k=3,EM,1,iib_energia_rede,11,0.2727272727272727,17.0,iib,5
+deslizante k=3,EM,1,iie_prop,11,0.18181818181818182,12.0,iie (composto),5
+deslizante k=3,EM,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=3,EM,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=3,EM,1,localizacao,11,0.09090909090909091,16.0,contexto,5
+deslizante k=3,EM,1,rede_publica,11,0.7272727272727273,3.0,contexto,5
+deslizante k=3,EM,1,reprovacao_tm1,11,0.2727272727272727,12.0,histórico,5
+deslizante k=3,EM,1,variacao_abandono_defasada,11,0.5454545454545454,5.0,histórico,5
+deslizante k=4,AF,0,dependencia,11,0.18181818181818182,9.0,contexto,5
+deslizante k=4,AF,0,dim_ida_prop,11,0.2727272727272727,10.0,ida,5
+deslizante k=4,AF,0,dim_idp_prop,11,0.09090909090909091,16.0,idp,5
+deslizante k=4,AF,0,dim_iep_prop,11,0.0,14.0,iep,5
+deslizante k=4,AF,0,dim_iib_prop,11,0.0,12.0,iib,5
+deslizante k=4,AF,0,ida_despensa,11,0.09090909090909091,19.0,ida,5
+deslizante k=4,AF,0,ida_refeitorio,11,0.0,20.0,ida,5
+deslizante k=4,AF,0,ida_sala_diretoria,11,0.18181818181818182,21.0,ida,5
+deslizante k=4,AF,0,ida_sala_professor,11,0.09090909090909091,16.0,ida,5
+deslizante k=4,AF,0,ida_secretaria,11,0.0,19.0,ida,5
+deslizante k=4,AF,0,idp_biblioteca,11,0.0,10.0,idp,5
+deslizante k=4,AF,0,idp_lab_informatica,11,0.0,24.0,idp,5
+deslizante k=4,AF,0,idp_patio_coberto,11,0.0,14.0,idp,5
+deslizante k=4,AF,0,idp_patio_descoberto,11,0.0,22.0,idp,5
+deslizante k=4,AF,0,idp_quadra_esportes,11,0.0,14.0,idp,5
+deslizante k=4,AF,0,iep_computador,11,0.0,22.0,iep,5
+deslizante k=4,AF,0,iep_impressora,11,0.18181818181818182,8.0,iep,5
+deslizante k=4,AF,0,iep_internet,11,0.09090909090909091,13.0,iep,5
+deslizante k=4,AF,0,iep_projetor,11,0.0,17.0,iep,5
+deslizante k=4,AF,0,iib_agua_potavel,11,0.09090909090909091,17.0,iib,5
+deslizante k=4,AF,0,iib_banheiro,11,0.0,23.0,iib,5
+deslizante k=4,AF,0,iib_coleta_lixo,11,0.5454545454545454,4.0,iib,5
+deslizante k=4,AF,0,iib_energia_rede,11,0.18181818181818182,10.0,iib,5
+deslizante k=4,AF,0,iie_prop,11,0.7272727272727273,5.0,iie (composto),5
+deslizante k=4,AF,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=4,AF,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=4,AF,0,localizacao,11,0.9090909090909091,1.0,contexto,5
+deslizante k=4,AF,0,rede_publica,11,0.6363636363636364,3.0,contexto,5
+deslizante k=4,AF,0,reprovacao_tm1,11,0.7272727272727273,3.0,histórico,5
+deslizante k=4,AF,1,abandono_tm1,11,1.0,1.0,histórico,5
+deslizante k=4,AF,1,dependencia,11,0.0,15.0,contexto,5
+deslizante k=4,AF,1,dim_ida_prop,11,0.09090909090909091,17.0,ida,5
+deslizante k=4,AF,1,dim_idp_prop,11,0.09090909090909091,18.0,idp,5
+deslizante k=4,AF,1,dim_iep_prop,11,0.0,18.0,iep,5
+deslizante k=4,AF,1,dim_iib_prop,11,0.0,21.0,iib,5
+deslizante k=4,AF,1,ida_despensa,11,0.0,23.0,ida,5
+deslizante k=4,AF,1,ida_refeitorio,11,0.09090909090909091,20.0,ida,5
+deslizante k=4,AF,1,ida_sala_diretoria,11,0.0,19.0,ida,5
+deslizante k=4,AF,1,ida_sala_professor,11,0.0,16.0,ida,5
+deslizante k=4,AF,1,ida_secretaria,11,0.0,22.0,ida,5
+deslizante k=4,AF,1,idp_biblioteca,11,0.2727272727272727,10.0,idp,5
+deslizante k=4,AF,1,idp_lab_informatica,11,0.0,24.0,idp,5
+deslizante k=4,AF,1,idp_patio_coberto,11,0.0,14.0,idp,5
+deslizante k=4,AF,1,idp_patio_descoberto,11,0.0,18.0,idp,5
+deslizante k=4,AF,1,idp_quadra_esportes,11,0.09090909090909091,13.0,idp,5
+deslizante k=4,AF,1,iep_computador,11,0.0,21.0,iep,5
+deslizante k=4,AF,1,iep_impressora,11,0.0,11.0,iep,5
+deslizante k=4,AF,1,iep_internet,11,0.09090909090909091,12.0,iep,5
+deslizante k=4,AF,1,iep_projetor,11,0.0,19.0,iep,5
+deslizante k=4,AF,1,iib_agua_potavel,11,0.0,19.0,iib,5
+deslizante k=4,AF,1,iib_banheiro,11,0.0,21.0,iib,5
+deslizante k=4,AF,1,iib_coleta_lixo,11,0.2727272727272727,9.0,iib,5
+deslizante k=4,AF,1,iib_energia_rede,11,0.09090909090909091,17.0,iib,5
+deslizante k=4,AF,1,iie_prop,11,0.36363636363636365,7.0,iie (composto),5
+deslizante k=4,AF,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=4,AF,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=4,AF,1,localizacao,11,0.9090909090909091,2.0,contexto,5
+deslizante k=4,AF,1,rede_publica,11,0.5454545454545454,5.0,contexto,5
+deslizante k=4,AF,1,reprovacao_tm1,11,0.5454545454545454,4.0,histórico,5
+deslizante k=4,AF,1,variacao_abandono_defasada,11,0.5454545454545454,5.0,histórico,5
+deslizante k=4,EM,0,dependencia,11,0.8181818181818182,1.0,contexto,5
+deslizante k=4,EM,0,dim_ida_prop,11,0.36363636363636365,7.0,ida,5
+deslizante k=4,EM,0,dim_idp_prop,11,0.2727272727272727,19.0,idp,5
+deslizante k=4,EM,0,dim_iep_prop,11,0.0,13.0,iep,5
+deslizante k=4,EM,0,dim_iib_prop,11,0.09090909090909091,11.0,iib,5
+deslizante k=4,EM,0,ida_despensa,11,0.0,19.0,ida,5
+deslizante k=4,EM,0,ida_refeitorio,11,0.09090909090909091,10.0,ida,5
+deslizante k=4,EM,0,ida_sala_diretoria,11,0.09090909090909091,19.0,ida,5
+deslizante k=4,EM,0,ida_sala_professor,11,0.0,19.0,ida,5
+deslizante k=4,EM,0,ida_secretaria,11,0.0,19.0,ida,5
+deslizante k=4,EM,0,idp_biblioteca,11,0.18181818181818182,14.0,idp,5
+deslizante k=4,EM,0,idp_lab_informatica,11,0.0,18.0,idp,5
+deslizante k=4,EM,0,idp_patio_coberto,11,0.0,19.0,idp,5
+deslizante k=4,EM,0,idp_patio_descoberto,11,0.09090909090909091,17.0,idp,5
+deslizante k=4,EM,0,idp_quadra_esportes,11,0.18181818181818182,10.0,idp,5
+deslizante k=4,EM,0,iep_computador,11,0.0,23.0,iep,5
+deslizante k=4,EM,0,iep_impressora,11,0.18181818181818182,9.0,iep,5
+deslizante k=4,EM,0,iep_internet,11,0.09090909090909091,15.0,iep,5
+deslizante k=4,EM,0,iep_projetor,11,0.2727272727272727,7.0,iep,5
+deslizante k=4,EM,0,iib_agua_potavel,11,0.09090909090909091,17.0,iib,5
+deslizante k=4,EM,0,iib_banheiro,11,0.09090909090909091,24.0,iib,5
+deslizante k=4,EM,0,iib_coleta_lixo,11,0.45454545454545453,7.0,iib,5
+deslizante k=4,EM,0,iib_energia_rede,11,0.2727272727272727,24.0,iib,5
+deslizante k=4,EM,0,iie_prop,11,0.18181818181818182,13.0,iie (composto),5
+deslizante k=4,EM,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=4,EM,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=4,EM,0,localizacao,11,0.0,12.0,contexto,5
+deslizante k=4,EM,0,rede_publica,11,0.8181818181818182,2.0,contexto,5
+deslizante k=4,EM,0,reprovacao_tm1,11,0.36363636363636365,7.0,histórico,5
+deslizante k=4,EM,1,abandono_tm1,11,0.8181818181818182,1.0,histórico,5
+deslizante k=4,EM,1,dependencia,11,0.6363636363636364,3.0,contexto,5
+deslizante k=4,EM,1,dim_ida_prop,11,0.18181818181818182,14.0,ida,5
+deslizante k=4,EM,1,dim_idp_prop,11,0.18181818181818182,18.0,idp,5
+deslizante k=4,EM,1,dim_iep_prop,11,0.0,16.0,iep,5
+deslizante k=4,EM,1,dim_iib_prop,11,0.09090909090909091,20.0,iib,5
+deslizante k=4,EM,1,ida_despensa,11,0.0,22.0,ida,5
+deslizante k=4,EM,1,ida_refeitorio,11,0.2727272727272727,10.0,ida,5
+deslizante k=4,EM,1,ida_sala_diretoria,11,0.0,17.0,ida,5
+deslizante k=4,EM,1,ida_sala_professor,11,0.0,21.0,ida,5
+deslizante k=4,EM,1,ida_secretaria,11,0.0,20.0,ida,5
+deslizante k=4,EM,1,idp_biblioteca,11,0.18181818181818182,13.0,idp,5
+deslizante k=4,EM,1,idp_lab_informatica,11,0.0,23.0,idp,5
+deslizante k=4,EM,1,idp_patio_coberto,11,0.0,15.0,idp,5
+deslizante k=4,EM,1,idp_patio_descoberto,11,0.0,20.0,idp,5
+deslizante k=4,EM,1,idp_quadra_esportes,11,0.36363636363636365,6.0,idp,5
+deslizante k=4,EM,1,iep_computador,11,0.0,23.0,iep,5
+deslizante k=4,EM,1,iep_impressora,11,0.09090909090909091,14.0,iep,5
+deslizante k=4,EM,1,iep_internet,11,0.18181818181818182,9.0,iep,5
+deslizante k=4,EM,1,iep_projetor,11,0.0,10.0,iep,5
+deslizante k=4,EM,1,iib_agua_potavel,11,0.09090909090909091,21.0,iib,5
+deslizante k=4,EM,1,iib_banheiro,11,0.09090909090909091,25.0,iib,5
+deslizante k=4,EM,1,iib_coleta_lixo,11,0.2727272727272727,9.0,iib,5
+deslizante k=4,EM,1,iib_energia_rede,11,0.2727272727272727,22.0,iib,5
+deslizante k=4,EM,1,iie_prop,11,0.09090909090909091,14.0,iie (composto),5
+deslizante k=4,EM,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=4,EM,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=4,EM,1,localizacao,11,0.0,11.0,contexto,5
+deslizante k=4,EM,1,rede_publica,11,0.6363636363636364,3.0,contexto,5
+deslizante k=4,EM,1,reprovacao_tm1,11,0.09090909090909091,15.0,histórico,5
+deslizante k=4,EM,1,variacao_abandono_defasada,11,0.45454545454545453,8.0,histórico,5
+deslizante k=5,AF,0,dependencia,11,0.18181818181818182,9.0,contexto,5
+deslizante k=5,AF,0,dim_ida_prop,11,0.2727272727272727,9.0,ida,5
+deslizante k=5,AF,0,dim_idp_prop,11,0.09090909090909091,16.0,idp,5
+deslizante k=5,AF,0,dim_iep_prop,11,0.0,15.0,iep,5
+deslizante k=5,AF,0,dim_iib_prop,11,0.0,12.0,iib,5
+deslizante k=5,AF,0,ida_despensa,11,0.09090909090909091,17.0,ida,5
+deslizante k=5,AF,0,ida_refeitorio,11,0.0,18.0,ida,5
+deslizante k=5,AF,0,ida_sala_diretoria,11,0.18181818181818182,15.0,ida,5
+deslizante k=5,AF,0,ida_sala_professor,11,0.0,18.0,ida,5
+deslizante k=5,AF,0,ida_secretaria,11,0.0,22.0,ida,5
+deslizante k=5,AF,0,idp_biblioteca,11,0.09090909090909091,12.0,idp,5
+deslizante k=5,AF,0,idp_lab_informatica,11,0.0,24.0,idp,5
+deslizante k=5,AF,0,idp_patio_coberto,11,0.0,16.0,idp,5
+deslizante k=5,AF,0,idp_patio_descoberto,11,0.0,22.0,idp,5
+deslizante k=5,AF,0,idp_quadra_esportes,11,0.0,13.0,idp,5
+deslizante k=5,AF,0,iep_computador,11,0.0,24.0,iep,5
+deslizante k=5,AF,0,iep_impressora,11,0.09090909090909091,8.0,iep,5
+deslizante k=5,AF,0,iep_internet,11,0.0,15.0,iep,5
+deslizante k=5,AF,0,iep_projetor,11,0.0,18.0,iep,5
+deslizante k=5,AF,0,iib_agua_potavel,11,0.18181818181818182,15.0,iib,5
+deslizante k=5,AF,0,iib_banheiro,11,0.0,23.0,iib,5
+deslizante k=5,AF,0,iib_coleta_lixo,11,0.5454545454545454,5.0,iib,5
+deslizante k=5,AF,0,iib_energia_rede,11,0.09090909090909091,21.0,iib,5
+deslizante k=5,AF,0,iie_prop,11,0.7272727272727273,4.0,iie (composto),5
+deslizante k=5,AF,0,infra_fonte_artigo,11,0.0,27.0,marcadores,5
+deslizante k=5,AF,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=5,AF,0,localizacao,11,1.0,1.0,contexto,5
+deslizante k=5,AF,0,rede_publica,11,0.6363636363636364,4.0,contexto,5
+deslizante k=5,AF,0,reprovacao_tm1,11,0.8181818181818182,2.0,histórico,5
+deslizante k=5,AF,1,abandono_tm1,11,1.0,1.0,histórico,5
+deslizante k=5,AF,1,dependencia,11,0.0,17.0,contexto,5
+deslizante k=5,AF,1,dim_ida_prop,11,0.18181818181818182,15.0,ida,5
+deslizante k=5,AF,1,dim_idp_prop,11,0.0,14.0,idp,5
+deslizante k=5,AF,1,dim_iep_prop,11,0.0,15.0,iep,5
+deslizante k=5,AF,1,dim_iib_prop,11,0.0,17.0,iib,5
+deslizante k=5,AF,1,ida_despensa,11,0.0,20.0,ida,5
+deslizante k=5,AF,1,ida_refeitorio,11,0.09090909090909091,20.0,ida,5
+deslizante k=5,AF,1,ida_sala_diretoria,11,0.0,20.0,ida,5
+deslizante k=5,AF,1,ida_sala_professor,11,0.0,14.0,ida,5
+deslizante k=5,AF,1,ida_secretaria,11,0.0,23.0,ida,5
+deslizante k=5,AF,1,idp_biblioteca,11,0.2727272727272727,11.0,idp,5
+deslizante k=5,AF,1,idp_lab_informatica,11,0.0,25.0,idp,5
+deslizante k=5,AF,1,idp_patio_coberto,11,0.0,19.0,idp,5
+deslizante k=5,AF,1,idp_patio_descoberto,11,0.0,20.0,idp,5
+deslizante k=5,AF,1,idp_quadra_esportes,11,0.09090909090909091,14.0,idp,5
+deslizante k=5,AF,1,iep_computador,11,0.0,24.0,iep,5
+deslizante k=5,AF,1,iep_impressora,11,0.09090909090909091,14.0,iep,5
+deslizante k=5,AF,1,iep_internet,11,0.0,11.0,iep,5
+deslizante k=5,AF,1,iep_projetor,11,0.0,15.0,iep,5
+deslizante k=5,AF,1,iib_agua_potavel,11,0.0,18.0,iib,5
+deslizante k=5,AF,1,iib_banheiro,11,0.0,23.0,iib,5
+deslizante k=5,AF,1,iib_coleta_lixo,11,0.36363636363636365,10.0,iib,5
+deslizante k=5,AF,1,iib_energia_rede,11,0.09090909090909091,17.0,iib,5
+deslizante k=5,AF,1,iie_prop,11,0.36363636363636365,8.0,iie (composto),5
+deslizante k=5,AF,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=5,AF,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=5,AF,1,localizacao,11,0.8181818181818182,2.0,contexto,5
+deslizante k=5,AF,1,rede_publica,11,0.36363636363636365,9.0,contexto,5
+deslizante k=5,AF,1,reprovacao_tm1,11,0.6363636363636364,5.0,histórico,5
+deslizante k=5,AF,1,variacao_abandono_defasada,11,0.6363636363636364,4.0,histórico,5
+deslizante k=5,EM,0,dependencia,11,0.8181818181818182,1.0,contexto,5
+deslizante k=5,EM,0,dim_ida_prop,11,0.45454545454545453,7.0,ida,5
+deslizante k=5,EM,0,dim_idp_prop,11,0.2727272727272727,12.0,idp,5
+deslizante k=5,EM,0,dim_iep_prop,11,0.0,13.0,iep,5
+deslizante k=5,EM,0,dim_iib_prop,11,0.0,11.0,iib,5
+deslizante k=5,EM,0,ida_despensa,11,0.0,18.0,ida,5
+deslizante k=5,EM,0,ida_refeitorio,11,0.18181818181818182,8.0,ida,5
+deslizante k=5,EM,0,ida_sala_diretoria,11,0.0,16.0,ida,5
+deslizante k=5,EM,0,ida_sala_professor,11,0.0,18.0,ida,5
+deslizante k=5,EM,0,ida_secretaria,11,0.0,20.0,ida,5
+deslizante k=5,EM,0,idp_biblioteca,11,0.2727272727272727,11.0,idp,5
+deslizante k=5,EM,0,idp_lab_informatica,11,0.0,17.0,idp,5
+deslizante k=5,EM,0,idp_patio_coberto,11,0.0,16.0,idp,5
+deslizante k=5,EM,0,idp_patio_descoberto,11,0.0,20.0,idp,5
+deslizante k=5,EM,0,idp_quadra_esportes,11,0.18181818181818182,9.0,idp,5
+deslizante k=5,EM,0,iep_computador,11,0.0,20.0,iep,5
+deslizante k=5,EM,0,iep_impressora,11,0.2727272727272727,12.0,iep,5
+deslizante k=5,EM,0,iep_internet,11,0.0,15.0,iep,5
+deslizante k=5,EM,0,iep_projetor,11,0.5454545454545454,5.0,iep,5
+deslizante k=5,EM,0,iib_agua_potavel,11,0.09090909090909091,17.0,iib,5
+deslizante k=5,EM,0,iib_banheiro,11,0.09090909090909091,23.0,iib,5
+deslizante k=5,EM,0,iib_coleta_lixo,11,0.2727272727272727,8.0,iib,5
+deslizante k=5,EM,0,iib_energia_rede,11,0.09090909090909091,22.0,iib,5
+deslizante k=5,EM,0,iie_prop,11,0.18181818181818182,10.0,iie (composto),5
+deslizante k=5,EM,0,infra_fonte_artigo,11,0.0,26.0,marcadores,5
+deslizante k=5,EM,0,infra_itens_completos,11,0.0,26.0,marcadores,5
+deslizante k=5,EM,0,localizacao,11,0.0,14.0,contexto,5
+deslizante k=5,EM,0,rede_publica,11,0.8181818181818182,2.0,contexto,5
+deslizante k=5,EM,0,reprovacao_tm1,11,0.45454545454545453,12.0,histórico,5
+deslizante k=5,EM,1,abandono_tm1,11,0.8181818181818182,1.0,histórico,5
+deslizante k=5,EM,1,dependencia,11,0.7272727272727273,3.0,contexto,5
+deslizante k=5,EM,1,dim_ida_prop,11,0.18181818181818182,12.0,ida,5
+deslizante k=5,EM,1,dim_idp_prop,11,0.18181818181818182,13.0,idp,5
+deslizante k=5,EM,1,dim_iep_prop,11,0.0,16.0,iep,5
+deslizante k=5,EM,1,dim_iib_prop,11,0.0,21.0,iib,5
+deslizante k=5,EM,1,ida_despensa,11,0.0,21.0,ida,5
+deslizante k=5,EM,1,ida_refeitorio,11,0.09090909090909091,10.0,ida,5
+deslizante k=5,EM,1,ida_sala_diretoria,11,0.0,20.0,ida,5
+deslizante k=5,EM,1,ida_sala_professor,11,0.0,22.0,ida,5
+deslizante k=5,EM,1,ida_secretaria,11,0.0,21.0,ida,5
+deslizante k=5,EM,1,idp_biblioteca,11,0.18181818181818182,12.0,idp,5
+deslizante k=5,EM,1,idp_lab_informatica,11,0.0,19.0,idp,5
+deslizante k=5,EM,1,idp_patio_coberto,11,0.09090909090909091,18.0,idp,5
+deslizante k=5,EM,1,idp_patio_descoberto,11,0.0,21.0,idp,5
+deslizante k=5,EM,1,idp_quadra_esportes,11,0.2727272727272727,8.0,idp,5
+deslizante k=5,EM,1,iep_computador,11,0.0,22.0,iep,5
+deslizante k=5,EM,1,iep_impressora,11,0.18181818181818182,14.0,iep,5
+deslizante k=5,EM,1,iep_internet,11,0.09090909090909091,11.0,iep,5
+deslizante k=5,EM,1,iep_projetor,11,0.18181818181818182,10.0,iep,5
+deslizante k=5,EM,1,iib_agua_potavel,11,0.09090909090909091,19.0,iib,5
+deslizante k=5,EM,1,iib_banheiro,11,0.09090909090909091,24.0,iib,5
+deslizante k=5,EM,1,iib_coleta_lixo,11,0.18181818181818182,13.0,iib,5
+deslizante k=5,EM,1,iib_energia_rede,11,0.18181818181818182,18.0,iib,5
+deslizante k=5,EM,1,iie_prop,11,0.18181818181818182,20.0,iie (composto),5
+deslizante k=5,EM,1,infra_fonte_artigo,11,0.0,28.0,marcadores,5
+deslizante k=5,EM,1,infra_itens_completos,11,0.0,28.0,marcadores,5
+deslizante k=5,EM,1,localizacao,11,0.0,10.0,contexto,5
+deslizante k=5,EM,1,rede_publica,11,0.6363636363636364,3.0,contexto,5
+deslizante k=5,EM,1,reprovacao_tm1,11,0.18181818181818182,12.0,histórico,5
+deslizante k=5,EM,1,variacao_abandono_defasada,11,0.45454545454545453,7.0,histórico,5
+expansiva,AF,0,dependencia,13,0.15384615384615385,11.0,contexto,5
+expansiva,AF,0,dim_ida_prop,13,0.6923076923076923,4.0,ida,5
+expansiva,AF,0,dim_idp_prop,13,0.15384615384615385,11.0,idp,5
+expansiva,AF,0,dim_iep_prop,13,0.0,14.0,iep,5
+expansiva,AF,0,dim_iib_prop,13,0.0,12.0,iib,5
+expansiva,AF,0,ida_despensa,13,0.0,17.0,ida,5
+expansiva,AF,0,ida_refeitorio,13,0.0,17.0,ida,5
+expansiva,AF,0,ida_sala_diretoria,13,0.07692307692307693,15.0,ida,5
+expansiva,AF,0,ida_sala_professor,13,0.15384615384615385,12.0,ida,5
+expansiva,AF,0,ida_secretaria,13,0.0,19.0,ida,5
+expansiva,AF,0,idp_biblioteca,13,0.0,15.0,idp,5
+expansiva,AF,0,idp_lab_informatica,13,0.15384615384615385,24.0,idp,5
+expansiva,AF,0,idp_patio_coberto,13,0.0,15.0,idp,5
+expansiva,AF,0,idp_patio_descoberto,13,0.0,22.0,idp,5
+expansiva,AF,0,idp_quadra_esportes,13,0.07692307692307693,10.0,idp,5
+expansiva,AF,0,iep_computador,13,0.0,24.0,iep,5
+expansiva,AF,0,iep_impressora,13,0.3076923076923077,7.0,iep,5
+expansiva,AF,0,iep_internet,13,0.0,12.0,iep,5
+expansiva,AF,0,iep_projetor,13,0.0,18.0,iep,5
+expansiva,AF,0,iib_agua_potavel,13,0.0,23.0,iib,5
+expansiva,AF,0,iib_banheiro,13,0.07692307692307693,17.0,iib,5
+expansiva,AF,0,iib_coleta_lixo,13,0.15384615384615385,11.0,iib,5
+expansiva,AF,0,iib_energia_rede,13,0.07692307692307693,19.0,iib,5
+expansiva,AF,0,iie_prop,13,0.5384615384615384,4.0,iie (composto),5
+expansiva,AF,0,infra_fonte_artigo,13,0.0,26.0,marcadores,5
+expansiva,AF,0,infra_itens_completos,13,0.0,26.0,marcadores,5
+expansiva,AF,0,localizacao,13,0.8461538461538461,1.0,contexto,5
+expansiva,AF,0,rede_publica,13,0.7692307692307693,4.0,contexto,5
+expansiva,AF,0,reprovacao_tm1,13,0.7692307692307693,3.0,histórico,5
+expansiva,AF,1,abandono_tm1,13,1.0,1.0,histórico,5
+expansiva,AF,1,dependencia,13,0.0,17.0,contexto,5
+expansiva,AF,1,dim_ida_prop,13,0.46153846153846156,7.0,ida,5
+expansiva,AF,1,dim_idp_prop,13,0.38461538461538464,8.0,idp,5
+expansiva,AF,1,dim_iep_prop,13,0.0,16.0,iep,5
+expansiva,AF,1,dim_iib_prop,13,0.07692307692307693,21.0,iib,5
+expansiva,AF,1,ida_despensa,13,0.0,18.0,ida,5
+expansiva,AF,1,ida_refeitorio,13,0.0,17.0,ida,5
+expansiva,AF,1,ida_sala_diretoria,13,0.0,10.0,ida,5
+expansiva,AF,1,ida_sala_professor,13,0.07692307692307693,14.0,ida,5
+expansiva,AF,1,ida_secretaria,13,0.0,19.0,ida,5
+expansiva,AF,1,idp_biblioteca,13,0.0,13.0,idp,5
+expansiva,AF,1,idp_lab_informatica,13,0.07692307692307693,16.0,idp,5
+expansiva,AF,1,idp_patio_coberto,13,0.0,18.0,idp,5
+expansiva,AF,1,idp_patio_descoberto,13,0.0,22.0,idp,5
+expansiva,AF,1,idp_quadra_esportes,13,0.0,15.0,idp,5
+expansiva,AF,1,iep_computador,13,0.0,20.0,iep,5
+expansiva,AF,1,iep_impressora,13,0.15384615384615385,13.0,iep,5
+expansiva,AF,1,iep_internet,13,0.0,20.0,iep,5
+expansiva,AF,1,iep_projetor,13,0.0,22.0,iep,5
+expansiva,AF,1,iib_agua_potavel,13,0.0,21.0,iib,5
+expansiva,AF,1,iib_banheiro,13,0.0,17.0,iib,5
+expansiva,AF,1,iib_coleta_lixo,13,0.0,13.0,iib,5
+expansiva,AF,1,iib_energia_rede,13,0.0,21.0,iib,5
+expansiva,AF,1,iie_prop,13,0.6153846153846154,4.0,iie (composto),5
+expansiva,AF,1,infra_fonte_artigo,13,0.0,29.0,marcadores,5
+expansiva,AF,1,infra_itens_completos,13,0.0,29.0,marcadores,5
+expansiva,AF,1,localizacao,13,0.8461538461538461,2.0,contexto,5
+expansiva,AF,1,rede_publica,13,0.46153846153846156,6.0,contexto,5
+expansiva,AF,1,reprovacao_tm1,13,0.5384615384615384,5.0,histórico,5
+expansiva,AF,1,variacao_abandono_defasada,13,0.3076923076923077,6.0,histórico,5
+expansiva,EM,0,dependencia,13,0.9230769230769231,1.0,contexto,5
+expansiva,EM,0,dim_ida_prop,13,0.15384615384615385,13.0,ida,5
+expansiva,EM,0,dim_idp_prop,13,0.5384615384615384,4.0,idp,5
+expansiva,EM,0,dim_iep_prop,13,0.07692307692307693,17.0,iep,5
+expansiva,EM,0,dim_iib_prop,13,0.23076923076923078,11.0,iib,5
+expansiva,EM,0,ida_despensa,13,0.0,19.0,ida,5
+expansiva,EM,0,ida_refeitorio,13,0.07692307692307693,13.0,ida,5
+expansiva,EM,0,ida_sala_diretoria,13,0.0,16.0,ida,5
+expansiva,EM,0,ida_sala_professor,13,0.07692307692307693,21.0,ida,5
+expansiva,EM,0,ida_secretaria,13,0.0,22.0,ida,5
+expansiva,EM,0,idp_biblioteca,13,0.0,19.0,idp,5
+expansiva,EM,0,idp_lab_informatica,13,0.0,16.0,idp,5
+expansiva,EM,0,idp_patio_coberto,13,0.0,18.0,idp,5
+expansiva,EM,0,idp_patio_descoberto,13,0.0,20.0,idp,5
+expansiva,EM,0,idp_quadra_esportes,13,0.23076923076923078,8.0,idp,5
+expansiva,EM,0,iep_computador,13,0.0,16.0,iep,5
+expansiva,EM,0,iep_impressora,13,0.07692307692307693,12.0,iep,5
+expansiva,EM,0,iep_internet,13,0.15384615384615385,12.0,iep,5
+expansiva,EM,0,iep_projetor,13,0.6923076923076923,4.0,iep,5
+expansiva,EM,0,iib_agua_potavel,13,0.0,17.0,iib,5
+expansiva,EM,0,iib_banheiro,13,0.15384615384615385,20.0,iib,5
+expansiva,EM,0,iib_coleta_lixo,13,0.38461538461538464,8.0,iib,5
+expansiva,EM,0,iib_energia_rede,13,0.0,18.0,iib,5
+expansiva,EM,0,iie_prop,13,0.07692307692307693,17.0,iie (composto),5
+expansiva,EM,0,infra_fonte_artigo,13,0.0,27.0,marcadores,5
+expansiva,EM,0,infra_itens_completos,13,0.0,26.0,marcadores,5
+expansiva,EM,0,localizacao,13,0.07692307692307693,11.0,contexto,5
+expansiva,EM,0,rede_publica,13,0.9230769230769231,2.0,contexto,5
+expansiva,EM,0,reprovacao_tm1,13,0.15384615384615385,10.0,histórico,5
+expansiva,EM,1,abandono_tm1,13,0.8461538461538461,1.0,histórico,5
+expansiva,EM,1,dependencia,13,0.8461538461538461,2.0,contexto,5
+expansiva,EM,1,dim_ida_prop,13,0.07692307692307693,14.0,ida,5
+expansiva,EM,1,dim_idp_prop,13,0.46153846153846156,7.0,idp,5
+expansiva,EM,1,dim_iep_prop,13,0.0,16.0,iep,5
+expansiva,EM,1,dim_iib_prop,13,0.07692307692307693,14.0,iib,5
+expansiva,EM,1,ida_despensa,13,0.0,18.0,ida,5
+expansiva,EM,1,ida_refeitorio,13,0.07692307692307693,18.0,ida,5
+expansiva,EM,1,ida_sala_diretoria,13,0.0,24.0,ida,5
+expansiva,EM,1,ida_sala_professor,13,0.07692307692307693,18.0,ida,5
+expansiva,EM,1,ida_secretaria,13,0.0,21.0,ida,5
+expansiva,EM,1,idp_biblioteca,13,0.0,18.0,idp,5
+expansiva,EM,1,idp_lab_informatica,13,0.0,19.0,idp,5
+expansiva,EM,1,idp_patio_coberto,13,0.0,20.0,idp,5
+expansiva,EM,1,idp_patio_descoberto,13,0.0,21.0,idp,5
+expansiva,EM,1,idp_quadra_esportes,13,0.3076923076923077,7.0,idp,5
+expansiva,EM,1,iep_computador,13,0.0,18.0,iep,5
+expansiva,EM,1,iep_impressora,13,0.0,19.0,iep,5
+expansiva,EM,1,iep_internet,13,0.23076923076923078,6.0,iep,5
+expansiva,EM,1,iep_projetor,13,0.38461538461538464,7.0,iep,5
+expansiva,EM,1,iib_agua_potavel,13,0.07692307692307693,17.0,iib,5
+expansiva,EM,1,iib_banheiro,13,0.15384615384615385,22.0,iib,5
+expansiva,EM,1,iib_coleta_lixo,13,0.07692307692307693,10.0,iib,5
+expansiva,EM,1,iib_energia_rede,13,0.07692307692307693,19.0,iib,5
+expansiva,EM,1,iie_prop,13,0.0,16.0,iie (composto),5
+expansiva,EM,1,infra_fonte_artigo,13,0.0,28.0,marcadores,5
+expansiva,EM,1,infra_itens_completos,13,0.0,28.0,marcadores,5
+expansiva,EM,1,localizacao,13,0.15384615384615385,10.0,contexto,5
+expansiva,EM,1,rede_publica,13,0.7692307692307693,3.0,contexto,5
+expansiva,EM,1,reprovacao_tm1,13,0.0,12.0,histórico,5
+expansiva,EM,1,variacao_abandono_defasada,13,0.3076923076923077,10.0,histórico,5

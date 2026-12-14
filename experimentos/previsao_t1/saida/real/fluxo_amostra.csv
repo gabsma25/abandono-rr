@@ -1,0 +1,12 @@
+# commit=15469ed5775b868511186f5c1afb4d1a864edaa4 branch=main dataset_sha256=0dbdec151fea0d9a84c9b0bd5aa71e371b4ef93060019992882576706ecdf5f9 gerado=2026-12-14
+etapa,ordem,passo,motivo,linhas_excluidas,linhas,escolas,linhas_rural,linhas_urbana
+AF,0,dataset,linhas do dataset v0.2.0 na etapa,0,4708,334,3021,1687
+AF,1,desfecho_nao_publicado,ano t+1 depois do último ano do dataset: sem desfecho para nenhuma escola,257,4451,333,2855,1596
+AF,2,sem_registro_t1,a escola não aparece na base em t+1 (ano_alvo vazio no dataset),16,4435,331,2851,1584
+AF,3,sem_abandono_t1,"a escola aparece em t+1, mas sem a taxa de abandono da etapa; não é imputada",86,4349,325,2797,1552
+AF,4,pares,amostra final do pares.csv,0,4349,325,2797,1552
+EM,0,dataset,linhas do dataset v0.2.0 na etapa,0,2842,200,1794,1048
+EM,1,desfecho_nao_publicado,ano t+1 depois do último ano do dataset: sem desfecho para nenhuma escola,183,2659,198,1677,982
+EM,2,sem_registro_t1,a escola não aparece na base em t+1 (ano_alvo vazio no dataset),13,2646,195,1675,971
+EM,3,sem_abandono_t1,"a escola aparece em t+1, mas sem a taxa de abandono da etapa; não é imputada",17,2629,194,1665,964
+EM,4,pares,amostra final do pares.csv,0,2629,194,1665,964
