@@ -1771,3 +1771,20 @@ controle reprova) e `testes/test_previsao_t1_recortes.py` (o teste final trancad
 `ano_alvo` 2023, um recorte de teste final feito à mão em outro ano recusado). Nenhum modelo rodou com o desfecho
 verdadeiro: só se conferiu, sem modelo, que os pares reais passam no contrato e que os recortes saem como na G.3 e
 na G.4.
+
+## 2026-12-14 — O protocolo da execução real está congelado: o modo real é liberado (issue #46)
+
+**Decisão (Gabriela).** O `PROTOCOLO_CONGELADO` do `rodar.py` passa a `True`. A seção G do `docs/PROTOCOLO.md`
+(PR #55) e o modo real que a implementa (PR #56, levado ao `main` pelo PR #57) estão no `main`. A partir daqui, a
+seção G não muda antes da execução, e a execução é única (seção D):
+
+    python -m experimentos.previsao_t1.rodar --modo real
+
+com a árvore do git limpa e sem `experimentos/previsao_t1/saida/real/`. As saídas entram no git no PR da
+execução, congeladas, e o relato segue a leitura da G.7, inclusive os nulos.
+
+**Por quê.** A regra 10 pede o desenho registrado antes da execução, e ele está. Nenhum modelo rodou com o
+desfecho verdadeiro até aqui.
+
+**Evidência.** `docs/PROTOCOLO.md`, seção G; `testes/test_previsao_t1_rodar.py` (a trava aberta, e fechada ela
+continua recusando).
