@@ -1524,4 +1524,24 @@ funciona, o desenho é fixado assim, antes de qualquer rodada (regra 10):
 real; dados reais só no modo embaralhado, e não nesta rodada.
 
 **Evidência.** `docs/PROTOCOLO.md`, seção F (F.2, F.6, F.7, F.9, F.10); `testes/test_previsao_t1_baseline_sintetica.py`.
+
+**Resultado (rodada de 2026-12-13).** `python -m experimentos.previsao_t1.baseline_sintetica`; saídas em
+`experimentos/previsao_t1/saida/sintetico/<facil,parelho>/baseline/`, fora do git. A rodada não parou no *fácil*: o
+critério que decide (F.7) passou em toda etapa × histórico.
+- **No *fácil*, o veredito é FUNCIONA em toda etapa × histórico** (precisão, cobertura e Spearman no máximo ou perto
+  dele, `veredito.csv`). Confirma a B0/B1: o cenário *fácil* já tinha a resposta decidida antes de rodar.
+- **No *parelho*, o veredito é FUNCIONA EM PARTE nas quatro combinações de etapa × histórico** (`veredito.csv`): o
+  critério que decide passa em todas (`fracao_plantadas_no_topo` acima de 80%, pior caso no EM com histórico), mas
+  nenhuma passa nos três critérios que qualificam ao mesmo tempo — cobertura e/ou precisão ficam abaixo do limiar em
+  toda etapa × histórico, mesmo com o Spearman sempre qualificando (`acerto_metodo.csv`, `veredito.csv`). Ou seja: o
+  método quase sempre encontra as plantadas no topo do grau ponderado, mas junto com elas aparece pelo menos uma
+  aresta falsa (ou falta uma verdadeira) com frequência maior do que o limiar admite.
+- **O MAE de todo algoritmo fica bem abaixo da persistência nos dois cenários**, com pouca diferença entre os 4
+  algoritmos dentro de cada cenário (`metricas.csv`, `ganho_persistencia.png`). O *parelho* tem MAE maior que o
+  *fácil* em todo algoritmo e etapa, como esperado (mais ruído e efeitos mais parecidos entre si).
+
+**Leitura.** No sintético, o método recupera o conjunto de plantadas no *parelho* quase sempre, mas não com a
+precisão e a cobertura perfeitas que o *fácil* mostra — o veredito intermediário (FUNCIONA EM PARTE) é consistente
+com o *parelho* ter sido desenhado para ser mais difícil que o *fácil* sem ser o *difícil*. É um resultado sobre o
+*método*, no sintético (F.12); não diz nada sobre os dados reais de Roraima.
  
