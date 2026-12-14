@@ -11,8 +11,16 @@ permutação.
 ## O que se espera e como se vai ler
 
 O esqueleto roda primeiro só com dados sintéticos (`sintetico.py`), em que as variáveis verdadeiras são
-conhecidas, e só depois com os pares reais. O protocolo da execução real (anos, modelos, leitura) vai no
-`docs/PROTOCOLO.md` antes de rodar; até lá o modo real fica bloqueado (#22).
+conhecidas, e só depois com os pares reais. O protocolo da execução real (anos, modelos, leitura) está na seção G
+do `docs/PROTOCOLO.md`. O modo real fica bloqueado (#22) até uma entrada do `docs/DECISOES.md` mudar o
+`PROTOCOLO_CONGELADO` do `rodar.py` para `True`. Depois disso, ele roda uma vez:
+
+```bash
+python -m experimentos.previsao_t1.rodar --modo real   # controle negativo → expansiva → deslizante → teste final
+```
+
+Ele recusa rodar com a árvore do git suja ou se `saida/real/` já existir, e grava o commit e o sha256 do dataset na
+primeira linha de cada CSV (leia com `comment="#"`).
 
 ## Como rodar
 
