@@ -729,7 +729,9 @@ código.
   correlação entre `dim_idp_prop` e `dim_iib_prop` é entre preditores: a `dim_idp_prop` continua sem efeito
   próprio. É a armadilha mais comum dos rankings de importância.
 - **Difícil:** efeitos menores, ruído maior, duas armadilhas de correlação e um efeito não linear. A
-  `dim_iib_prop` só pesa abaixo de 0,6, como `−b · max(0, 0,6 − dim_iib_prop) / 0,6`, então a Ridge não o
+  `dim_iib_prop` só pesa abaixo de 0,6, como `+b · max(0, 0,6 − dim_iib_prop) / 0,6` (menos infraestrutura,
+  mais abandono, no mesmo sentido do efeito linear dos outros cenários; sinal corrigido em 2026-12-14, antes de
+  qualquer modelo no *difícil*, `docs/DECISOES.md`), então a Ridge não o
   representa inteiro e as florestas e as MLPs podem discordar dela. A ordem verdadeira muda de propósito: a
   plantada de maior efeito deixa de ser o `abandono_tm1`.
 - **Os coeficientes de partida**, de uma simulação só do gerador, sem modelo: *parelho* com 0,3 no
