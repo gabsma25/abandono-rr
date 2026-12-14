@@ -111,10 +111,11 @@ def test_media_do_treino_de_outros_recortes_e_erro(pares_grandes):
 
 # ------------------------------------------------------------------ 5. real bloqueado
 def test_real_bloqueado():
-    assert X.PROTOCOLO_CONGELADO is False
+    # liberado em 2026-12-14 (docs/DECISOES.md); com a trava fechada, continua recusando. Nenhum teste chama o modo
+    # real sem `pares` inventados: com a trava aberta, isso rodaria a execução de verdade.
+    assert X.PROTOCOLO_CONGELADO is True
     with pytest.raises(X.ModoBloqueado, match="protocolo"):
-        X.rodar_real()
-    assert X.main(["--modo", "real"]) == 2
+        X.rodar_real(congelado=False)
 
 
 # ------------------------------------------------------------------ 7. real (PROTOCOLO G), com pares inventados

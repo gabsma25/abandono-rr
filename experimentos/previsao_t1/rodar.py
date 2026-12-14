@@ -51,7 +51,7 @@ from experimentos.previsao_t1 import sintetico as S
 PASTA_SAIDA = Path(__file__).resolve().parent / "saida"
 RAIZ = Path(__file__).resolve().parents[2]
 # Só muda para True numa decisão registrada no DECISOES.md, quando o protocolo da previsão de t+1 for congelado.
-PROTOCOLO_CONGELADO = False
+PROTOCOLO_CONGELADO = True      # liberado em 2026-12-14 (docs/DECISOES.md): seção G do PROTOCOLO
 SEMENTES_EMBARALHADO = (0, 1, 2)
 # Erros-padrão acima dos quais um modelo "supera" a média do treino no modo embaralhado (ver verificar_embaralhado).
 LIMIAR_EP = 3.0
