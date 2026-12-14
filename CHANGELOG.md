@@ -6,6 +6,11 @@ A versão fica em `src/versao.py`, e o dataset leva a versão no nome do arquivo
 
 ## [Não lançado]
 
+### Adicionado
+- **Modo real da previsão de t+1** (`rodar.py`, issue #46), ainda travado pelo `PROTOCOLO_CONGELADO`: controle
+  negativo primeiro, janelas expansiva e deslizante e o teste final de 2025 uma vez só, como na seção G do
+  `docs/PROTOCOLO.md`. O `recortes.recorte_teste_final` abre o t = 2024 só com `liberado=True`.
+
 ### Corrigido
 - **Previsão de t+1: o contrato é o portão único** (revisão dos PRs #25–#28). `modelos.py`, `importancias.py` e
   `rodar.py` usam as constantes, a leitura, a gravação e os validadores do `contrato.py`. O `REDUNDANTES` sai, porque

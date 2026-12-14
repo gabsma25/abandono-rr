@@ -244,3 +244,26 @@ def test_deslizante_parametros_invalidos_e_expansiva_intacta():
     assert R.gerar_recortes_deslizantes(range(2020, 2023), ks=KS) == []
     assert (R.FOLGA_PADRAO, R.MIN_ANOS_TREINO, R.FOLGA_DESLIZANTE, R.KS_PADRAO) == (1, 3, 1, (1, 2, 3, 4, 5))
     assert all(r.tipo == "expansiva" and r.folga == 1 for r in R.gerar_recortes(ANOS))
+
+
+# ------------------------------------------------------------------ teste final (PROTOCOLO G.4)
+def test_teste_final_trancado_sem_liberacao():
+    with pytest.raises(R.RecorteInvalido, match="modo real"):
+        R.recorte_teste_final(range(2008, 2025))
+
+
+def test_teste_final_liberado_treina_so_com_desfecho_publicado():
+    r = R.recorte_teste_final(range(2008, 2025), liberado=True)
+    assert r.tipo == "teste_final" and r.ano_validacao == 2024
+    assert max(r.anos_treino) == 2022 and min(r.anos_treino) == 2008       # ano_alvo <= 2023 (folga 1)
+    treino, val = R.dividir(_pares(anos=range(2008, 2025)), r)
+    assert set(val["ano"]) == {2024} and set(val["ano_alvo"]) == {2025}
+    assert treino["ano_alvo"].max() == 2023
+
+
+def test_teste_final_sem_pares_de_2024_e_recorte_feito_a_mao():
+    with pytest.raises(R.RecorteInvalido, match="não há pares"):
+        R.recorte_teste_final(range(2008, 2024), liberado=True)
+    r = R.Recorte(id="falso", tipo="teste_final", ano_validacao=2023, anos_treino=(2008, 2009), folga=1)
+    with pytest.raises(R.RecorteInvalido):
+        R.dividir(_pares(anos=range(2008, 2025)), r)
