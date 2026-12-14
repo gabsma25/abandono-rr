@@ -36,9 +36,17 @@ def rodada(tmp_path_factory):
 def test_grava_tudo_na_pasta_pedida(rodada):
     pasta, _ = rodada
     for nome in ("serie_janelas.csv", "importancias.csv", "redes.csv", "rankings.csv", "graus.csv",
-                 "redes_media.csv", "arestas.csv", "medidas_f6.csv", "resumo_f6_por_k.csv",
+                 "medidas_f6.csv", "resumo_f6_por_k.csv",
                  "plantadas_por_janela.csv", "resumo_plantadas.csv", "resumo_mae.csv", "mae_por_janela.png"):
         assert (pasta / nome).is_file(), nome
+
+
+def test_nao_grava_rede_media_que_mistura_sementes_e_janelas(rodada):
+    """Uma rede média por cima de todas as sementes de geração e de todos os k não tem sentido na série."""
+    pasta, _ = rodada
+    assert not (pasta / "redes_media.csv").exists() and not (pasta / "arestas.csv").exists()
+    graus = pd.read_csv(pasta / "graus.csv", comment="#")
+    assert not graus["recorte"].astype(str).str.contains("media").any()
 
 
 def test_pasta_padrao_por_cenario_e_folga():

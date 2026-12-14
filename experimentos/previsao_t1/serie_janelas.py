@@ -14,8 +14,8 @@ Desenho (`docs/PROTOCOLO.md`, F.8 e F.9; `docs/DECISOES.md`, 2026-12-10 e 2026-1
   mudar o `redes.py` nem o `rankings.py`, o `recorte` de cada linha ganha o prefixo `g{semente}_`
   (`gN_deslizante_kK_T_V`); é só um rótulo, a regra de tempo não muda;
 - os 4 algoritmos do `modelos.py` × com e sem histórico × AF e EM, em cada semente de geração;
-- o cenário (`sintetico.gerar_pares(cenario=...)`, F.3): a série roda no *fácil* e no *parelho* (issue #40);
-  o *difícil* fica fora por decisão do grupo, registrada no `docs/DECISOES.md`;
+- o cenário (`sintetico.gerar_pares(cenario=...)`, F.3): a série roda no *fácil*, no *parelho* e no *difícil*.
+  O *difícil* entrou em 2026-12-14, depois de corrigido o sinal do efeito não linear na F.3 (`docs/DECISOES.md`);
 - **medidas da F.6**, com a regra de aresta da F.5 (`acerto_metodo.medidas`): precisão, cobertura,
   `plantadas_no_topo`, Spearman e `ordem_correta`, por rede (semente de geração × k × t_v × etapa × histórico) e
   resumidas por k. O MAE, o RMSE e o R² (`serie_janelas.csv`) são descritivos (F-d). Nenhuma métrica de nenhum
@@ -26,8 +26,10 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/serie_janelas/` (
 `.../serie_janelas_folga0_limite_superior/` (folga = 0), fora do git:
 - `serie_janelas.csv`: uma linha por k × semente de geração × t_v × etapa × algoritmo × histórico, com MAE, RMSE,
   R², MAE da persistência e `supera_persistencia`;
-- `importancias.csv`, `redes.csv`, `rankings.csv`, `graus.csv`, `redes_media.csv`, `arestas.csv`: os do
-  `importancias.py`, `redes.py` (#20, #41), com o `recorte` prefixado pela semente de geração;
+- `importancias.csv`, `redes.csv`, `rankings.csv`, `graus.csv`: os do `importancias.py`, `redes.py` e
+  `rankings.py` (#20, #21, #41), só com as redes de cada recorte, com o `recorte` prefixado pela semente de geração.
+  Não se grava rede média: uma média por cima de todas as sementes de geração e de todos os k não tem sentido na
+  série. As arestas contra o gabarito de cada rede estão no `medidas_f6.csv`;
 - `medidas_f6.csv`: as medidas da F.6 por rede (semente de geração × k × t_v × etapa × histórico);
 - `resumo_f6_por_k.csv`: as medidas da F.6 resumidas por k × etapa × histórico (fração com plantadas no topo,
   Spearman e cobertura e precisão medianos);
@@ -37,7 +39,7 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/serie_janelas/` (
 
 Uso:
     python -m experimentos.previsao_t1.serie_janelas
-        # roda tudo: fácil e parelho, folga 1 (principal) e folga 0 (sensibilidade) — dezenas de minutos ou mais
+        # roda tudo: os três cenários, folga 1 (principal) e folga 0 (sensibilidade) — horas
     python -m experimentos.previsao_t1.serie_janelas --cenario facil --folga 1     # uma combinação só
     python -m experimentos.previsao_t1.serie_janelas --saida PASTA --ks 1 2 --sementes-geracao 0 --algoritmos ridge
 """
@@ -55,6 +57,7 @@ import pandas as pd
 from experimentos.previsao_t1 import acerto_metodo as AM
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
+from experimentos.previsao_t1 import rankings as RK
 from experimentos.previsao_t1 import recortes as R
 from experimentos.previsao_t1 import redes as RD
 from experimentos.previsao_t1 import sintetico as S
@@ -62,7 +65,7 @@ from experimentos.previsao_t1 import sintetico as S
 PASTA_SINTETICO = M.SAIDA_PADRAO / "sintetico"
 SEMENTES_GERACAO = tuple(range(5))             # F.9
 SEMENTE_MODELO = 0                             # F.9
-CENARIOS_PRINCIPAIS = ("facil", "parelho")     # issue #40: o difícil fica fora (docs/DECISOES.md)
+CENARIOS_PRINCIPAIS = ("facil", "parelho", "dificil")   # F.3; o difícil entrou em 2026-12-14 (docs/DECISOES.md)
 FOLGA_SENSIBILIDADE = 0
 COLUNAS_SERIE = ["k", "semente_geracao", "ano_validacao", "recorte", "etapa", "algoritmo", "historico", "n_treino",
                  "n_validacao", "n_preditores", "mae", "rmse", "r2", "mae_persistencia", "supera_persistencia"]
@@ -210,11 +213,13 @@ def rodar(pasta: Path, cenario: str = "facil", ks=R.KS_PADRAO, folga: int = R.FO
     M.gravar(met, pasta / "serie_janelas.csv")
     M.gravar(imp, pasta / "importancias.csv")
     plantadas = list(S.PLANTADAS)
-    # redes.rodar grava redes.csv/rankings.csv/graus.csv/arestas.csv, mas o graus.csv e o arestas.csv dele somam
-    # a "rede média" por cima de todas as sementes de geração e todos os k juntos, o que não tem sentido aqui: o
-    # graus()/arestas() usados nas medidas por k vêm só da rede de cada recorte (sem a linha "media").
-    redes = RD.rodar(imp, pasta, plantadas=plantadas, com_figuras=False)
+    # Não usa o redes.rodar: ele grava também a rede média, que aqui misturaria todas as sementes de geração e
+    # todos os k numa rede só. Só as redes de cada recorte são gravadas.
+    redes = RD.montar_redes(imp)
+    M.gravar(redes, pasta / "redes.csv")
+    RK.rodar(redes, pasta)
     graus = RD.graus(redes, plantadas)
+    M.gravar(graus, pasta / "graus.csv")
     gabarito = S.gabarito(cenario)
     medidas = AM.medidas(graus, redes, gabarito, plantadas)
     medidas["k"] = medidas["recorte"].map(_k).astype("int64")

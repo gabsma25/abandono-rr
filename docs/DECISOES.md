@@ -1652,3 +1652,24 @@ posição de cada plantada. O `acerto_metodo.posicoes_plantadas` já existia e n
 sair o `posicoes_plantadas.csv`, por rede e na rede média de cada semente de geração (`is_media`). Ele não muda
 nenhuma medida nem nenhum veredito. Nesta rodada, foi gerado a partir dos `redes.csv` e `redes_media.csv` já
 gravados, com as mesmas funções (`redes.graus`, `acerto_metodo.posicoes_plantadas`), sem rodar modelo de novo.
+
+## 2026-12-14 — Série de janelas: o *difícil* entra, e sai a rede média que misturava sementes e janelas, antes de rodar (issue #40, B4)
+
+**Decisão (Gabriela, na revisão do PR #52; revisão do Gustavo).** Duas mudanças no `serie_janelas.py`, antes de
+qualquer modelo da série no cenário *difícil*:
+
+1. **O *difícil* entra na série** (`CENARIOS_PRINCIPAIS`), com folga 1 (principal) e folga 0 (sensibilidade), pelo
+   mesmo desenho da entrada de 2026-12-13. Ele estava fora só até o sinal do efeito não linear da F.3 ser
+   corrigido, e a correção é a da entrada de 2026-12-14 da baseline (B2). Por isso este branch traz o do PR #53, que
+   precisa entrar no `main` antes.
+2. **A pasta da série deixa de ter `redes_media.csv` e `arestas.csv`.** O `redes.rodar` gravava uma rede média por
+   cima de todas as sementes de geração e de todos os k juntos, e o próprio código dizia que isso "não tem
+   sentido aqui". Mesmo assim, os arquivos eram gravados e apareciam na docstring como saídas. Agora a série grava
+   só as redes de cada recorte (`redes.csv`, `rankings.csv` e `graus.csv`, este sem linha "media"). As arestas
+   contra o gabarito de cada rede continuam no `medidas_f6.csv`. Nenhuma medida da F.6 nem nenhum resumo por k
+   usava esses arquivos, então os resultados do *fácil* e do *parelho* não mudam.
+
+**Por quê.** A F.8 pede a série nos três cenários. Um arquivo de saída que mistura sementes e janelas pode ser
+lido como resultado, e não é.
+
+**Evidência.** `testes/test_previsao_t1_serie_janelas.py`: a pasta tem os arquivos da série e não tem rede média.
