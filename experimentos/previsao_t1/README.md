@@ -22,6 +22,15 @@ python -m experimentos.previsao_t1.rodar --modo real   # controle negativo → e
 Ele recusa rodar com a árvore do git suja ou se `saida/real/` já existir, e grava o commit e o sha256 do dataset na
 primeira linha de cada CSV (leia com `comment="#"`).
 
+A execução real já rodou (2026-12-14), e as saídas estão congeladas em `saida/real/`. Os resumos para o notebook
+saem de:
+
+```bash
+python -m experimentos.previsao_t1.resumo_real    # saida/real_resumo/, a partir de saida/real/
+```
+
+e o `notebooks/04_previsao_t1.ipynb` só lê e desenha esses resultados.
+
 ## Como rodar
 
 ```bash

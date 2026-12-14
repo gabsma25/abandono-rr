@@ -6,7 +6,9 @@ Regera tudo do abandono-rr, na ordem, e roda os testes.
   3. régua da Etapa 1 e réguas da janela segura (src/avaliacao/)    → saida/avaliacao/
   4. dataset e dicionário (src/dataset.py)                          → dataset/
      e o docs/BASELINE.md (src/relatorios/baseline.py)
-  5. testes (pytest)
+  5. resumos da execução real da previsão de t+1, a partir das saídas congeladas
+     (experimentos/previsao_t1/resumo_real.py)                       → experimentos/previsao_t1/saida/real_resumo/
+  6. testes (pytest)
 
 Uso: python rodar_tudo.py            (tudo, com testes)
      python rodar_tudo.py --sem-testes
@@ -28,6 +30,7 @@ PASSOS = [
     ("réguas da janela segura", ["src/avaliacao/reguas.py"]),
     ("dataset", ["-m", "src.dataset"]),
     ("BASELINE.md", ["src/relatorios/baseline.py"]),
+    ("resumo da execução real da previsão de t+1", ["-m", "experimentos.previsao_t1.resumo_real"]),
 ]
 
 

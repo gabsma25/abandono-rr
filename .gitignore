@@ -23,3 +23,9 @@ saida/
 !experimentos/levantamento_colunas_censo/saida/
 # Exceção: o inventário das colunas só se regera com os zips do INEP (dicionário) (docs/DECISOES.md, 2026-11-20).
 !experimentos/selecao_grupos/saida/
+# Exceção: a execução única da previsão de t+1 com os dados reais e os resumos dela entram no git
+# (docs/PROTOCOLO.md, G.9 e D.1). O resto de experimentos/previsao_t1/saida/ continua fora.
+!experimentos/previsao_t1/saida/
+experimentos/previsao_t1/saida/*
+!experimentos/previsao_t1/saida/real/
+!experimentos/previsao_t1/saida/real_resumo/

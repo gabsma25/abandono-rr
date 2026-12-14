@@ -1,0 +1,51 @@
+# commit=15469ed5775b868511186f5c1afb4d1a864edaa4 branch=main dataset_sha256=0dbdec151fea0d9a84c9b0bd5aa71e371b4ef93060019992882576706ecdf5f9 gerado=2026-12-14
+coluna,papel_no_dataset,uso_no_pares,motivo
+co_entidade,identificação,identificação,chave e ano do desfecho (CONTRATO.md)
+ano,identificação,identificação,chave e ano do desfecho (CONTRATO.md)
+ano_alvo,identificação,identificação,chave e ano do desfecho (CONTRATO.md)
+etapa,identificação,identificação,chave e ano do desfecho (CONTRATO.md)
+co_municipio,identificação,fora,papel 'identificação' no dicionário: não é preditora (CONTRATO.md)
+no_municipio,identificação,fora,papel 'identificação' no dicionário: não é preditora (CONTRATO.md)
+janela_segura,identificação,fora,papel 'identificação' no dicionário: não é preditora (CONTRATO.md)
+abandono_t1,alvo,alvo,abandono da etapa em t+1 (CONTRATO.md)
+alto_risco_t1,alvo,fora,papel 'alvo' no dicionário: não é preditora (CONTRATO.md)
+localizacao,explicativa,preditora,"explicativa do dicionário, disponível até t"
+dependencia,explicativa,preditora,"explicativa do dicionário, disponível até t"
+rede_publica,explicativa,preditora,"explicativa do dicionário, disponível até t"
+aprovacao_t,explicativa,fora,"dado de t, não publicado no começo de t+1: nunca é preditor (CONTRATO.md)"
+reprovacao_t,explicativa,fora,"dado de t, não publicado no começo de t+1: nunca é preditor (CONTRATO.md)"
+abandono_t,explicativa,fora,"dado de t, não publicado no começo de t+1: nunca é preditor (CONTRATO.md)"
+abandono_tm1,explicativa,preditora,"explicativa do dicionário, disponível até t"
+reprovacao_tm1,explicativa,preditora,"explicativa do dicionário, disponível até t"
+abandono_tm2,explicativa,fora,"abandono_tm1 − variacao_abandono_defasada: redundância exata entre preditores (PROTOCOLO 4.1, regra 7); o contrato recusa as três juntas"
+variacao_abandono_defasada,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iib_agua_potavel,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iib_energia_rede,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iib_coleta_lixo,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iib_banheiro,explicativa,preditora,"explicativa do dicionário, disponível até t"
+ida_despensa,explicativa,preditora,"explicativa do dicionário, disponível até t"
+ida_refeitorio,explicativa,preditora,"explicativa do dicionário, disponível até t"
+ida_sala_diretoria,explicativa,preditora,"explicativa do dicionário, disponível até t"
+ida_sala_professor,explicativa,preditora,"explicativa do dicionário, disponível até t"
+ida_secretaria,explicativa,preditora,"explicativa do dicionário, disponível até t"
+idp_biblioteca,explicativa,preditora,"explicativa do dicionário, disponível até t"
+idp_lab_informatica,explicativa,preditora,"explicativa do dicionário, disponível até t"
+idp_patio_coberto,explicativa,preditora,"explicativa do dicionário, disponível até t"
+idp_patio_descoberto,explicativa,preditora,"explicativa do dicionário, disponível até t"
+idp_quadra_esportes,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iep_computador,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iep_impressora,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iep_projetor,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iep_internet,explicativa,preditora,"explicativa do dicionário, disponível até t"
+dim_iib_zano,explicativa,fora,"padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
+dim_ida_zano,explicativa,fora,"padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
+dim_idp_zano,explicativa,fora,"padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
+dim_iep_zano,explicativa,fora,"padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
+iie_zano,explicativa,fora,"padronizada com todas as escolas do ano, inclusive as de teste (regra 5)"
+dim_iib_prop,explicativa,preditora,"explicativa do dicionário, disponível até t"
+dim_ida_prop,explicativa,preditora,"explicativa do dicionário, disponível até t"
+dim_idp_prop,explicativa,preditora,"explicativa do dicionário, disponível até t"
+dim_iep_prop,explicativa,preditora,"explicativa do dicionário, disponível até t"
+iie_prop,explicativa,preditora,"explicativa do dicionário, disponível até t"
+infra_itens_completos,explicativa,preditora,"explicativa do dicionário, disponível até t"
+infra_fonte_artigo,explicativa,preditora,"explicativa do dicionário, disponível até t"
