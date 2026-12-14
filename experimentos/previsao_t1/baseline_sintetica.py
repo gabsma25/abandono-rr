@@ -30,7 +30,11 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/baseline/` (fora 
   × algoritmo × histórico × recorte × etapa (mais a persistência);
 - `importancias.csv`, `redes.csv`, `redes_media.csv`: os do `importancias.py` e do `redes.py`, com o `recorte`
   prefixado pela semente de geração;
-- `acerto_metodo.csv`: as medidas da F.6, por rede e na rede média de cada semente de geração;
+- `graus.csv` (#41): o grau simples e o ponderado de cada nó, por rede e na rede média de cada semente de geração;
+- `figuras/` (#41): a rede 4 × 7 e o mapa de calor da rede média da semente de geração `SEMENTE_FIGURA`, a mesma
+  nos três cenários (`docs/DECISOES.md`, 2026-12-14);
+- `acerto_metodo.csv`: as medidas da F.6 e as arestas observadas contra o gabarito, pela regra da F.5 e pela antiga
+  (colunas `_peso`), por rede e na rede média de cada semente de geração;
 - `posicoes_plantadas.csv`: a posição de cada plantada no grau ponderado (F.6, "ao lado, a posição de cada
   plantada"), por rede e na rede média de cada semente de geração (`is_media`);
 - `veredito.csv`: o veredito da F.7 (só nas linhas que não são a rede média);
@@ -63,7 +67,9 @@ from experimentos.previsao_t1 import sintetico as S
 PASTA_SINTETICO = M.SAIDA_PADRAO / "sintetico"
 SEMENTES_GERACAO = tuple(range(5))              # F.9
 SEMENTE_MODELO = 0                              # F.9
+SEMENTE_FIGURA = 0                              # a da F.3 (efeitos do gabarito); docs/DECISOES.md, 2026-12-14
 CENARIOS_PADRAO = ("facil", "parelho", "dificil")   # F.3; o difícil entrou em 2026-12-14 (docs/DECISOES.md)
+ROTULO_CENARIO = {"facil": "fácil", "parelho": "parelho", "dificil": "difícil"}     # nos títulos das figuras
 CENARIO_SANIDADE = "facil"                      # F.7: se o critério que decide falhar aqui, para
 CENARIO_DECIDE = "parelho"                      # F.7: o veredito que decide
 
@@ -141,7 +147,19 @@ def rodar_cenario(cenario: str, sementes_geracao=SEMENTES_GERACAO, semente_model
 
     veredito = AM.veredito(acerto[acerto["is_media"] == 0])
     return {"posicoes_plantadas": posicoes, "metricas": met, "importancias": imp, "redes": redes, "redes_media": redes_media,
+            "graus": pd.concat([graus_rec, graus_med], ignore_index=True),
             "acerto_metodo": acerto, "veredito": veredito, "gabarito": gabarito}
+
+
+def figuras_rede(redes_media: pd.DataFrame, cenario: str, pasta: Path) -> list[Path]:
+    """A rede 4 × 7 e o mapa de calor do cenário (#41), na rede média da semente de geração `SEMENTE_FIGURA`.
+    Sem essa semente na rodada, não desenha outra no lugar: devolve uma lista vazia."""
+    media = redes_media[redes_media["recorte"] == f"g{SEMENTE_FIGURA}_media"]
+    if media.empty:
+        return []
+    nome = ROTULO_CENARIO[cenario]
+    return RD.figuras(media, pasta, S.PLANTADAS, titulo=f"cenário {nome}",
+                      rotulo=f"Dados SINTÉTICOS, cenário {nome}, semente de geração {SEMENTE_FIGURA}")
 
 
 def grafico_ganho_persistencia(met: dict[str, pd.DataFrame], caminho: Path) -> Path:
@@ -252,9 +270,12 @@ def rodar(cenarios=CENARIOS_PADRAO, sementes_geracao=SEMENTES_GERACAO, semente_m
         C.gravar(res["importancias"], pasta / "importancias.csv")
         C.gravar(res["redes"], pasta / "redes.csv")
         C.gravar(res["redes_media"], pasta / "redes_media.csv")
+        C.gravar(res["graus"], pasta / "graus.csv")
         C.gravar(res["acerto_metodo"], pasta / "acerto_metodo.csv")
         C.gravar(res["posicoes_plantadas"], pasta / "posicoes_plantadas.csv")
         C.gravar(res["veredito"], pasta / "veredito.csv")
+        if not figuras_rede(res["redes_media"], cenario, pasta / "figuras"):
+            log(f"  sem figura da rede: a semente de geração {SEMENTE_FIGURA} não está na rodada")
         out[cenario] = res
         if cenario == CENARIO_SANIDADE and parar_na_sanidade and not (res["veredito"]["criterio_decide"]).all():
             raise CriterioFalhouNoFacil(

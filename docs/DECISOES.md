@@ -1788,3 +1788,37 @@ desfecho verdadeiro até aqui.
 
 **Evidência.** `docs/PROTOCOLO.md`, seção G; `testes/test_previsao_t1_rodar.py` (a trava aberta, e fechada ela
 continua recusando).
+
+## 2026-12-14 — A figura da rede por cenário: qual semente de geração é desenhada (issue #41, R4)
+
+**Decisão (João; revisão do Gustavo no pull request).** Fecha o "Fica para depois do B1" da entrada de 2026-12-11. O
+`baseline_sintetica.py` passa a gravar, na pasta de cada cenário (*fácil*, *parelho* e *difícil*):
+- `figuras/`: a rede bipartida 4 × 7 e o mapa de calor, com e sem histórico, AF e EM lado a lado, pelas mesmas
+  funções do `redes.py`;
+- `graus.csv`: o grau simples e o ponderado de cada nó, por rede e na rede média de cada semente de geração.
+
+As arestas observadas contra as esperadas, pela regra da F.5 e pela antiga, já saem no `acerto_metodo.csv` (colunas do
+`redes.arestas`), por isso a baseline não grava um `arestas.csv`.
+
+**A semente desenhada é a 0, nos três cenários.** A baseline tem uma rede média por semente de geração (F.9), e a
+figura mostra uma só. A 0 é a semente em que a F.3 define o efeito padronizado do gabarito e a que o `rodar.py` já
+usa por padrão. Juntar as cinco sementes numa rede só fica de fora: seria uma rede que a F.6 não define.
+
+**O que já se sabia.** A escolha foi feita depois do resultado da baseline (B2, entradas de 2026-12-13 e 2026-12-14),
+mas antes de ver qualquer figura ou contagem de arestas da semente 0 no *parelho* e no *difícil*. A figura é uma
+ilustração: o veredito continua sendo o da F.7, nas redes das cinco sementes, e a contagem das outras sementes fica
+no `acerto_metodo.csv`. Nenhuma medida, nenhum peso e nenhum veredito muda.
+
+**Evidência.** `testes/test_previsao_t1_baseline_sintetica.py`.
+
+**Resultado (rodada de 2026-12-14).** `python -m experimentos.previsao_t1.baseline_sintetica --cenario <cenario>`, um
+cenário por vez, com as cinco sementes; saídas fora do git. Os vereditos da F.7 são os mesmos da entrada da B2 em toda
+etapa × histórico (`veredito.csv`). Na semente 0 (`acerto_metodo.csv`, linhas com `is_media` = 1):
+- **fácil:** a rede média é a do gabarito, com e sem histórico, em AF e EM;
+- **parelho:** as plantadas ficam no topo e não há aresta falsa, mas faltam arestas, quase todas no EM com histórico;
+- **difícil:** faltam arestas em toda etapa × histórico. No EM com histórico a rede fica quase sem arestas, e a
+  `reprovacao_tm1`, ruído correlacionado com o `abandono_tm1`, entra no topo do grau ponderado.
+
+**Cuidado ao ler a figura do *difícil*.** No AF com histórico, a semente 0 é a que tem mais arestas verdadeiras entre as
+cinco, e na maioria das outras as plantadas não ocupam o topo. A figura, sozinha, mostra o método melhor do que ele foi:
+ela deve ser apresentada junto com o veredito (NÃO FUNCIONA). A semente não é trocada por causa disso (F.9).

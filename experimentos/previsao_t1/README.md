@@ -45,6 +45,14 @@ média vão para `figuras/`. A regra de aresta é a da F.5 do `docs/PROTOCOLO.md
 contagem pela regra antiga (colunas `_peso`).
 
 ```bash
+python -m experimentos.previsao_t1.baseline_sintetica   # fácil, parelho e difícil, 5 sementes de geração (#38, B2)
+```
+
+Grava uma pasta por cenário em `saida/sintetico/<cenario>/baseline/`. A rede 4 × 7 e o mapa de calor de cada cenário
+(#41, R4) saem em `figuras/`, na rede média da semente de geração 0; o `graus.csv` (grau de cada nó) e o
+`acerto_metodo.csv` (arestas observadas contra as esperadas) trazem todas as sementes.
+
+```bash
 python -m experimentos.previsao_t1.diagnostico_rf  # diagnóstico do Random Forest no sintético (#39, B3)
 ```
 
