@@ -16,7 +16,8 @@ persistência não tem variáveis e não aparece aqui. `supera_persistencia` é 
 **Importância não é causa.** Ela mede o quanto o modelo usa a variável para prever, nos dados de validação. Variáveis
 correlacionadas podem dividir ou esconder importância entre si; a análise por grupos fica para a versão completa.
 
-O formato de saída é o do `importancias.csv` do contrato (#15, `experimentos/previsao_t1/CONTRATO.md`).
+O formato de saída é o do `importancias.csv` do contrato (#15, `experimentos/previsao_t1/CONTRATO.md`), conferido
+pelo `contrato.validar_importancias` antes de sair daqui.
 
 Uso:
     python -m experimentos.previsao_t1.importancias --pares CAMINHO/pares.csv [--saida PASTA] [--semente 0]
@@ -25,24 +26,18 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import recortes as R
 
 SEMENTES_PERMUTACAO = tuple(range(5))
-COLUNAS_IMPORTANCIAS = ["algoritmo", "historico", "recorte", "ano_validacao", "etapa", "semente", "variavel",
-                        "importancia", "supera_persistencia"]
-
-
-def _prever(modelo, X) -> np.ndarray:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return modelo.predict(X)
+COLUNAS_IMPORTANCIAS = C.COLUNAS_IMPORTANCIAS
+_prever = M.prever
 
 
 def permutacao(modelo, X: pd.DataFrame, y: np.ndarray, sementes=SEMENTES_PERMUTACAO) -> pd.DataFrame:
@@ -60,29 +55,19 @@ def permutacao(modelo, X: pd.DataFrame, y: np.ndarray, sementes=SEMENTES_PERMUTA
 
 def rodar(pares: pd.DataFrame, recortes: list, algoritmos=M.ALGORITMOS, etapas=None, semente: int = 0,
           sementes_permutacao=SEMENTES_PERMUTACAO) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Uma passada: ajusta cada modelo uma vez e devolve (metricas, importancias)."""
+    """Uma passada: ajusta cada modelo uma vez e devolve (metricas, importancias). Com `sementes_permutacao` vazio,
+    só as métricas são calculadas, e o importancias.csv volta vazio (o modo embaralhado usa isso nas sementes de
+    modelo além da primeira). O importancias.csv não vazio é conferido pelo contrato antes de sair."""
     met_linhas, imp_partes, vistos = [], [], set()
     for m in M.iterar(pares, recortes, algoritmos, etapas, semente):
-        y, pers, X = m["y_validacao"], m["persistencia_validacao"], m["X_validacao"]
-        p = _prever(m["modelo"], X)
-        mae_p, mae_m = M.mae(y, pers), M.mae(y, p)
-        chave = (m["recorte"], m["etapa"])
-        if chave not in vistos:
-            vistos.add(chave)
-            met_linhas.append({**{k: m[k] for k in ("recorte", "ano_validacao", "etapa", "n_treino")},
-                               "algoritmo": "persistencia", "historico": 1, "semente": semente,
-                               "n_validacao": len(y), "n_preditores": 1, "mae": mae_p, "rmse": M.rmse(y, pers),
-                               "r2": M.r2(y, pers), "mae_persistencia": mae_p, "supera_persistencia": 0})
-        supera = int(mae_m < mae_p)
-        met_linhas.append({**{k: m[k] for k in ("algoritmo", "historico", "recorte", "ano_validacao", "etapa",
-                                                 "semente", "n_treino")},
-                           "n_validacao": len(y), "n_preditores": len(m["colunas"]), "mae": mae_m,
-                           "rmse": M.rmse(y, p), "r2": M.r2(y, p), "mae_persistencia": mae_p,
-                           "supera_persistencia": supera})
-        imp = permutacao(m["modelo"], X, y, sementes_permutacao)
+        linhas = M.linhas_metricas(m, _prever(m["modelo"], m["X_validacao"]), vistos)
+        met_linhas += linhas
+        if not sementes_permutacao:
+            continue
+        imp = permutacao(m["modelo"], m["X_validacao"], m["y_validacao"], sementes_permutacao)
         for k in ("algoritmo", "historico", "recorte", "ano_validacao", "etapa"):
             imp[k] = m[k]
-        imp["supera_persistencia"] = supera
+        imp["supera_persistencia"] = linhas[-1]["supera_persistencia"]
         imp_partes.append(imp)
     met = pd.DataFrame(met_linhas, columns=M.COLUNAS_METRICAS)
     imp = (pd.concat(imp_partes, ignore_index=True)[COLUNAS_IMPORTANCIAS] if imp_partes
@@ -92,6 +77,8 @@ def rodar(pares: pd.DataFrame, recortes: list, algoritmos=M.ALGORITMOS, etapas=N
     for c in ("historico", "ano_validacao", "semente", "supera_persistencia"):
         imp[c] = imp[c].astype("int64")
     imp["importancia"] = imp["importancia"].astype("float64")
+    if not imp.empty:
+        C.validar_importancias(imp, C.preditores(pares))
     return met, imp
 
 
@@ -101,10 +88,10 @@ def main(argv=None) -> None:
     ap.add_argument("--saida", type=Path, default=M.SAIDA_PADRAO)
     ap.add_argument("--semente", type=int, default=0)
     a = ap.parse_args(argv)
-    pares = M.ler_pares(a.pares)
+    pares = C.ler_pares(a.pares)
     met, imp = rodar(pares, R.gerar_recortes(pares["ano"].unique()), semente=a.semente)
-    print(f">>> {M.gravar(met, a.saida / 'metricas.csv')}  ({len(met)} linhas)")
-    print(f">>> {M.gravar(imp, a.saida / 'importancias.csv')}  ({len(imp)} linhas)")
+    print(f">>> {C.gravar(met, a.saida / 'metricas.csv')}  ({len(met)} linhas)")
+    print(f">>> {C.gravar(imp, a.saida / 'importancias.csv')}  ({len(imp)} linhas)")
 
 
 if __name__ == "__main__":

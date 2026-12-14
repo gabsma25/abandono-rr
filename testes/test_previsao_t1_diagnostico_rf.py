@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import diagnostico_rf as D
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import sintetico as S
@@ -70,7 +71,7 @@ def test_correlacoes_sem_o_desfecho(rodada):
     _, _, res = rodada
     c = res["correlacoes_preditores"]
     nomes = set(c["variavel_a"]) | set(c["variavel_b"])
-    assert M.ALVO not in nomes and not (nomes & set(M.TAXAS_DE_T))
+    assert M.ALVO not in nomes and not (nomes & set(C.TAXAS_DE_T))
     assert ((c["variavel_a"] == "dim_iib_prop") & (c["variavel_b"] == "localizacao_rural")).any() or \
            ((c["variavel_b"] == "dim_iib_prop") & (c["variavel_a"] == "localizacao_rural")).any()
 

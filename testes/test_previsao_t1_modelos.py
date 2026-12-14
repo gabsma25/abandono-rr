@@ -1,7 +1,7 @@
 """experimentos/previsao_t1/modelos.py (issue #18, M3a): pipeline só no treino, com e sem histórico, métricas.
 
-  1. preditores: nunca identificação, alvo, taxas de t, abandono_tm2 (redundante), _t1 nem _zano; "sem histórico"
-     tira o histórico;
+  1. preditores: os do contrato (nunca identificação, alvo, taxas de t, _t1 nem _zano); "sem histórico" tira o
+     histórico; um pares.csv fora do contrato (por exemplo, com as três do histórico) é recusado antes do ajuste;
   2. alterar a validação (e os anos depois dela) não muda os parâmetros ajustados;
   3. a imputação usa a mediana do treino, e o ausente não vira 0 antes dela;
   4. todos os algoritmos de um recorte × etapa são medidos nas mesmas linhas (as que têm abandono_tm1);
@@ -18,6 +18,7 @@ import pandas as pd
 import pytest
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import recortes as R
 
@@ -36,8 +37,8 @@ def _pares(semente=0, n_escolas=60, anos=range(2008, 2025), vazios=0.05):
                 y = float(np.clip(4 + 0.6 * tm1 + 3 * rural[e] - 4 * iib + rng.normal(0, 1), 0, 100))
                 linhas.append({"co_entidade": f"99{e:06d}", "ano": t, "ano_alvo": t + 1, "etapa": etapa,
                                "abandono_t1": round(y, 1), "abandono_tm1": round(tm1, 1),
-                               "abandono_tm2": round(tm2, 1),
-                               "variacao_abandono_defasada": round(tm1 - tm2, 1),
+                               "variacao_abandono_defasada": round(tm1 - tm2, 1),   # o tm2 fica fora, como no
+                                                                                    # dados.py (contrato)
                                "abandono_t": round(hist[-1], 1),                     # dado de t: nunca em X
                                "localizacao": "Rural" if rural[e] else "Urbana",
                                "dim_iib_prop": iib, "ruido": rng.normal()})
@@ -65,6 +66,13 @@ def test_preditores():
     for c in ("abandono_t", "abandono_tm2", "aprovacao_t", "reprovacao_t", "abandono_t1", "dim_iib_zano", "alto_risco_t1",
               "co_municipio", "co_entidade", "ano", "ano_alvo", "etapa"):
         assert c not in com
+
+
+def test_pares_fora_do_contrato_e_recusado():
+    """Com as três do histórico juntas (tm2 = tm1 − variação), nenhum modelo é ajustado."""
+    trio = PARES.assign(abandono_tm2=PARES["abandono_tm1"] - PARES["variacao_abandono_defasada"])
+    with pytest.raises(C.ContratoInvalido, match="colineares"):
+        M.avaliar(trio, RECORTES[:1], algoritmos=("ridge",))
 
 
 # ------------------------------------------------------------------ 2. a validação não mexe no ajuste
@@ -169,8 +177,8 @@ def test_algoritmo_desconhecido():
 def test_grava_e_le(tmp_path):
     caminho = tmp_path / "pares.csv"
     PARES.to_csv(caminho, index=False)
-    lido = M.ler_pares(caminho)
+    lido = C.ler_pares(caminho)
     assert lido["co_entidade"].dtype == "string" and lido["ano"].dtype == "int64"
     met = M.avaliar(lido, RECORTES[:1], algoritmos=("ridge",))
-    out = M.gravar(met, tmp_path / "saida" / "metricas.csv")
+    out = C.gravar(met, tmp_path / "saida" / "metricas.csv")
     assert pd.read_csv(out).shape == met.shape

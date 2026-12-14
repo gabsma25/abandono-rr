@@ -12,14 +12,18 @@ pontos percentuais, e com a comparação contra a persistência.
 - `mlp_professor`: a MLP do exemplo do professor (50 neurônios, logistic, adam, parada antecipada), como no estudo E.
 - `mlp_64_32`: a MLP compacta da proposta do professor (64 e 32 neurônios, relu, `alpha=1e-3`, parada antecipada).
 
-**Com e sem histórico.** Com histórico, entram todos os preditores. Sem histórico, saem as colunas de `HISTORICO` (o
-abandono de anos anteriores e a variação dele), para medir o que as outras variáveis acrescentam. O `abandono_tm2`
-nunca entra: é `abandono_tm1 − variacao_abandono_defasada` (redundância exata, `docs/PROTOCOLO.md`, 4.1), e com as
-três juntas a importância por permutação (#19) se repartiria de forma arbitrária entre elas.
+**Com e sem histórico.** Com histórico, entram todos os preditores do `pares.csv` (`contrato.preditores`). Sem
+histórico, saem as colunas de `contrato.HISTORICO` (o abandono de anos anteriores e a variação dele), para medir o
+que as outras variáveis acrescentam.
+
+**O contrato é o portão.** Quais colunas são preditoras é decisão do `pares.csv` (`dados.py`, #17), conferida pelo
+`contrato.validar_pares` na entrada do `iterar`, por onde passa todo ajuste. Este módulo não escolhe variável: o
+validador já recusa, por exemplo, as três do histórico juntas (`abandono_tm2` = `abandono_tm1` −
+`variacao_abandono_defasada`) e qualquer coluna de t+1 ou `_zano`.
 
 **Nada do futuro entra em X.** Saem sempre a identificação, o alvo e as taxas de rendimento do próprio ano t
-(`aprovacao_t`, `reprovacao_t`, `abandono_t`), que ainda não estão publicadas no começo de t+1
-(`docs/PROTOCOLO.md`, 4.1). Toda transformação (imputação, padronização, codificação das categorias) fica dentro do
+(`contrato.TAXAS_DE_T`), que ainda não estão publicadas no começo de t+1 (`docs/PROTOCOLO.md`, 4.1). Toda
+transformação (imputação, padronização, codificação das categorias) fica dentro do
 `Pipeline` e é ajustada só no treino de cada recorte (regra 5). Ausente continua ausente até a imputação, que usa a
 mediana do treino e acrescenta um indicador de ausência (nada vira 0 antes disso; regra 8).
 
@@ -30,7 +34,8 @@ MAE do modelo é menor que o da persistência nessas linhas.
 **Limitação registrada.** A parada antecipada das duas MLPs separa 10% do treino por sorteio, misturando os anos do
 treino. Não toca a validação nem o teste final, mas não é uma separação temporal.
 
-O módulo lê só o `pares.csv` que recebe; nunca o dataset, o cache ou o teste final (`recortes.py` o tranca).
+O módulo lê só o `pares.csv` que recebe (`contrato.ler_pares`, que valida); nunca o dataset, o cache ou o teste
+final (`recortes.py` o tranca).
 
 Uso:
     python -m experimentos.previsao_t1.modelos --pares CAMINHO/pares.csv [--saida PASTA] [--semente 0]
@@ -51,21 +56,12 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import recortes as R
 
-IDENTIFICACAO = ("co_entidade", "ano", "ano_alvo", "etapa")
-ALVO = "abandono_t1"
-PERSISTENCIA = "abandono_tm1"
-# Dado do próprio ano t: ainda não publicado no começo de t+1 (PROTOCOLO 4.1). Nunca entra em X.
-TAXAS_DE_T = ("aprovacao_t", "reprovacao_t", "abandono_t")
-# Redundância exata entre preditores: abandono_tm2 = abandono_tm1 − variacao_abandono_defasada (PROTOCOLO 4.1).
-# Com as três juntas, a importância se reparte de forma arbitrária entre elas. Sai o abandono_tm2.
-REDUNDANTES = ("abandono_tm2",)
-# Histórico de abandono: sai dos modelos "sem histórico".
-HISTORICO = ("abandono_tm1", "abandono_tm2", "variacao_abandono_defasada")
-# Colunas do dataset que nunca são preditoras (o contrato do #15 as recusa; aqui também saem por segurança).
-NUNCA_EM_X = IDENTIFICACAO + (ALVO,) + TAXAS_DE_T + REDUNDANTES + ("alto_risco_t1", "co_municipio", "no_municipio",
-                                                       "janela_segura")
+# Os nomes vêm do contrato (#15): uma fonte só.
+ALVO = C.ALVO
+PERSISTENCIA = C.PERSISTENCIA
 
 ALGORITMOS = ("ridge", "random_forest", "mlp_professor", "mlp_64_32")
 COLUNAS_METRICAS = ["algoritmo", "historico", "recorte", "ano_validacao", "etapa", "semente", "n_treino",
@@ -75,10 +71,12 @@ SAIDA_PADRAO = Path(__file__).resolve().parent / "saida"
 
 # ------------------------------------------------------------------ preditores e pipeline
 def preditores(pares: pd.DataFrame, historico: bool) -> list[str]:
-    """As colunas de X, na ordem do arquivo: tudo que não é identificação, alvo nem dado de t."""
-    cols = [c for c in pares.columns if c not in NUNCA_EM_X and not c.endswith("_t1") and "_zano" not in c]
+    """As colunas de X, na ordem do arquivo: as do `contrato.preditores`, sem o histórico quando `historico` é falso.
+    Por segurança, colunas que o contrato recusa no arquivo (de t+1, `_zano`, identificação) também ficam de fora."""
+    cols = [c for c in C.preditores(pares)
+            if not c.endswith("_t1") and "_zano" not in c and c not in C.NAO_PREDITORAS]
     if not historico:
-        cols = [c for c in cols if c not in HISTORICO]
+        cols = [c for c in cols if c not in C.HISTORICO]
     return cols
 
 
@@ -154,10 +152,39 @@ def linhas_comuns(validacao: pd.DataFrame) -> pd.DataFrame:
     return validacao[validacao[PERSISTENCIA].notna()]
 
 
+def prever(modelo, X) -> np.ndarray:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return modelo.predict(X)
+
+
+def linhas_metricas(m: dict, previsto: np.ndarray, vistos: set) -> list[dict]:
+    """As linhas do metricas.csv de um modelo do `iterar`: a dele e, na primeira vez que o recorte × etapa aparece
+    (`vistos`), a da persistência. Usada pelo `avaliar` e pelo `importancias.rodar`, que gravam a mesma tabela."""
+    y, pers = m["y_validacao"], m["persistencia_validacao"]
+    mae_p, mae_m = mae(y, pers), mae(y, previsto)
+    linhas = []
+    chave = (m["recorte"], m["etapa"])
+    if chave not in vistos:                 # uma linha da persistência por recorte × etapa
+        vistos.add(chave)
+        linhas.append({**{k: m[k] for k in ("recorte", "ano_validacao", "etapa", "n_treino")},
+                       "algoritmo": "persistencia", "historico": 1, "semente": m["semente"],
+                       "n_validacao": len(y), "n_preditores": 1, "mae": mae_p, "rmse": rmse(y, pers),
+                       "r2": r2(y, pers), "mae_persistencia": mae_p, "supera_persistencia": 0})
+    linhas.append({**{k: m[k] for k in ("algoritmo", "historico", "recorte", "ano_validacao", "etapa",
+                                         "semente", "n_treino")},
+                   "n_validacao": len(y), "n_preditores": len(m["colunas"]), "mae": mae_m,
+                   "rmse": rmse(y, previsto), "r2": r2(y, previsto), "mae_persistencia": mae_p,
+                   "supera_persistencia": int(mae_m < mae_p)})
+    return linhas
+
+
 # ------------------------------------------------------------------ laço principal
 def iterar(pares: pd.DataFrame, recortes: list, algoritmos=ALGORITMOS, etapas=None, semente: int = 0):
     """Ajusta cada algoritmo × histórico × recorte × etapa e devolve um dict por modelo, com o modelo ajustado e a
-    validação comum (X e y). A M5a (#19) usa o mesmo laço para as importâncias."""
+    validação comum (X e y). A M5a (#19) usa o mesmo laço para as importâncias. Os pares passam primeiro pelo
+    `contrato.validar_pares`: nenhum modelo é ajustado com um arquivo fora do contrato."""
+    C.validar_pares(pares)
     etapas = sorted(pares["etapa"].dropna().unique()) if etapas is None else etapas
     for recorte in recortes:
         for etapa in etapas:
@@ -179,38 +206,8 @@ def avaliar(pares: pd.DataFrame, recortes: list, algoritmos=ALGORITMOS, etapas=N
     """A tabela do metricas.csv: uma linha por algoritmo × histórico × recorte × etapa, mais a persistência."""
     linhas, vistos = [], set()
     for m in iterar(pares, recortes, algoritmos, etapas, semente):
-        y, pers = m["y_validacao"], m["persistencia_validacao"]
-        mae_p = mae(y, pers)
-        chave = (m["recorte"], m["etapa"])
-        if chave not in vistos:                 # uma linha da persistência por recorte × etapa
-            vistos.add(chave)
-            linhas.append({**{k: m[k] for k in ("recorte", "ano_validacao", "etapa", "n_treino")},
-                           "algoritmo": "persistencia", "historico": 1, "semente": semente,
-                           "n_validacao": len(y), "n_preditores": 1, "mae": mae_p, "rmse": rmse(y, pers),
-                           "r2": r2(y, pers), "mae_persistencia": mae_p, "supera_persistencia": 0})
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            p = m["modelo"].predict(m["X_validacao"])
-        linhas.append({**{k: m[k] for k in ("algoritmo", "historico", "recorte", "ano_validacao", "etapa",
-                                             "semente", "n_treino")},
-                       "n_validacao": len(y), "n_preditores": len(m["colunas"]), "mae": mae(y, p),
-                       "rmse": rmse(y, p), "r2": r2(y, p), "mae_persistencia": mae_p,
-                       "supera_persistencia": int(mae(y, p) < mae_p)})
+        linhas += linhas_metricas(m, prever(m["modelo"], m["X_validacao"]), vistos)
     return pd.DataFrame(linhas, columns=COLUNAS_METRICAS)
-
-
-def gravar(df: pd.DataFrame, caminho: Path) -> Path:
-    caminho = Path(caminho)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(caminho, index=False, encoding="utf-8", lineterminator="\n")
-    return caminho
-
-
-def ler_pares(caminho) -> pd.DataFrame:
-    pares = pd.read_csv(caminho, dtype={"co_entidade": "string", "etapa": "string"}, encoding="utf-8")
-    for c in ("ano", "ano_alvo"):
-        pares[c] = pares[c].astype("int64")
-    return pares
 
 
 def main(argv=None) -> None:
@@ -219,9 +216,9 @@ def main(argv=None) -> None:
     ap.add_argument("--saida", type=Path, default=SAIDA_PADRAO)
     ap.add_argument("--semente", type=int, default=0)
     a = ap.parse_args(argv)
-    pares = ler_pares(a.pares)
+    pares = C.ler_pares(a.pares)
     met = avaliar(pares, R.gerar_recortes(pares["ano"].unique()), semente=a.semente)
-    print(f">>> {gravar(met, a.saida / 'metricas.csv')}  ({len(met)} linhas)")
+    print(f">>> {C.gravar(met, a.saida / 'metricas.csv')}  ({len(met)} linhas)")
 
 
 if __name__ == "__main__":

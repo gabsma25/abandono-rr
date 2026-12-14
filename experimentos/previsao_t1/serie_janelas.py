@@ -55,6 +55,7 @@ from pathlib import Path
 import pandas as pd
 
 from experimentos.previsao_t1 import acerto_metodo as AM
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import rankings as RK
@@ -210,29 +211,29 @@ def rodar(pasta: Path, cenario: str = "facil", ks=R.KS_PADRAO, folga: int = R.FO
     pasta = Path(pasta)
     met, imp = rodar_serie(cenario, ks, folga, sementes_geracao, semente_modelo, algoritmos, n_escolas, log=log)
     pasta.mkdir(parents=True, exist_ok=True)
-    M.gravar(met, pasta / "serie_janelas.csv")
-    M.gravar(imp, pasta / "importancias.csv")
+    C.gravar(met, pasta / "serie_janelas.csv")
+    C.gravar(imp, pasta / "importancias.csv")
     plantadas = list(S.PLANTADAS)
     # Não usa o redes.rodar: ele grava também a rede média, que aqui misturaria todas as sementes de geração e
     # todos os k numa rede só. Só as redes de cada recorte são gravadas.
     redes = RD.montar_redes(imp)
-    M.gravar(redes, pasta / "redes.csv")
+    C.gravar(redes, pasta / "redes.csv")
     RK.rodar(redes, pasta)
     graus = RD.graus(redes, plantadas)
-    M.gravar(graus, pasta / "graus.csv")
+    C.gravar(graus, pasta / "graus.csv")
     gabarito = S.gabarito(cenario)
     medidas = AM.medidas(graus, redes, gabarito, plantadas)
     medidas["k"] = medidas["recorte"].map(_k).astype("int64")
     medidas["semente_geracao"] = medidas["recorte"].map(_g).astype("int64")
-    M.gravar(medidas, pasta / "medidas_f6.csv")
+    C.gravar(medidas, pasta / "medidas_f6.csv")
     rf6 = resumo_f6_por_k(medidas)
-    M.gravar(rf6, pasta / "resumo_f6_por_k.csv")
+    C.gravar(rf6, pasta / "resumo_f6_por_k.csv")
     pl = plantadas_por_janela(graus, redes)
     rp = resumo_plantadas(pl)
     rm = resumo_mae(met)
-    M.gravar(pl, pasta / "plantadas_por_janela.csv")
-    M.gravar(rp, pasta / "resumo_plantadas.csv")
-    M.gravar(rm, pasta / "resumo_mae.csv")
+    C.gravar(pl, pasta / "plantadas_por_janela.csv")
+    C.gravar(rp, pasta / "resumo_plantadas.csv")
+    C.gravar(rm, pasta / "resumo_mae.csv")
     rotulo_folga = ("Janela deslizante com folga = 1 (a regra de tempo da expansiva)." if folga == R.FOLGA_DESLIZANTE
                     else "Janela deslizante com folga = 0: sensibilidade, limite superior, não é a previsão que se "
                          "faria de verdade.")

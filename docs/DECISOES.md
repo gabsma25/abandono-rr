@@ -1674,6 +1674,41 @@ lido como resultado, e não é.
 
 **Evidência.** `testes/test_previsao_t1_serie_janelas.py`: a pasta tem os arquivos da série e não tem rede média.
 
+## 2026-12-02 — Previsão de t+1: o contrato vira o portão único dos modelos (revisão dos PRs #25–#28)
+
+**Decisão (Gabriela, na revisão dos PRs do Gustavo, mesclados antes de a revisão ser publicada).**
+- **O contrato é a fonte única.** `modelos.py`, `importancias.py` e `rodar.py` deixam de ter as suas próprias cópias
+  das constantes (`IDENTIFICACAO`, `ALVO`, `TAXAS_DE_T`, `HISTORICO`, `COLUNAS_IMPORTANCIAS`), do `ler_pares` e do
+  `gravar`, e passam a usar as do `contrato.py`. O `M.iterar`, por onde passa todo ajuste, chama o
+  `contrato.validar_pares` antes do primeiro modelo, e o `importancias.rodar` chama o `validar_importancias` antes
+  de devolver a tabela. Antes, o modo embaralhado gravava o `importancias.csv` sem validação, e os pares reais
+  entravam nos modelos sem passar pelo validador, ao contrário do que o `CONTRATO.md` pede.
+- **O `REDUNDANTES` (o `abandono_tm2` tirado dentro do `modelos.py`) sai.** Escolher colunas é do `pares.csv`
+  (`dados.py`, #17, que já tira o `tm2` pela mesma razão do PROTOCOLO 4.1), e o validador recusa as três do
+  histórico juntas. Com a seleção em dois lugares, o `pares.csv` real tinha colunas que o 4.1 tirava (por exemplo,
+  `rede_publica` e os marcadores `infra_*`) e que o `modelos.py` deixava entrar, enquanto tirava só o `tm2`.
+- **Sobre a justificativa do `tm2` na entrada de 2026-11-27 (issue #19).** A exclusão vale só pela redundância
+  exata (`abandono_tm2` = `abandono_tm1` − `variacao_abandono_defasada`). O que se viu na importância dos dados
+  sintéticos não decide nada (regra 7).
+- **Regra 9 no `rodar.py`:** o `merge` da média do treino com as métricas, em `verificar_embaralhado`, passa a ter
+  `how="left"` e `validate="m:1"`, e um recorte × etapa sem a média é erro.
+- **O modo sintético confere também os rankings.** O `verificacao_rankings.csv` diz, para cada rede × agregador,
+  se as plantadas ocupam as primeiras posições. O fallback para quando o `redes.py` e o `abandono_tm1` do sintético
+  não existiam sai, porque os dois estão no main. O teste passa a rodar também com o `sintetico.py`.
+- **Embaralhado:** as sementes de modelo além da primeira não calculam mais a permutação, que era descartada.
+- **Limiar de 3 erros-padrão:** a docstring dizia "1 de cada 6" rodadas com falso alarme, e esta entrada de
+  2026-11-28 diz "1 de 8". A docstring passa a remeter a esta entrada, sem repetir o número.
+
+**Evidência.** `testes/test_previsao_t1_modelos.py` (pares com as três do histórico recusados antes do ajuste),
+`testes/test_previsao_t1_importancias.py` (o `importancias.csv` relido passa no contrato; sem sementes de
+permutação, só as métricas) e `testes/test_previsao_t1_rodar.py` (as plantadas no topo dos rankings, com o gerador
+dos testes e com o `sintetico.py`; o verificador dos rankings acusa uma plantada fora do topo; uma média do treino de
+outros recortes é erro). Nenhum dado real é lido.
+
+**Ao juntar com o `main` (2026-12-14).** Este PR ficou aberto enquanto o `main` ganhou a baseline sintética, a série
+de janelas e o diagnóstico do Random Forest, que gravavam pelo `modelos.gravar`. Eles passam a gravar pelo
+`contrato.gravar`, que faz a mesma coisa, e o `rodar.py` mantém a rede com o gabarito das plantadas e as figuras
+do #41. Nenhuma medida muda: o que muda é só por onde os arquivos são lidos, gravados e validados.
 **Resultado (rodado depois deste registro; os números estão nos CSVs, não aqui).** No *difícil*, a série não chega
 ao critério decisivo da F.7 em nenhuma janela, nem com folga 1 nem com folga 0: a fração de redes com as três
 plantadas no topo fica bem abaixo do limiar em todo k, nas duas etapas e com e sem histórico. Janelas mais longas

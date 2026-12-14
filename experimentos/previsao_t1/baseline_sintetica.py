@@ -53,6 +53,7 @@ from pathlib import Path
 import pandas as pd
 
 from experimentos.previsao_t1 import acerto_metodo as AM
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import recortes as R
@@ -247,13 +248,13 @@ def rodar(cenarios=CENARIOS_PADRAO, sementes_geracao=SEMENTES_GERACAO, semente_m
         res = rodar_cenario(cenario, sementes_geracao, semente_modelo, algoritmos, n_escolas, log=log)
         pasta = pasta_padrao(cenario)
         pasta.mkdir(parents=True, exist_ok=True)
-        M.gravar(res["metricas"], pasta / "metricas.csv")
-        M.gravar(res["importancias"], pasta / "importancias.csv")
-        M.gravar(res["redes"], pasta / "redes.csv")
-        M.gravar(res["redes_media"], pasta / "redes_media.csv")
-        M.gravar(res["acerto_metodo"], pasta / "acerto_metodo.csv")
-        M.gravar(res["posicoes_plantadas"], pasta / "posicoes_plantadas.csv")
-        M.gravar(res["veredito"], pasta / "veredito.csv")
+        C.gravar(res["metricas"], pasta / "metricas.csv")
+        C.gravar(res["importancias"], pasta / "importancias.csv")
+        C.gravar(res["redes"], pasta / "redes.csv")
+        C.gravar(res["redes_media"], pasta / "redes_media.csv")
+        C.gravar(res["acerto_metodo"], pasta / "acerto_metodo.csv")
+        C.gravar(res["posicoes_plantadas"], pasta / "posicoes_plantadas.csv")
+        C.gravar(res["veredito"], pasta / "veredito.csv")
         out[cenario] = res
         if cenario == CENARIO_SANIDADE and parar_na_sanidade and not (res["veredito"]["criterio_decide"]).all():
             raise CriterioFalhouNoFacil(

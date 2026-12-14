@@ -49,6 +49,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from experimentos.previsao_t1 import contrato as C
 from experimentos.previsao_t1 import importancias as I
 from experimentos.previsao_t1 import modelos as M
 from experimentos.previsao_t1 import rankings as RK
@@ -276,7 +277,7 @@ def rodar(pasta: Path = PASTA_SAIDA, sementes=SEMENTES_MODELO, n_recortes: int |
               "resumo_pesos": resumo_pesos(p), "resumo_grau": resumo_grau(pos) if len(pos) else pd.DataFrame(),
               "correlacoes_preditores": correlacoes_preditores(pares)}
     for nome, df in saidas.items():
-        M.gravar(df, pasta / f"{nome}.csv")
+        C.gravar(df, pasta / f"{nome}.csv")
     grafico(saidas["resumo_pesos"], pasta / "pesos_rf.png")
     return saidas
 
