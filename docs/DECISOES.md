@@ -1709,3 +1709,14 @@ outros recortes é erro). Nenhum dado real é lido.
 de janelas e o diagnóstico do Random Forest, que gravavam pelo `modelos.gravar`. Eles passam a gravar pelo
 `contrato.gravar`, que faz a mesma coisa, e o `rodar.py` mantém a rede com o gabarito das plantadas e as figuras
 do #41. Nenhuma medida muda: o que muda é só por onde os arquivos são lidos, gravados e validados.
+**Resultado (rodado depois deste registro; os números estão nos CSVs, não aqui).** No *difícil*, a série não chega
+ao critério decisivo da F.7 em nenhuma janela, nem com folga 1 nem com folga 0: a fração de redes com as três
+plantadas no topo fica bem abaixo do limiar em todo k, nas duas etapas e com e sem histórico. Janelas mais longas
+ajudam pouco e não mudam o veredito. O EM com histórico é a combinação mais fraca, como na baseline. A folga 0
+(limite superior) não melhora de modo sistemático em relação à folga 1, então o ano de folga não é o que segura a
+rede no *difícil*. Ao mesmo tempo, quase todos os modelos continuam abaixo do MAE da persistência em todas as
+janelas, e o MAE cai um pouco com k: de novo, prever melhor não garante recuperar as variáveis certas. Pela F.7, o
+resultado é relatado como está e não muda nada no desenho.
+
+**Evidência do resultado.** `experimentos/previsao_t1/saida/sintetico/dificil/serie_janelas/resumo_f6_por_k.csv`
+e `resumo_mae.csv`; os mesmos arquivos em `.../dificil/serie_janelas_folga0_limite_superior/`.
