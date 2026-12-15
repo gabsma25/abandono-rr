@@ -1865,3 +1865,20 @@ qual deles os dados reais se parecem.
 
 **Evidência.** `experimentos/previsao_t1/saida/real/` e `saida/real_resumo/`; `notebooks/04_previsao_t1.ipynb`;
 `testes/test_previsao_t1_resumo_real.py`.
+
+---
+
+## 2026-12-15 — Redes e ranking separados por janela, antes de rodar (issue #62, H2)
+
+**Decisão (João).** Na reunião de 14/12, o grupo viu que a rede da deslizante juntava k = 1 a 5 numa rede só, o que
+não faz sentido. O desenho da correção está na H.2 do `docs/PROTOCOLO.md`:
+1. **A rede média passa a ser por janela** no `redes.py`: os recortes de cada k têm a sua (`media_k1` a `media_k5`).
+   A expansiva e o teste final continuam com uma só (`media`), com os mesmos números.
+2. **O `saida/real/deslizante/redes_media.csv` mistura os k e não é lido**, nem as linhas `media` do `graus.csv` e as
+   figuras da mesma pasta. Eles ficam no git, porque a execução real é congelada (seção D). As redes por janela saem
+   do `redes.csv` de cada recorte, que está certo, e vão para o `saida/real_resumo/`.
+3. **No sintético, uma rede média por semente de geração × k**, em cada cenário, com a folga 1. A entrada de
+   2026-12-14 sobre a série tirou a rede média que misturava sementes e janelas, e ela não volta.
+
+**O que não muda.** Nenhum modelo é ajustado com o desfecho real, nenhuma saída de `saida/real/` é regravada, e a
+regra de aresta é a da F.5. No real, a leitura é exploratória: as saídas já foram vistas.

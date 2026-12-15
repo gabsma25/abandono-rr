@@ -999,6 +999,44 @@ pull request da execução, congeladas (seção D).
 
 ---
 
+## H. Refinamentos da leitura da previsão de t+1 (reunião de 14/12)
+
+Cada subseção pertence a uma issue e é escrita no pull request dela, antes de rodar. **No real, tudo aqui é
+exploratório:** as saídas da seção G já foram vistas. Nenhuma saída de `saida/real/` é regravada e nenhum modelo é
+ajustado de novo com o desfecho real.
+
+### H.2 Redes e ranking separados por janela (issue #62)
+
+**Por quê.** A rede média que a execução real gravou na deslizante (`saida/real/deslizante/redes_media.csv`, as linhas
+`media` do `graus.csv` e as figuras da mesma pasta) junta numa rede só os recortes de k = 1 a 5. São janelas de
+treino diferentes, e a média entre elas não descreve nenhuma. Esses arquivos estão congelados (seção D): continuam
+no git e **não são lidos como resultado**.
+
+**Definições.**
+- **Janela** é a expansiva, o teste final ou a deslizante de um k. O k sai do id do recorte
+  (`deslizante_k3_2015` é da janela k = 3).
+- **Rede média de uma janela:** a média dos pesos só nos recortes daquela janela, por etapa × histórico. A aresta
+  segue a F.5 aplicada dentro da janela (existe em mais da metade dos recortes **dela**).
+- **Ranking de uma janela:** o grau ponderado das variáveis na rede média da janela, com todas as variáveis,
+  inclusive as de grau zero (regra 7). Empate no grau: ordem do nome.
+- **No sintético,** além de não misturar os k, não se misturam as sementes de geração: há uma rede média por semente
+  de geração × k, como na baseline (F.9), em cada cenário, com a folga 1 (a série principal da F.8). As plantadas
+  aparecem marcadas. O critério da F.7 não é reaplicado a essas redes: elas são descritivas.
+
+**Entradas.** No real, o `redes.csv` congelado da expansiva, da deslizante e do teste final. No sintético, as redes de
+cada recorte da série de janelas, pelo desenho da F.8 e da F.9, sem mudança.
+
+**Leitura, fixada antes.**
+- Relata-se, por etapa × histórico, o ranking de k = 1 a 5 e o da expansiva, lado a lado. Uma variável no topo em só
+  uma janela é relatada como instável (G.7).
+- Vale a leitura por família da G.7.
+- **As janelas não usam os mesmos anos de validação:** a deslizante só entra nos t_v em que a janela de 5 anos cabe, e
+  a expansiva também valida em anos anteriores. Os cinco k são comparáveis entre si; uma diferença entre a expansiva
+  e um k pode vir dos anos, e não do tamanho da janela. O número de recortes de cada rede fica ao lado dela.
+- A série descreve e **não escolhe** janela (F.8, G.3).
+
+---
+
 ## Protocolo registrado, não executado, substituído em 2026-11-14
 
 O protocolo abaixo (a "Etapa 4": regressão do abandono em t+1 com MLPRegressor) foi registrado em
