@@ -49,6 +49,24 @@ def test_nao_grava_rede_media_que_mistura_sementes_e_janelas(rodada):
     assert not graus["recorte"].astype(str).str.contains("media").any()
 
 
+def test_rede_media_por_semente_e_por_k(rodada):
+    """H.2 (#62): cada rede média é de uma semente de geração e de um k só, e bate com a conta feita à parte."""
+    pasta, res = rodada
+    m = pd.read_csv(pasta / "redes_media_janela.csv")
+    assert set(m["recorte"]) == {f"g{g}_media_k{k}" for g in SEMENTES_GERACAO for k in KS}
+    redes = pd.read_csv(pasta / "redes.csv")
+    for rec in m["recorte"].unique():
+        g, _, k = rec.split("_")
+        sel = redes[redes["recorte"].str.startswith(f"{g}_deslizante_{k}_")]
+        esperado = sel.groupby(["etapa", "historico", "algoritmo", "variavel"])["peso"].mean()
+        obtido = m[m["recorte"] == rec].set_index(["etapa", "historico", "algoritmo", "variavel"])
+        assert (obtido["n_recortes"] == sel["recorte"].nunique()).all()
+        pd.testing.assert_series_equal(obtido["peso"].sort_index(), esperado.sort_index())
+    gj = res["graus_janela"]
+    assert set(gj["recorte"]) == set(m["recorte"])
+    assert set(gj.loc[gj["plantada"] == 1, "no"]) == set(SJ.S.PLANTADAS)
+
+
 def test_pasta_padrao_por_cenario_e_folga():
     assert SJ.pasta_padrao("facil", folga=1).parts[-2:] == ("facil", "serie_janelas")
     assert SJ.pasta_padrao("parelho", folga=0).parts[-2:] == ("parelho", "serie_janelas_folga0_limite_superior")

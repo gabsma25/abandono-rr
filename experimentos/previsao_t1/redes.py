@@ -31,8 +31,10 @@ algoritmo × variável de uma rede. A rede multiplex e o acoplamento entre recor
 
 **Graus, rede média e gabarito (issue #41, R4).**
 
-- `media_recortes()`: a rede de cada etapa × histórico com o peso médio entre os recortes (`recorte` = `media`). Os
-  pesos de um algoritmo continuam somando 1. A aresta segue a regra da F.5 (mais da metade dos recortes).
+- `media_recortes()`: a rede de cada janela × etapa × histórico com o peso médio entre os recortes **daquela janela**
+  (H.2, issue #62). Cada k da deslizante tem a sua (`recorte` = `media_k1` … `media_k5`); a expansiva e o teste
+  final ficam com `media`. Os pesos de um algoritmo continuam somando 1. A aresta segue a regra da F.5 (mais da
+  metade dos recortes da janela).
 - `graus()` (`graus.csv`): uma linha por nó de cada rede, com o grau simples (quantas arestas) e o grau ponderado
   (soma dos pesos das arestas). Num nó de algoritmo o grau ponderado vale 1 (ou 0, se nenhuma variável importa),
   porque os pesos são normalizados dentro do algoritmo: ele só informa nos nós de variável, onde vai de 0 a
@@ -42,7 +44,7 @@ algoritmo × variável de uma rede. A rede multiplex e o acoplamento entre recor
   o `abandono_tm1` sai de X), as verdadeiras, as falsas e as que faltam, a precisão e a cobertura, e se as
   plantadas ocupam o topo do grau ponderado. As colunas com o final `_peso` repetem a contagem pela regra antiga
   (peso > 0), para as duas ficarem lado a lado (F.5). Com dados reais não há gabarito, e o `arestas.csv` não é gravado.
-- `figuras()`: para a rede média de cada histórico, a rede bipartida (dois tipos de nó, espessura da aresta = peso,
+- `figuras()`: para a rede média de cada janela e histórico, a rede bipartida (dois tipos de nó, espessura da aresta = peso,
   plantadas destacadas) e o mapa de calor algoritmo × variável da matriz de adjacência, AF e EM lado a lado.
 
 Uso:
@@ -102,16 +104,21 @@ def matriz(redes: pd.DataFrame, recorte: str, etapa: str, historico: int) -> pd.
     return sel.pivot(index="algoritmo", columns="variavel", values="peso")
 
 
+def rotulo_media(recorte: pd.Series) -> pd.Series:
+    """O `recorte` da rede média a que cada recorte pertence: `media_k3` para `deslizante_k3_2015`, `media` nos outros."""
+    k = recorte.astype("string").str.extract(r"deslizante_k(\d+)_", expand=False)
+    return (RECORTE_MEDIA + "_k" + k).fillna(RECORTE_MEDIA).astype("string")
+
+
 def media_recortes(redes: pd.DataFrame) -> pd.DataFrame:
-    """A rede de cada etapa × histórico com o peso médio entre os recortes (`recorte` = `media`)."""
-    g = [c for c in REDE if c != "recorte"]
-    m = (redes.groupby([*g, "algoritmo", "variavel"], as_index=False)
+    """A rede de cada janela × etapa × histórico com o peso médio entre os recortes da janela (H.2): nunca junta dois k."""
+    r = redes.assign(media=rotulo_media(redes["recorte"]))
+    m = (r.groupby(["media", "etapa", "historico", "algoritmo", "variavel"], as_index=False)
          .agg(n_recortes=("recorte", "nunique"), peso=("peso", "mean"), n_recortes_com_aresta=("aresta", "sum")))
     m["n_recortes_com_aresta"] = m["n_recortes_com_aresta"].astype("int64")
     m["aresta"] = (2 * m["n_recortes_com_aresta"] > m["n_recortes"]).astype("Int8")   # F.5: mais da metade
-    m.insert(0, "recorte", RECORTE_MEDIA)
-    m["recorte"] = m["recorte"].astype("string")
-    m = m.sort_values(["etapa", "historico", "algoritmo", "variavel"], ascending=[True, False, True, True])
+    m = m.rename(columns={"media": "recorte"})
+    m = m.sort_values([*REDE, "algoritmo", "variavel"], ascending=[True, True, False, True, True])
     return m[COLUNAS_MEDIA].reset_index(drop=True)
 
 
@@ -188,7 +195,17 @@ def _ordem_variaveis(m: pd.DataFrame) -> list[str]:
 def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str = "",
             titulo: str = "") -> list[Path]:
     """Rede bipartida e mapa de calor da rede média, uma figura de cada por histórico, AF e EM lado a lado.
-    `rotulo` abre o rodapé; `titulo` entra no título (no sintético, o cenário)."""
+    `rotulo` abre o rodapé; `titulo` entra no título (no sintético, o cenário). Com mais de uma janela em `media`, cada
+    uma sai nas suas figuras, com a janela no título e no nome do arquivo (`rede_media_k3_historico1.png`)."""
+    janelas = sorted(media["recorte"].unique())
+    if len(janelas) > 1:
+        return [c for j in janelas for c in _figuras(media[media["recorte"] == j], pasta, plantadas, rotulo,
+                                                     f"{titulo}, {j}" if titulo else j, f"{j}_")]
+    return _figuras(media, pasta, plantadas, rotulo, titulo)
+
+
+def _figuras(media: pd.DataFrame, pasta: str | Path, plantadas, rotulo: str, titulo: str,
+             prefixo: str = "") -> list[Path]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -240,7 +257,7 @@ def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str 
         fig.text(0.01, 0.01, rodape + " Espessura da aresta = peso; aresta pela regra da F.5.", fontsize=7.5,
                  color=TINTA_2, ha="left", va="bottom")
         fig.tight_layout(rect=(0, 0.04, 1, 0.94))
-        caminho = pasta / f"rede_historico{int(historico)}.png"
+        caminho = pasta / f"rede_{prefixo}historico{int(historico)}.png"
         fig.savefig(caminho, dpi=150, facecolor="white")
         plt.close(fig)
         saidas.append(caminho)
@@ -266,7 +283,7 @@ def figuras(media: pd.DataFrame, pasta: str | Path, plantadas=None, rotulo: str 
         fig.suptitle(f"Matriz de adjacência algoritmo × variável, {hist}" + (" (* = plantada)" if plantadas else ""),
                      x=0.01, ha="left", fontsize=12, color=TINTA)
         fig.text(0.01, -0.03, rodape, fontsize=7.5, color=TINTA_2, ha="left", va="top")
-        caminho = pasta / f"mapa_calor_historico{int(historico)}.png"
+        caminho = pasta / f"mapa_calor_{prefixo}historico{int(historico)}.png"
         fig.savefig(caminho, dpi=150, facecolor="white", bbox_inches="tight")
         plt.close(fig)
         saidas.append(caminho)
@@ -313,9 +330,9 @@ def main(argv=None) -> None:
     print(f">>> {a.saida / 'graus.csv'}, {a.saida / 'redes_media.csv'}")
     if plantadas is not None:
         ar = pd.read_csv(a.saida / "arestas.csv")
-        med = ar[ar["recorte"] == RECORTE_MEDIA]
+        med = ar[ar["recorte"].str.startswith(RECORTE_MEDIA)]
         print(f">>> {a.saida / 'arestas.csv'}")
-        print(med[["etapa", "historico", "arestas_observadas", "arestas_esperadas", "arestas_falsas",
+        print(med[["recorte", "etapa", "historico", "arestas_observadas", "arestas_esperadas", "arestas_falsas",
                    "arestas_faltantes", "plantadas_no_topo"]].to_string(index=False))
     if a.figuras:
         print(f">>> figuras em {a.saida / 'figuras'}")

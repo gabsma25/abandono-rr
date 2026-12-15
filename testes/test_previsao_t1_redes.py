@@ -249,6 +249,35 @@ def test_rede_media_soma_um_e_tem_todos_os_recortes(redes):
     assert float(linha["peso"].iloc[0]) == pytest.approx(sel["peso"].mean())
 
 
+def test_rede_media_nunca_junta_dois_k(redes):
+    """H.2 (#62): a média de cada k usa só os recortes dele; a expansiva continua `media`."""
+    r0 = redes[redes["recorte"] == redes["recorte"].iloc[0]]
+    partes = [r0.assign(recorte=f"deslizante_k{k}_{t}", peso=float(k)) for k in (1, 2, 5) for t in (2015, 2016)]
+    partes.append(r0.assign(recorte="expansiva_2015", peso=9.0))
+    m = R.media_recortes(pd.concat(partes, ignore_index=True))
+    assert m.groupby("recorte")["peso"].agg(["min", "max"]).to_dict("index") == {
+        "media": {"min": 9, "max": 9}, "media_k1": {"min": 1, "max": 1}, "media_k2": {"min": 2, "max": 2},
+        "media_k5": {"min": 5, "max": 5}}
+    assert m.groupby("recorte")["n_recortes"].max().to_dict() == {"media": 1, "media_k1": 2, "media_k2": 2,
+                                                                  "media_k5": 2}
+    assert not m.duplicated([*R.REDE, "algoritmo", "variavel"]).any()
+
+
+def test_aresta_da_janela_conta_so_os_recortes_dela():
+    """H.2: k = 1 sempre com aresta e k = 2 nunca. Juntos dariam metade exata; separados, 1 e 0."""
+    redes = pd.DataFrame({"recorte": [f"deslizante_k{k}_{t}" for k in (1, 2) for t in (2015, 2016)], "etapa": "AF",
+                          "historico": 1, "algoritmo": "ridge", "variavel": "iep_internet", "peso": 0.1,
+                          "aresta": [1, 1, 0, 0]})
+    assert R.media_recortes(redes).set_index("recorte")["aresta"].to_dict() == {"media_k1": 1, "media_k2": 0}
+
+
+def test_figuras_uma_por_janela(tmp_path, redes):
+    um = redes[redes["recorte"] == redes["recorte"].iloc[0]]
+    m = R.media_recortes(pd.concat([um.assign(recorte=f"deslizante_k{k}_2015") for k in (1, 2)], ignore_index=True))
+    nomes = {c.name for c in R.figuras(m, tmp_path)}
+    assert nomes == {f"{f}_media_k{k}_historico{h}.png" for f in ("rede", "mapa_calor") for k in (1, 2) for h in (0, 1)}
+
+
 def test_rodar_com_gabarito_e_figuras(tmp_path, ideal):
     R.rodar(ideal, tmp_path, plantadas=list(S.PLANTADAS), com_figuras=True, rotulo="teste")
     for nome in ("redes.csv", "rankings.csv", "redes_media.csv", "graus.csv", "arestas.csv"):
