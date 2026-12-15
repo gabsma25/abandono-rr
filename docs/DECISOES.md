@@ -1882,3 +1882,23 @@ não faz sentido. O desenho da correção está na H.2 do `docs/PROTOCOLO.md`:
 
 **O que não muda.** Nenhum modelo é ajustado com o desfecho real, nenhuma saída de `saida/real/` é regravada, e a
 regra de aresta é a da F.5. No real, a leitura é exploratória: as saídas já foram vistas.
+
+**Resultado (2026-12-15; os números estão nos CSVs, não aqui).**
+- **Real, com histórico:** o `abandono_tm1` é o primeiro em toda janela, nas duas etapas (`grau_janela.csv`).
+- **Real, sem histórico:** no AF, `localizacao`, `reprovacao_tm1`, `rede_publica` e `iie_prop` ficam entre as cinco
+  primeiras em todo k e na expansiva; a `localizacao` lidera em todo k e o `reprovacao_tm1`, na expansiva. No EM,
+  `dependencia` e `rede_publica` são a primeira e a segunda em toda janela.
+- **Real, infraestrutura:** fora o `iie_prop` no AF sem histórico, nenhum item nem dimensão fica entre as cinco primeiras em
+  todas as janelas. Pela G.7, são lidos como instáveis e por família.
+- **Sintético, rede média de cada semente × k:** no *fácil* e no *parelho*, as plantadas ocupam o topo do grau
+  ponderado em toda semente e em todo k, nas duas etapas. No *parelho*, isso não acontece em todas as redes de um
+  recorte só, sobretudo no EM com k pequeno (`resumo_f6_por_k.csv`): a média entre recortes esconde essa variação. No
+  *difícil*, as plantadas falham no topo em parte das sementes em todo k, mais no EM (`graus_janela.csv`).
+
+**Leitura.** Separar as janelas não muda o que lidera nos dados reais e mostra que a infraestrutura depende da janela.
+Uma rede média com as plantadas no topo não garante o mesmo em cada recorte. A série não escolhe janela.
+
+**Evidência.** `experimentos/previsao_t1/saida/real_resumo/` (`redes_media_janela.csv`, `grau_janela.csv`); no sintético,
+`saida/sintetico/<cenario>/serie_janelas/` (fora do git; `python -m experimentos.previsao_t1.serie_janelas --cenario
+CENARIO --folga 1`); `notebooks/04_previsao_t1.ipynb`, seção H.2; `testes/test_previsao_t1_redes.py`,
+`test_previsao_t1_serie_janelas.py` e `test_previsao_t1_resumo_real.py`.
