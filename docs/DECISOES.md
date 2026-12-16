@@ -1918,7 +1918,9 @@ com as definições fixadas na H.1 e na H.4 do `docs/PROTOCOLO.md` antes de calc
 3. **Formato do `rankings.csv`** (`COLUNAS_RANKINGS`, mesma regra de posição): `rankings_posicao.csv` e
    `rankings_centralidades.csv`, ao lado do `redes.csv` em `saida/sintetico/<cenario>/baseline/` e `serie_janelas/`
    (folga 1), nos três cenários; no real, em `saida/real_resumo/`, a partir dos `redes.csv` congelados.
-4. **`networkx`** entra no `requirements.txt`, com a versão fixada, para o PageRank, o autovetor e a betweenness.
+4. **`networkx`** entra no `requirements.txt`, com a versão fixada, para o PageRank e a betweenness. O autovetor sai da
+   decomposição da matriz de pesos (`numpy`), porque uma variável sem ligação deixa o grafo desconexo e a iteração do
+   `networkx` passaria a depender de convergência (H.4). Os valores são arredondados em 12 casas antes da posição.
 
 **Por quê.** O professor propôs o peso pela posição, e o grupo quis outras centralidades para quem revisar. As
 definições, os cuidados (empates no grau não ponderado e na betweenness; PageRank e autovetor tendendo a acompanhar o

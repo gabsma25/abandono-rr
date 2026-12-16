@@ -1028,7 +1028,8 @@ recebe 1/n de cada algoritmo.
 
 **Saída.** `rankings_posicao.csv`, nas colunas do `rankings.csv` (`COLUNAS_RANKINGS` do `rankings.py`) e com a mesma
 regra de posição (valores iguais ficam com a mesma posição, a menor delas), com todas as variáveis da rede, inclusive
-as de valor 0 (regra 7). Onde roda e como é lido: ver o fim da H.4.
+as de valor 0 (regra 7). Como na H.4, o valor é arredondado em 12 casas decimais antes da posição, para que somas
+iguais empatem apesar do erro de ponto flutuante. Onde roda e como é lido: ver o fim da H.4.
 
 ### H.2 Redes e ranking separados por janela (issue #62)
 
@@ -1074,12 +1075,16 @@ variáveis entra no ranking**.
 **Definições, fixadas antes de calcular.**
 - **`grau_nao_ponderado`:** o número de algoritmos com `aresta` = 1 para a variável (de 0 a 4).
 - **`pagerank`:** PageRank ponderado pelo `peso`, com amortecimento **0,85** e teleporte uniforme (sem
-  personalização). Uma variável sem nenhuma ligação recebe só o teleporte.
-- **`autovetor`:** centralidade de autovetor ponderada pelo `peso` (o vetor do maior autovalor da matriz de pesos).
-  Uma variável sem nenhuma ligação vale 0.
+  personalização). Um nó sem nenhuma ligação reparte o que recebe igualmente entre todos os nós (o padrão do
+  `networkx`), então uma variável sem ligação recebe só essa parte uniforme, igual para todas as sem ligação.
+- **`autovetor`:** centralidade de autovetor ponderada pelo `peso`: o vetor do maior autovalor da matriz de pesos,
+  em valor absoluto e com norma 1 (a escala do `networkx`). É calculado pela decomposição da matriz (`numpy`), e não
+  pela iteração do `networkx`, porque uma variável sem ligação deixa o grafo desconexo e aí a iteração depende de
+  convergência; num grafo conexo, os dois dão o mesmo vetor. Uma variável sem nenhuma ligação vale 0.
 - **`betweenness`:** betweenness ponderada, com o comprimento de cada ligação igual a **1/peso** (ligação com peso 0
   não entra), normalizada pelo número de pares de nós. A normalização não muda a ordem dentro da rede.
-- As quatro são calculadas com o `networkx` (versão fixada no `requirements.txt`). Maior é melhor em todas. O valor é
+- O PageRank e a betweenness são calculados com o `networkx` (versão fixada no `requirements.txt`). Maior é melhor
+  nas quatro. O valor é
   arredondado em 12 casas decimais antes da posição, para que variáveis com o mesmo valor exato empatem apesar do
   erro de ponto flutuante; depois vale a regra de posição do `rankings.py`.
 
