@@ -1902,3 +1902,33 @@ Uma rede média com as plantadas no topo não garante o mesmo em cada recorte. A
 `saida/sintetico/<cenario>/serie_janelas/` (fora do git; `python -m experimentos.previsao_t1.serie_janelas --cenario
 CENARIO --folga 1`); `notebooks/04_previsao_t1.ipynb`, seção H.2; `testes/test_previsao_t1_redes.py`,
 `test_previsao_t1_serie_janelas.py` e `test_previsao_t1_resumo_real.py`.
+
+---
+
+## 2026-12-16 — Ranking pela posição e outras centralidades, antes de rodar (issues #61 e #65, H1 e H4)
+
+**Decisão (Gustavo).** Os dois pedidos da reunião de 14/12 sobre o ranking entram juntos, como agregadores a mais,
+com as definições fixadas na H.1 e na H.4 do `docs/PROTOCOLO.md` antes de calcular qualquer um:
+1. **`grau_posicao` (H.1, proposta do professor):** em cada algoritmo de cada rede, só as n variáveis com
+   `importancia_truncada` > 0 entram; a de posição p recebe (n − p + 1)/n, empate fica com a posição média, as outras
+   recebem 0, e um algoritmo sem nenhuma variável > 0 dá 0 a todas. O agregador é a soma por variável.
+2. **Quatro centralidades na mesma rede bipartida (H.4):** `grau_nao_ponderado` (algoritmos com `aresta` = 1),
+   `pagerank` (ponderado, amortecimento 0,85), `autovetor` (ponderado) e `betweenness` (ponderada, comprimento =
+   1/peso, ligação de peso 0 fora). Só o valor das variáveis entra no ranking.
+3. **Formato do `rankings.csv`** (`COLUNAS_RANKINGS`, mesma regra de posição): `rankings_posicao.csv` e
+   `rankings_centralidades.csv`, ao lado do `redes.csv` em `saida/sintetico/<cenario>/baseline/` e `serie_janelas/`
+   (folga 1), nos três cenários; no real, em `saida/real_resumo/`, a partir dos `redes.csv` congelados.
+4. **`networkx`** entra no `requirements.txt`, com a versão fixada, para o PageRank, o autovetor e a betweenness.
+
+**Por quê.** O professor propôs o peso pela posição, e o grupo quis outras centralidades para quem revisar. As
+definições, os cuidados (empates no grau não ponderado e na betweenness; PageRank e autovetor tendendo a acompanhar o
+grau ponderado numa bipartida com só 4 algoritmos) e o critério de leitura foram escritos antes de ver qualquer
+valor. Todas são reportadas, inclusive as piores, e **nenhuma substitui o grau ponderado depois de vista** (regra 7).
+
+**O que não muda.** Nenhum modelo é ajustado, nenhuma saída de `saida/real/` é regravada, e o grau ponderado, Borda e
+a média das posições continuam como estão. No real, a leitura é exploratória: as redes já foram vistas.
+
+**Série do difícil.** A série de janelas do *difícil* (folga 1) não existia nesta máquina e foi gerada pelo
+`serie_janelas.py` do `main`, sem mudança, antes de calcular os rankings novos.
+
+**Evidência.** `docs/PROTOCOLO.md`, H.1 e H.4.

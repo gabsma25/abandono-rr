@@ -1005,6 +1005,31 @@ Cada subseção pertence a uma issue e é escrita no pull request dela, antes de
 exploratório:** as saídas da seção G já foram vistas. Nenhuma saída de `saida/real/` é regravada e nenhum modelo é
 ajustado de novo com o desfecho real.
 
+### H.1 Ranking com peso pela posição (issue #61)
+
+**Por quê.** Na reunião de 14/12, o professor descreveu o peso da aresta pela **posição** da variável em cada
+algoritmo, e não pelo tamanho do ΔMAE. É um agregador a mais, ao lado do grau ponderado, de Borda e da média das
+posições; não substitui nenhum deles.
+
+**Definição.** Em cada rede (recorte × etapa × histórico do `redes.csv`) e em cada algoritmo dela:
+- entram só as **n** variáveis com `importancia_truncada` > 0 (o ΔMAE médio das sementes de permutação, truncado em
+  zero, a mesma coluna de onde sai o `peso`);
+- elas são ordenadas pela `importancia_truncada`, da maior para a menor. A de posição p recebe **(n − p + 1)/n**: a 1ª
+  recebe n/n, a 2ª (n − 1)/n, …, a última 1/n;
+- **empate** (o mesmo valor de `importancia_truncada` no arquivo): as variáveis empatadas dividem a posição média, e o
+  peso sai da mesma fórmula com essa posição;
+- as outras variáveis (importância truncada 0) recebem 0. Um algoritmo sem nenhuma variável > 0 dá peso 0 a todas;
+- **agregador `grau_posicao`:** a soma desses pesos por variável, entre os algoritmos da rede. Vai de 0 a
+  `n_algoritmos`. Maior é melhor.
+
+A regra de aresta da F.5 não entra, como não entra no grau ponderado. A diferença entre os dois é declarada aqui: o
+grau ponderado olha o tamanho do ΔMAE; o `grau_posicao`, só a ordem. Uma variável com ΔMAE pequeno, mas > 0, ainda
+recebe 1/n de cada algoritmo.
+
+**Saída.** `rankings_posicao.csv`, nas colunas do `rankings.csv` (`COLUNAS_RANKINGS` do `rankings.py`) e com a mesma
+regra de posição (valores iguais ficam com a mesma posição, a menor delas), com todas as variáveis da rede, inclusive
+as de valor 0 (regra 7). Onde roda e como é lido: ver o fim da H.4.
+
 ### H.2 Redes e ranking separados por janela (issue #62)
 
 **Por quê.** A rede média que a execução real gravou na deslizante (`saida/real/deslizante/redes_media.csv`, as linhas
@@ -1034,6 +1059,52 @@ cada recorte da série de janelas, pelo desenho da F.8 e da F.9, sem mudança.
   a expansiva também valida em anos anteriores. Os cinco k são comparáveis entre si; uma diferença entre a expansiva
   e um k pode vir dos anos, e não do tamanho da janela. O número de recortes de cada rede fica ao lado dela.
 - A série descreve e **não escolhe** janela (F.8, G.3).
+
+### H.4 Outras centralidades: grau não ponderado, PageRank, autovetor e betweenness (issue #65)
+
+**Por quê.** Na reunião de 14/12, para evitar o questionamento de quem revisar, o grupo pediu outras centralidades
+além do grau ponderado. Elas são agregadores a mais e não substituem nenhum.
+
+**A rede.** A mesma rede bipartida de cada recorte × etapa × histórico do `redes.csv`: nós dos algoritmos e das
+variáveis, não direcionada, com uma ligação algoritmo–variável de peso igual à coluna `peso` quando ela é > 0 (peso 0
+é ausência de ligação). Como no grau ponderado, a regra de aresta da F.5 não filtra as centralidades ponderadas; só o
+grau não ponderado a usa. Cada centralidade é calculada na rede inteira, algoritmos e variáveis, e **só o valor das
+variáveis entra no ranking**.
+
+**Definições, fixadas antes de calcular.**
+- **`grau_nao_ponderado`:** o número de algoritmos com `aresta` = 1 para a variável (de 0 a 4).
+- **`pagerank`:** PageRank ponderado pelo `peso`, com amortecimento **0,85** e teleporte uniforme (sem
+  personalização). Uma variável sem nenhuma ligação recebe só o teleporte.
+- **`autovetor`:** centralidade de autovetor ponderada pelo `peso` (o vetor do maior autovalor da matriz de pesos).
+  Uma variável sem nenhuma ligação vale 0.
+- **`betweenness`:** betweenness ponderada, com o comprimento de cada ligação igual a **1/peso** (ligação com peso 0
+  não entra), normalizada pelo número de pares de nós. A normalização não muda a ordem dentro da rede.
+- As quatro são calculadas com o `networkx` (versão fixada no `requirements.txt`). Maior é melhor em todas. O valor é
+  arredondado em 12 casas decimais antes da posição, para que variáveis com o mesmo valor exato empatem apesar do
+  erro de ponto flutuante; depois vale a regra de posição do `rankings.py`.
+
+**Saída.** `rankings_centralidades.csv`, nas colunas do `rankings.csv` (`COLUNAS_RANKINGS`), com os quatro agregadores
+e todas as variáveis da rede, inclusive as de valor 0 (regra 7).
+
+**Cuidados, anotados antes de ver.**
+- O grau não ponderado só tem cinco valores possíveis: **muitos empates**, que ficam com a mesma posição.
+- Numa bipartida com só 4 nós de algoritmo, cada variável recebe de cada algoritmo em proporção ao peso, então o
+  **PageRank e o autovetor tendem a acompanhar o grau ponderado**. Ordem parecida não é confirmação independente.
+- Na betweenness, uma variável só fica num caminho mínimo entre outros nós se liga a dois algoritmos ou mais; a que
+  liga a um só vale 0. Também empata muito.
+- **Todas são reportadas, inclusive as piores** (regra 7), e **nenhuma substitui o grau ponderado depois de vista**.
+
+**Onde roda (H.1 e H.4).** Nenhum modelo é ajustado: tudo sai dos `redes.csv` que já existem.
+- **Sintético:** em `saida/sintetico/<cenario>/baseline/` (janela expansiva) e `saida/sintetico/<cenario>/serie_janelas/`
+  (deslizante, folga 1), nos três cenários, as pastas que a avaliação dos rankings lê. Os dois arquivos ficam ao lado
+  do `redes.csv`, e qualquer avaliação que leia todo `rankings*.csv` da pasta enxerga os novos agregadores sem mudança.
+- **Real (exploratório):** lê os `redes.csv` congelados de `saida/real/expansiva/`, `deslizante/` e `teste_final/` e
+  grava em `saida/real_resumo/` os dois arquivos, com as três janelas juntas (o id do recorte as separa). **Nada em
+  `saida/real/` é regravado.**
+
+**Leitura.** No sintético, o erro de cada agregador contra o gabarito é medido pelo critério da avaliação dos rankings
+(issue #63: os 60% de placar), sem mudar nada depois de ver. No real não há gabarito: os rankings são descritos, lidos
+por família (G.7), e não escolhem nada.
 
 ---
 
