@@ -29,3 +29,5 @@ saida/
 experimentos/previsao_t1/saida/*
 !experimentos/previsao_t1/saida/real/
 !experimentos/previsao_t1/saida/real_resumo/
+# Exceção: o resumo do erro dos rankings no sintético (docs/PROTOCOLO.md, H.3), para o notebook 04 abrir em qualquer clone.
+!experimentos/previsao_t1/saida/sintetico_resumo/
