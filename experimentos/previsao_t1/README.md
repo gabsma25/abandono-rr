@@ -47,8 +47,8 @@ python -m experimentos.previsao_t1.redes --importancias experimentos/previsao_t1
     --gabarito sintetico --figuras
 ```
 
-Além do `redes.csv` e do `rankings.csv`, a rede grava o `redes_media.csv` (peso médio entre os recortes), o
-`graus.csv` (grau simples e grau ponderado de cada nó) e, só com gabarito, o `arestas.csv` (arestas observadas
+Além do `redes.csv` e do `rankings.csv`, a rede grava o `redes_media.csv` (peso médio entre os recortes de
+cada janela: `media` na expansiva, `media_k1` a `media_k5` na deslizante; H.2, #62), o `graus.csv` (grau simples e grau ponderado de cada nó) e, só com gabarito, o `arestas.csv` (arestas observadas
 contra as esperadas, 4 × 3 com histórico e 4 × 2 sem). Com `--figuras`, a rede bipartida e o mapa de calor da rede
 média vão para `figuras/`. A regra de aresta é a da F.5 do `docs/PROTOCOLO.md`; o `arestas.csv` traz também a
 contagem pela regra antiga (colunas `_peso`).
@@ -72,8 +72,13 @@ grava em `saida/sintetico/diagnostico_rf/`; o desenho e a leitura estão no `doc
 python -m experimentos.previsao_t1.serie_janelas   # série de janelas deslizantes no sintético (#40, B4)
 ```
 
-A série treina com k = 1 a 5 anos (janela deslizante, `folga=0`) e grava em `saida/sintetico/serie_janelas/`,
-separada da rede principal; o desenho e a ressalva da `folga=0` estão no `docs/DECISOES.md` (2026-12-10).
+A série treina com k = 1 a 5 anos (janela deslizante, `folga=1`) e grava em
+`saida/sintetico/<cenario>/serie_janelas/`; a `folga=0` é só sensibilidade e vai para uma pasta à parte
+(`docs/DECISOES.md`, 2026-12-13). A rede média e os graus de cada semente de geração × k saem no
+`redes_media_janela.csv` e no `graus_janela.csv` (H.2, #62). Para rodar só um cenário: `--cenario facil --folga 1`.
+
+Nos dados reais, a rede média e o ranking de cada janela estão em `saida/real_resumo/redes_media_janela.csv` e
+`grau_janela.csv`. O `saida/real/deslizante/redes_media.csv` junta os cinco k e não é lido.
 
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O

@@ -28,8 +28,9 @@ Saídas em `experimentos/previsao_t1/saida/sintetico/<cenario>/serie_janelas/` (
   R², MAE da persistência e `supera_persistencia`;
 - `importancias.csv`, `redes.csv`, `rankings.csv`, `graus.csv`: os do `importancias.py`, `redes.py` e
   `rankings.py` (#20, #21, #41), só com as redes de cada recorte, com o `recorte` prefixado pela semente de geração.
-  Não se grava rede média: uma média por cima de todas as sementes de geração e de todos os k não tem sentido na
-  série. As arestas contra o gabarito de cada rede estão no `medidas_f6.csv`;
+  As arestas contra o gabarito de cada rede estão no `medidas_f6.csv`;
+- `redes_media_janela.csv` e `graus_janela.csv` (H.2, #62): a rede média e os graus de cada semente de geração × k
+  (`recorte` = `gN_media_kK`), com as plantadas marcadas. Nenhuma rede média junta dois k nem duas sementes;
 - `medidas_f6.csv`: as medidas da F.6 por rede (semente de geração × k × t_v × etapa × histórico);
 - `resumo_f6_por_k.csv`: as medidas da F.6 resumidas por k × etapa × histórico (fração com plantadas no topo,
   Spearman e cobertura e precisão medianos);
@@ -116,6 +117,17 @@ def rodar_serie(cenario: str, ks=R.KS_PADRAO, folga: int = R.FOLGA_DESLIZANTE, s
                           ascending=[True, True, True, True, True, False])
     imp = pd.concat(partes_imp, ignore_index=True)
     return met[COLUNAS_SERIE].reset_index(drop=True), imp
+
+
+def medias_por_janela(redes: pd.DataFrame) -> pd.DataFrame:
+    """A rede média de cada semente de geração × k (H.2): `recorte` = `gN_media_kK`."""
+    g = redes["recorte"].map(_g)
+    partes = []
+    for semente, redes_g in redes.groupby(g, sort=True):
+        m = RD.media_recortes(redes_g)
+        m["recorte"] = (f"g{semente}_" + m["recorte"]).astype("string")
+        partes.append(m)
+    return pd.concat(partes, ignore_index=True)[RD.COLUNAS_MEDIA]
 
 
 def plantadas_por_janela(graus: pd.DataFrame, redes: pd.DataFrame, plantadas=tuple(S.PLANTADAS)) -> pd.DataFrame:
@@ -214,13 +226,16 @@ def rodar(pasta: Path, cenario: str = "facil", ks=R.KS_PADRAO, folga: int = R.FO
     C.gravar(met, pasta / "serie_janelas.csv")
     C.gravar(imp, pasta / "importancias.csv")
     plantadas = list(S.PLANTADAS)
-    # Não usa o redes.rodar: ele grava também a rede média, que aqui misturaria todas as sementes de geração e
-    # todos os k numa rede só. Só as redes de cada recorte são gravadas.
+    # Não usa o redes.rodar: a rede média dele não separa as sementes de geração. A da série é por semente × k (H.2).
     redes = RD.montar_redes(imp)
     C.gravar(redes, pasta / "redes.csv")
     RK.rodar(redes, pasta)
     graus = RD.graus(redes, plantadas)
     C.gravar(graus, pasta / "graus.csv")
+    media = medias_por_janela(redes)
+    C.gravar(media, pasta / "redes_media_janela.csv")
+    graus_media = RD.graus(media, plantadas)
+    C.gravar(graus_media, pasta / "graus_janela.csv")
     gabarito = S.gabarito(cenario)
     medidas = AM.medidas(graus, redes, gabarito, plantadas)
     medidas["k"] = medidas["recorte"].map(_k).astype("int64")
@@ -239,7 +254,7 @@ def rodar(pasta: Path, cenario: str = "facil", ks=R.KS_PADRAO, folga: int = R.FO
                          "faria de verdade.")
     grafico(rm, pasta / "mae_por_janela.png", rotulo_folga)
     return {"serie": met, "importancias": imp, "medidas_f6": medidas, "resumo_f6_por_k": rf6, "plantadas": pl,
-            "resumo_plantadas": rp, "resumo_mae": rm}
+            "resumo_plantadas": rp, "resumo_mae": rm, "redes_media_janela": media, "graus_janela": graus_media}
 
 
 def rodar_tudo(cenarios=CENARIOS_PRINCIPAIS, ks=R.KS_PADRAO, sementes_geracao=SEMENTES_GERACAO,

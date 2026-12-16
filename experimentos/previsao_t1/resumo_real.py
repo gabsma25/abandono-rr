@@ -13,6 +13,9 @@ Tabelas (todas com todas as variáveis, inclusive as de grau zero, regra 7):
 - `grau_rede_media.csv`: o grau ponderado de cada variável na rede média da expansiva e na rede do teste final,
   com a posição e a família;
 - `grau_familia.csv`: o grau ponderado somado por família, nas mesmas redes (G.7: famílias lidas juntas);
+- `redes_media_janela.csv` (H.2, issue #62): a rede média de cada janela (deslizante k = 1 a 5, expansiva, teste
+  final) × etapa × histórico, calculada das redes de cada recorte (`redes.csv`), com o número de recortes;
+- `grau_janela.csv` (H.2): o grau ponderado, a posição e a família de cada variável em cada uma dessas redes;
 - `estabilidade.csv`: por janela × etapa × histórico × variável, a fração de recortes em que a variável fica entre
   as `TOPO` primeiras pelo grau ponderado e a posição mediana (G.7, estabilidade);
 - `concordancia.csv`: por janela × etapa × histórico, o Spearman entre o ranking pelo grau ponderado e os de Borda
@@ -23,9 +26,9 @@ Tabelas (todas com todas as variáveis, inclusive as de grau zero, regra 7):
 infraestrutura do artigo (itens `iib_`, `ida_`, `idp_`, `iep_` e a proporção `dim_*_prop` de cada uma); o índice
 composto (`iie_prop`); e os marcadores da fonte (`infra_*`).
 
-**Rede média da deslizante.** O `redes.rodar` grava uma rede média por cima de todos os recortes da deslizante,
-misturando os k (o mesmo problema da série de janelas, `docs/DECISOES.md`, 2026-12-14). Ela não é usada aqui: a
-deslizante entra só por k, a partir das redes de cada recorte.
+**Rede média da deslizante.** O `deslizante/redes_media.csv` congelado junta os recortes de todos os k numa rede só
+(H.2; `docs/DECISOES.md`, 2026-12-15). Ele não é lido aqui: a deslizante entra só por k, a partir das redes de cada
+recorte.
 
 Uso:
     python -m experimentos.previsao_t1.resumo_real
@@ -39,6 +42,7 @@ from pathlib import Path
 import pandas as pd
 
 from experimentos.previsao_t1 import contrato as C
+from experimentos.previsao_t1 import redes as RD
 from experimentos.previsao_t1 import rodar as X
 
 PASTA = Path(__file__).resolve().parent
@@ -114,6 +118,28 @@ def grau_rede_media(pasta: Path = REAL) -> pd.DataFrame:
     return g[["janela", "etapa", "historico", "posicao", "variavel", "familia", "grau", "grau_ponderado"]]
 
 
+def redes_media_janela(pasta: Path = REAL) -> pd.DataFrame:
+    """A rede média de cada janela (H.2), a partir das redes de cada recorte. Nenhuma junta dois k."""
+    partes = []
+    for j in ("expansiva", "deslizante", "teste_final"):
+        redes = ler(f"{j}/redes.csv", pasta)
+        redes["janela"] = janela(redes["recorte"])
+        partes += [RD.media_recortes(r).assign(janela=nome) for nome, r in redes.groupby("janela", sort=True)]
+    m = pd.concat(partes, ignore_index=True)
+    return m[["janela", *(c for c in RD.COLUNAS_MEDIA if c != "recorte")]]
+
+
+def grau_janela(redes_media: pd.DataFrame) -> pd.DataFrame:
+    """O ranking de cada janela pelo grau ponderado na rede média dela (H.2), com todas as variáveis."""
+    chave = ["janela", "etapa", "historico"]
+    g = (redes_media.groupby([*chave, "variavel"], as_index=False)
+         .agg(n_recortes=("n_recortes", "first"), grau=("aresta", "sum"), grau_ponderado=("peso", "sum")))
+    g["familia"] = g["variavel"].map(familia)
+    g = g.sort_values([*chave, "grau_ponderado", "variavel"], ascending=[True, True, True, False, True])
+    g["posicao"] = g.groupby(chave).cumcount() + 1
+    return g[[*chave, "n_recortes", "posicao", "variavel", "familia", "grau", "grau_ponderado"]].reset_index(drop=True)
+
+
 def grau_familia(g: pd.DataFrame) -> pd.DataFrame:
     f = (g.groupby(["janela", "etapa", "historico", "familia"], as_index=False)
          .agg(grau_ponderado=("grau_ponderado", "sum"), n_variaveis=("variavel", "size")))
@@ -159,8 +185,10 @@ def rodar(pasta: Path = REAL, saida: Path = SAIDA) -> dict[str, pd.DataFrame]:
         raise FileNotFoundError(f"{pasta} não tem a execução real completa (python -m experimentos.previsao_t1.rodar "
                                 "--modo real)")
     g = grau_rede_media(pasta)
+    rmj = redes_media_janela(pasta)
     tabelas = {"controle": controle(pasta), "bate_persistencia": bate_persistencia(pasta),
                "teste_final": teste_final(pasta), "grau_rede_media": g, "grau_familia": grau_familia(g),
+               "redes_media_janela": rmj, "grau_janela": grau_janela(rmj),
                "estabilidade": estabilidade(pasta), "concordancia": concordancia(pasta)}
     for nome, df in tabelas.items():
         C.gravar(df, saida / f"{nome}.csv")

@@ -1865,3 +1865,40 @@ qual deles os dados reais se parecem.
 
 **Evidência.** `experimentos/previsao_t1/saida/real/` e `saida/real_resumo/`; `notebooks/04_previsao_t1.ipynb`;
 `testes/test_previsao_t1_resumo_real.py`.
+
+---
+
+## 2026-12-15 — Redes e ranking separados por janela, antes de rodar (issue #62, H2)
+
+**Decisão (João).** Na reunião de 14/12, o grupo viu que a rede da deslizante juntava k = 1 a 5 numa rede só, o que
+não faz sentido. O desenho da correção está na H.2 do `docs/PROTOCOLO.md`:
+1. **A rede média passa a ser por janela** no `redes.py`: os recortes de cada k têm a sua (`media_k1` a `media_k5`).
+   A expansiva e o teste final continuam com uma só (`media`), com os mesmos números.
+2. **O `saida/real/deslizante/redes_media.csv` mistura os k e não é lido**, nem as linhas `media` do `graus.csv` e as
+   figuras da mesma pasta. Eles ficam no git, porque a execução real é congelada (seção D). As redes por janela saem
+   do `redes.csv` de cada recorte, que está certo, e vão para o `saida/real_resumo/`.
+3. **No sintético, uma rede média por semente de geração × k**, em cada cenário, com a folga 1. A entrada de
+   2026-12-14 sobre a série tirou a rede média que misturava sementes e janelas, e ela não volta.
+
+**O que não muda.** Nenhum modelo é ajustado com o desfecho real, nenhuma saída de `saida/real/` é regravada, e a
+regra de aresta é a da F.5. No real, a leitura é exploratória: as saídas já foram vistas.
+
+**Resultado (2026-12-15; os números estão nos CSVs, não aqui).**
+- **Real, com histórico:** o `abandono_tm1` é o primeiro em toda janela, nas duas etapas (`grau_janela.csv`).
+- **Real, sem histórico:** no AF, `localizacao`, `reprovacao_tm1`, `rede_publica` e `iie_prop` ficam entre as cinco
+  primeiras em todo k e na expansiva; a `localizacao` lidera em todo k e o `reprovacao_tm1`, na expansiva. No EM,
+  `dependencia` e `rede_publica` são a primeira e a segunda em toda janela.
+- **Real, infraestrutura:** fora o `iie_prop` no AF sem histórico, nenhum item nem dimensão fica entre as cinco primeiras em
+  todas as janelas. Pela G.7, são lidos como instáveis e por família.
+- **Sintético, rede média de cada semente × k:** no *fácil* e no *parelho*, as plantadas ocupam o topo do grau
+  ponderado em toda semente e em todo k, nas duas etapas. No *parelho*, isso não acontece em todas as redes de um
+  recorte só, sobretudo no EM com k pequeno (`resumo_f6_por_k.csv`): a média entre recortes esconde essa variação. No
+  *difícil*, as plantadas falham no topo em parte das sementes em todo k, mais no EM (`graus_janela.csv`).
+
+**Leitura.** Separar as janelas não muda o que lidera nos dados reais e mostra que a infraestrutura depende da janela.
+Uma rede média com as plantadas no topo não garante o mesmo em cada recorte. A série não escolhe janela.
+
+**Evidência.** `experimentos/previsao_t1/saida/real_resumo/` (`redes_media_janela.csv`, `grau_janela.csv`); no sintético,
+`saida/sintetico/<cenario>/serie_janelas/` (fora do git; `python -m experimentos.previsao_t1.serie_janelas --cenario
+CENARIO --folga 1`); `notebooks/04_previsao_t1.ipynb`, seção H.2; `testes/test_previsao_t1_redes.py`,
+`test_previsao_t1_serie_janelas.py` e `test_previsao_t1_resumo_real.py`.
