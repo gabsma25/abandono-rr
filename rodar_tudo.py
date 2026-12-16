@@ -8,6 +8,7 @@ Regera tudo do abandono-rr, na ordem, e roda os testes.
      e o docs/BASELINE.md (src/relatorios/baseline.py)
   5. resumos da execução real da previsão de t+1, a partir das saídas congeladas
      (experimentos/previsao_t1/resumo_real.py)                       → experimentos/previsao_t1/saida/real_resumo/
+     e os rankings pela posição e por outras centralidades (centralidades.py --real; H.1 e H.4)
   6. testes (pytest)
 
 Uso: python rodar_tudo.py            (tudo, com testes)
@@ -31,6 +32,7 @@ PASSOS = [
     ("dataset", ["-m", "src.dataset"]),
     ("BASELINE.md", ["src/relatorios/baseline.py"]),
     ("resumo da execução real da previsão de t+1", ["-m", "experimentos.previsao_t1.resumo_real"]),
+    ("rankings pela posição e outras centralidades (real)", ["-m", "experimentos.previsao_t1.centralidades", "--real"]),
 ]
 
 
