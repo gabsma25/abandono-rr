@@ -1,0 +1,4 @@
+# commit=7802a0ec33fb17ea9e375753b6783b2a92a6f7c7 pares_sha256=ee33b6ffd119c4f3d32ed904ecac02f9d6e219c391ee80b012a6d57db0d32eb6 numpy=2.5.3 pandas=3.0.5 scikit-learn=1.8.0 python=3.12.10 gerado=2026-12-17 H.5 exploratório, limite superior (folga 0)
+fonte,n_grupos,erra_menos,em_parte,nao_erra_menos
+grau_ponderado,24,2,16,6
+grau_posicao,24,0,16,8

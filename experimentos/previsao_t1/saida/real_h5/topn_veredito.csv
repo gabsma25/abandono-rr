@@ -1,0 +1,50 @@
+# commit=7802a0ec33fb17ea9e375753b6783b2a92a6f7c7 pares_sha256=ee33b6ffd119c4f3d32ed904ecac02f9d6e219c391ee80b012a6d57db0d32eb6 numpy=2.5.3 pandas=3.0.5 scikit-learn=1.8.0 python=3.12.10 gerado=2026-12-17 H.5 exploratório, limite superior (folga 0)
+etapa,historico,avaliador,N,fonte,n_individuais,n_vencidos,veredito,principal
+AF,0,random_forest,5.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+AF,0,random_forest,5.0,grau_posicao,4,2,EM PARTE,1
+AF,0,random_forest,10.0,grau_ponderado,4,2,EM PARTE,0
+AF,0,random_forest,10.0,grau_posicao,4,3,EM PARTE,1
+AF,0,random_forest,15.0,grau_ponderado,4,1,EM PARTE,0
+AF,0,random_forest,15.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+AF,0,ridge,5.0,grau_ponderado,4,2,EM PARTE,0
+AF,0,ridge,5.0,grau_posicao,4,2,EM PARTE,1
+AF,0,ridge,10.0,grau_ponderado,4,4,ERRA MENOS,0
+AF,0,ridge,10.0,grau_posicao,4,1,EM PARTE,1
+AF,0,ridge,15.0,grau_ponderado,4,3,EM PARTE,0
+AF,0,ridge,15.0,grau_posicao,4,2,EM PARTE,1
+AF,1,random_forest,5.0,grau_ponderado,4,1,EM PARTE,0
+AF,1,random_forest,5.0,grau_posicao,4,2,EM PARTE,1
+AF,1,random_forest,10.0,grau_ponderado,4,1,EM PARTE,0
+AF,1,random_forest,10.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+AF,1,random_forest,15.0,grau_ponderado,4,3,EM PARTE,0
+AF,1,random_forest,15.0,grau_posicao,4,2,EM PARTE,1
+AF,1,ridge,5.0,grau_ponderado,4,2,EM PARTE,0
+AF,1,ridge,5.0,grau_posicao,4,1,EM PARTE,1
+AF,1,ridge,10.0,grau_ponderado,4,3,EM PARTE,0
+AF,1,ridge,10.0,grau_posicao,4,3,EM PARTE,1
+AF,1,ridge,15.0,grau_ponderado,4,1,EM PARTE,0
+AF,1,ridge,15.0,grau_posicao,4,1,EM PARTE,1
+EM,0,random_forest,5.0,grau_ponderado,4,3,EM PARTE,0
+EM,0,random_forest,5.0,grau_posicao,4,3,EM PARTE,1
+EM,0,random_forest,10.0,grau_ponderado,4,1,EM PARTE,0
+EM,0,random_forest,10.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,0,random_forest,15.0,grau_ponderado,4,2,EM PARTE,0
+EM,0,random_forest,15.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,0,ridge,5.0,grau_ponderado,4,3,EM PARTE,0
+EM,0,ridge,5.0,grau_posicao,4,3,EM PARTE,1
+EM,0,ridge,10.0,grau_ponderado,4,1,EM PARTE,0
+EM,0,ridge,10.0,grau_posicao,4,1,EM PARTE,1
+EM,0,ridge,15.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+EM,0,ridge,15.0,grau_posicao,4,3,EM PARTE,1
+EM,1,random_forest,5.0,grau_ponderado,4,1,EM PARTE,0
+EM,1,random_forest,5.0,grau_posicao,4,1,EM PARTE,1
+EM,1,random_forest,10.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+EM,1,random_forest,10.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,1,random_forest,15.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+EM,1,random_forest,15.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,1,ridge,5.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+EM,1,ridge,5.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,1,ridge,10.0,grau_ponderado,4,0,NÃO ERRA MENOS,0
+EM,1,ridge,10.0,grau_posicao,4,0,NÃO ERRA MENOS,1
+EM,1,ridge,15.0,grau_ponderado,4,4,ERRA MENOS,0
+EM,1,ridge,15.0,grau_posicao,4,1,EM PARTE,1

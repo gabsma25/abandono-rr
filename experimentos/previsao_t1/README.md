@@ -101,6 +101,16 @@ Lê os `redes.csv` que já existem e não treina nada. Grava o `rankings_posicao
 lado do `redes.csv` de `saida/sintetico/<cenario>/baseline/` e `serie_janelas/`; no real, a partir das saídas
 congeladas, em `saida/real_resumo/` (`--real` roda só essa parte, e é o que o `rodar_tudo.py` chama).
 
+```bash
+python -m experimentos.previsao_t1.topn_centralidade   # erro das N primeiras variáveis da centralidade no real (H.5, #64)
+```
+
+Exploratório e **limite superior** (folga 0, ver a H.5): para prever o ano Y, as N primeiras variáveis de cada ranking
+do recorte k = 3 de Y − 1 treinam a Ridge e o Random Forest no treino do recorte k = 3 de Y. Retreina no real, sem
+tocar em `saida/real/`, e grava `topn_erros.csv`, `topn_resumo.csv`, `topn_comparacao.csv` e `topn_veredito.csv` em
+`saida/real_h5/`. `--conferir AF 1 10 ridge` é o teste pequeno (a fonte "todas" contra o `metricas.csv`); `--resumo`
+só refaz o resumo e o veredito, e é o que o `rodar_tudo.py` chama.
+
 O `dados.py` lê só o `dataset/escolas_rr_v0.2.0.csv` (versionado) e não calcula nada com o desfecho: tira as
 linhas sem `abandono_t1` e as colunas que o contrato recusa, com o motivo de cada uma.
 
