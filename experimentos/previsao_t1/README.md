@@ -80,6 +80,14 @@ A série treina com k = 1 a 5 anos (janela deslizante, `folga=1`) e grava em
 Nos dados reais, a rede média e o ranking de cada janela estão em `saida/real_resumo/redes_media_janela.csv` e
 `grau_janela.csv`. O `saida/real/deslizante/redes_media.csv` junta os cinco k e não é lido.
 
+```bash
+python -m experimentos.previsao_t1.erro_rankings   # erro de cada ranking contra o gabarito sintético (H.3, #63)
+```
+
+Lê as redes da baseline e da série de janelas (folga 1), que precisam existir, e não treina nada. Grava o resumo em
+`saida/sintetico_resumo/` (no git) e os erros por rede em `saida/sintetico/<cenario>/erro_rankings/`. Um agregador novo
+entra na comparação se a pasta dele tiver um `rankings*.csv` com o formato do `rankings.py`.
+
 O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte × etapa × histórico; o método (média
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.

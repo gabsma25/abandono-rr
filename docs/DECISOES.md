@@ -1902,3 +1902,42 @@ Uma rede média com as plantadas no topo não garante o mesmo em cada recorte. A
 `saida/sintetico/<cenario>/serie_janelas/` (fora do git; `python -m experimentos.previsao_t1.serie_janelas --cenario
 CENARIO --folga 1`); `notebooks/04_previsao_t1.ipynb`, seção H.2; `testes/test_previsao_t1_redes.py`,
 `test_previsao_t1_serie_janelas.py` e `test_previsao_t1_resumo_real.py`.
+
+---
+
+## 2026-12-16 — Erro (MAE e RMSE) de cada ranking contra o gabarito sintético, antes de calcular (issue #63, H3)
+
+**Decisão (João).** Na reunião de 14/12, faltou o erro da centralidade em cada k, comparado com o dos quatro algoritmos.
+O desenho e o critério estão na H.3 do `docs/PROTOCOLO.md`, escritos antes de calcular qualquer erro:
+1. **O erro é da posição**, e não da previsão: MAE e RMSE entre a posição que o ranking dá e a do gabarito, com a
+   posição média nos empates dos dois lados.
+2. **O critério de "melhor":** MAE médio menor e vitória em pelo menos 60% das redes (empate vale meio), contra cada
+   algoritmo. Decide o grau ponderado no *parelho*, com histórico, na expansiva. Comparar com um algoritmo de cada vez, e não
+   com o melhor dos quatro em cada rede, é o que corresponde à escolha de quem usa: sem gabarito, não se sabe qual
+   algoritmo acertou mais naquela rede.
+3. **Entradas:** as redes da baseline (B2) e da série de janelas (B4, folga 1) que já existem. Nenhum modelo é ajustado.
+4. **Um resumo entra no git** (`experimentos/previsao_t1/saida/sintetico_resumo/`), para o notebook 04 abrir em qualquer clone.
+   Os erros por rede ficam fora, como as outras saídas do sintético.
+
+**Resultado (2026-12-16; os números estão nos CSVs, não aqui).**
+- **O caso que decide: EM PARTE nas duas etapas.** No *parelho*, com histórico, na expansiva, o grau ponderado não é melhor que
+  os quatro. No AF, vence só a `mlp_professor`. No EM, vence as duas redes neurais e o Random Forest, e não a Ridge
+  (`veredito_rankings.csv`, `comparacao_rankings.csv`).
+- **Em nenhum cenário, janela, etapa ou histórico um agregador é melhor que os quatro.** A Ridge nunca é vencida, por
+  nenhum dos três agregadores. No *parelho*, o consenso costuma vencer as duas redes neurais.
+- **Por k:** no *parelho* e no *difícil*, o erro é maior com k = 1 e cai com mais anos de treino, sobretudo no EM; no
+  *fácil*, muda pouco (`erro_rankings.csv`).
+- **O RMSE não muda a leitura:** o placar dele contra a Ridge também fica abaixo do limite no caso que decide.
+
+**Leitura.** O consenso protege de escolher o pior algoritmo, mas não supera o melhor. Duas ressalvas, escritas depois
+de ver o resultado, que não mudam o veredito:
+- **O piso da H.3 pesa mais no consenso.** Ele soma os pesos dos quatro e quase sempre ordena o ruído, enquanto um
+  algoritmo sozinho pode dar zero a várias variáveis de ruído e empatá-las, como no gabarito. Parte do erro vem daí, e
+  não das plantadas: no *fácil*, as plantadas estão sempre no topo do grau ponderado e o erro não é zero.
+- **O gerador é quase todo linear** (F.3), o que favorece a Ridge. Nos dados reais não se sabe se ela seria a melhor.
+
+Medir o erro só nas plantadas separaria as duas partes, mas seria uma medida nova, escolhida depois do resultado: se o
+grupo quiser, vai para o protocolo antes.
+
+**Evidência.** `experimentos/previsao_t1/erro_rankings.py`; `experimentos/previsao_t1/saida/sintetico_resumo/`;
+`notebooks/04_previsao_t1.ipynb`, seção H.3; `testes/test_previsao_t1_erro_rankings.py`.

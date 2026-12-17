@@ -1035,6 +1035,47 @@ cada recorte da série de janelas, pelo desenho da F.8 e da F.9, sem mudança.
   e um k pode vir dos anos, e não do tamanho da janela. O número de recortes de cada rede fica ao lado dela.
 - A série descreve e **não escolhe** janela (F.8, G.3).
 
+### H.3 Erro de cada ranking contra o gabarito sintético, por janela (issue #63)
+
+**Pergunta.** O ranking de consenso (a centralidade: o grau ponderado) erra menos que o ranking de cada um dos quatro
+algoritmos sozinho? Só o sintético responde, porque só nele existe o ranking verdadeiro (`sintetico.gabarito`).
+
+**Definições.** Tudo é por rede (cenário × semente de geração × recorte × etapa × histórico), só com as variáveis
+daquele modelo.
+- **Posição verdadeira:** a ordem decrescente do `efeito_padronizado`. Empates ficam com a posição média; é o caso das
+  variáveis de ruído, todas com efeito 0.
+- **Posição dada por um algoritmo** (`so_<algoritmo>`): a ordem decrescente do próprio peso na rede, com a posição média
+  nos empates.
+- **Posição dada por um agregador** (`grau_ponderado`, `borda`, `media_posicoes` e qualquer outro que esteja num
+  `rankings*.csv` da pasta): a do arquivo, com os empates refeitos para a posição média. O `rankings.csv` usa a menor
+  posição nos empates, e isso daria erro a um ranking que empata o que está mesmo empatado.
+- **Erro do ranking:** o MAE e o RMSE entre a posição dada e a verdadeira, sobre as variáveis do modelo. **Não é o erro
+  da previsão do abandono.**
+- **Janela:** a da H.2, k = 1 a 5 (série de janelas, folga 1) e a expansiva (baseline sintética).
+
+**O piso não é zero.** Um ranking que acerta as plantadas mas ordena o ruído erra um pouco, porque o gabarito empata o
+ruído. Um ranking que dá peso zero a todo o ruído chega a zero. A regra é a mesma para todos os rankings.
+
+**Critério, escrito antes de calcular qualquer erro.** Num grupo (cenário × janela × etapa × histórico), um agregador
+**vence** um algoritmo quando as duas condições valem:
+1. o MAE médio dele, entre as redes do grupo, é menor que o do algoritmo;
+2. o **placar** dele é de pelo menos **60%**: a fração das redes em que o MAE dele é menor, com o empate valendo meio.
+
+**Veredito:** MELHOR QUE OS QUATRO, se vence cada um dos quatro algoritmos; EM PARTE, se vence de um a três; NÃO É
+MELHOR, se não vence nenhum.
+
+**O caso que decide** é o do `grau_ponderado` no *parelho*, com histórico, na expansiva, AF e EM separados, como na F.7.
+Os outros cenários, janelas, o caso sem histórico e os outros agregadores saem ao lado, com o mesmo critério. O RMSE é
+relatado com o placar dele e **não decide**. Os 60% são julgamento, fixado aqui, e não mudam depois do resultado.
+
+**O que já se sabia.** As medidas da F.6 do grau ponderado nessas mesmas redes já foram vistas (B2, B4 e H.2). O erro
+dos rankings e a comparação com cada algoritmo, não.
+
+**Limites.** As redes de um grupo não são independentes (recortes da mesma semente de geração dividem anos de treino):
+o placar descreve, não é um teste estatístico. A expansiva tem mais anos de validação que a deslizante, então a
+comparação entre ela e um k vale menos que a comparação entre os rankings dentro da mesma janela. O resultado é sobre
+o método no sintético e não diz qual ranking está certo nos dados reais (F.12).
+
 ---
 
 ## Protocolo registrado, não executado, substituído em 2026-11-14
