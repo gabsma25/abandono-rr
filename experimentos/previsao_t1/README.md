@@ -92,6 +92,15 @@ O `redes.py` (#20) monta uma rede bipartida algoritmo–variável por recorte ×
 das sementes, negativos em zero, normalização dentro de algoritmo × recorte) está na docstring dele. O
 `rankings.py` (#21) ordena as variáveis de cada rede por grau ponderado, Borda e média de posições.
 
+```bash
+python -m experimentos.previsao_t1.centralidades   # peso pela posição e outras centralidades (H.1 #61, H.4 #65)
+```
+
+Lê os `redes.csv` que já existem e não treina nada. Grava o `rankings_posicao.csv` (`grau_posicao`) e o
+`rankings_centralidades.csv` (grau não ponderado, PageRank, autovetor e betweenness), no formato do `rankings.csv`, ao
+lado do `redes.csv` de `saida/sintetico/<cenario>/baseline/` e `serie_janelas/`; no real, a partir das saídas
+congeladas, em `saida/real_resumo/` (`--real` roda só essa parte, e é o que o `rodar_tudo.py` chama).
+
 O `dados.py` lê só o `dataset/escolas_rr_v0.2.0.csv` (versionado) e não calcula nada com o desfecho: tira as
 linhas sem `abandono_t1` e as colunas que o contrato recusa, com o motivo de cada uma.
 

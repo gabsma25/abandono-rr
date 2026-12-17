@@ -1941,3 +1941,64 @@ grupo quiser, vai para o protocolo antes.
 
 **Evidência.** `experimentos/previsao_t1/erro_rankings.py`; `experimentos/previsao_t1/saida/sintetico_resumo/`;
 `notebooks/04_previsao_t1.ipynb`, seção H.3; `testes/test_previsao_t1_erro_rankings.py`.
+
+---
+
+## 2026-12-16 — Ranking pela posição e outras centralidades, antes de rodar (issues #61 e #65, H1 e H4)
+
+**Decisão (Gustavo).** Os dois pedidos da reunião de 14/12 sobre o ranking entram juntos, como agregadores a mais,
+com as definições fixadas na H.1 e na H.4 do `docs/PROTOCOLO.md` antes de calcular qualquer um:
+1. **`grau_posicao` (H.1, proposta do professor):** em cada algoritmo de cada rede, só as n variáveis com
+   `importancia_truncada` > 0 entram; a de posição p recebe (n − p + 1)/n, empate fica com a posição média, as outras
+   recebem 0, e um algoritmo sem nenhuma variável > 0 dá 0 a todas. O agregador é a soma por variável.
+2. **Quatro centralidades na mesma rede bipartida (H.4):** `grau_nao_ponderado` (algoritmos com `aresta` = 1),
+   `pagerank` (ponderado, amortecimento 0,85), `autovetor` (ponderado) e `betweenness` (ponderada, comprimento =
+   1/peso, ligação de peso 0 fora). Só o valor das variáveis entra no ranking.
+3. **Formato do `rankings.csv`** (`COLUNAS_RANKINGS`, mesma regra de posição): `rankings_posicao.csv` e
+   `rankings_centralidades.csv`, ao lado do `redes.csv` em `saida/sintetico/<cenario>/baseline/` e `serie_janelas/`
+   (folga 1), nos três cenários; no real, em `saida/real_resumo/`, a partir dos `redes.csv` congelados.
+4. **`networkx`** entra no `requirements.txt`, com a versão fixada, para o PageRank e a betweenness. O autovetor sai da
+   decomposição da matriz de pesos (`numpy`), porque uma variável sem ligação deixa o grafo desconexo e a iteração do
+   `networkx` passaria a depender de convergência (H.4). Os valores são arredondados em 12 casas antes da posição.
+
+**Por quê.** O professor propôs o peso pela posição, e o grupo quis outras centralidades para quem revisar. As
+definições, os cuidados (empates no grau não ponderado e na betweenness; PageRank e autovetor tendendo a acompanhar o
+grau ponderado numa bipartida com só 4 algoritmos) e o critério de leitura foram escritos antes de ver qualquer
+valor. Todas são reportadas, inclusive as piores, e **nenhuma substitui o grau ponderado depois de vista** (regra 7).
+
+**O que não muda.** Nenhum modelo é ajustado, nenhuma saída de `saida/real/` é regravada, e o grau ponderado, Borda e
+a média das posições continuam como estão. No real, a leitura é exploratória: as redes já foram vistas.
+
+**Série do difícil.** A série de janelas do *difícil* (folga 1) não existia nesta máquina e foi gerada pelo
+`serie_janelas.py` do `main`, sem mudança, antes de calcular os rankings novos.
+
+**Evidência.** `docs/PROTOCOLO.md`, H.1 e H.4.
+
+---
+
+## 2026-12-16 — Resultado do ranking pela posição e das outras centralidades no sintético (issues #61 e #65, H1 e H4)
+
+**O que foi feito.** O `centralidades.py` gravou o `rankings_posicao.csv` e o `rankings_centralidades.csv` nas seis
+pastas do sintético (três cenários, `baseline/` e `serie_janelas/` com folga 1) e, no real, em `saida/real_resumo/`. O
+`erro_rankings.py` da H.3 (#69, mesclado neste branch) foi rodado uma vez, sem mudança, e mediu os agregadores novos
+contra o gabarito com o critério dos 60%. Para os quatro algoritmos, o grau ponderado, Borda e a média das posições, o
+resumo regerado aqui é igual, linha a linha, ao que foi versionado no #69, inclusive no *difícil*, cuja série foi
+regerada nesta máquina.
+
+**Resultado, pelo critério da H.3** (`saida/sintetico_resumo/veredito_rankings.csv` e `comparacao_rankings.csv`;
+figuras e tabelas no `notebooks/04_previsao_t1.ipynb`, seções H.1 e H.4):
+- **`grau_posicao`:** no caso que decide (*parelho*, expansiva, com histórico) tem o mesmo veredito do grau ponderado,
+  EM PARTE, e vence o mesmo número de algoritmos nas duas etapas. Não é melhor que os quatro em nenhum grupo.
+- **`pagerank` e `autovetor`:** acompanham o grau ponderado, como a H.4 previa; no caso que decide, o mesmo veredito.
+- **`grau_nao_ponderado`:** no caso que decide, NÃO É MELHOR nas duas etapas; empata muito, como previsto.
+- **`betweenness`:** é o único agregador, antigo ou novo, MELHOR QUE OS QUATRO em algum grupo, e isso só acontece
+  **sem histórico**, nos três cenários. Com histórico, não vence os quatro em nenhum grupo, e no *fácil* erra mais que
+  todos. A leitura vem do cuidado escrito antes: a betweenness dá 0 a quem liga a um só algoritmo, e o gabarito empata
+  o ruído; zerar o ruído leva o erro para perto do piso da H.3, sem dizer que as plantadas foram bem ordenadas. Ela é
+  reportada e **não substitui o grau ponderado** (H.4, regra 7).
+
+**No real.** Os dois arquivos em `saida/real_resumo/` são descritivos (G.7, por família) e não escolhem nada.
+
+**Evidência.** `experimentos/previsao_t1/centralidades.py`, `erro_rankings.py`; `saida/sintetico_resumo/`;
+`saida/real_resumo/rankings_posicao.csv` e `rankings_centralidades.csv`; `notebooks/04_previsao_t1.ipynb`, seções H.1
+e H.4; `testes/test_previsao_t1_centralidades.py`.

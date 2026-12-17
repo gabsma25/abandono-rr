@@ -1,217 +1,577 @@
 cenario,janela,etapa,historico,agregador,n_redes,n_algoritmos,n_vencidos,veredito,decide
+dificil,expansiva,AF,0,autovetor,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,0,betweenness,55,4,3,EM PARTE,0
 dificil,expansiva,AF,0,borda,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,0,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,AF,0,grau_ponderado,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,0,grau_posicao,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,AF,0,media_posicoes,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,0,pagerank,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,1,autovetor,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,1,betweenness,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,AF,1,borda,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,AF,1,grau_ponderado,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,1,grau_posicao,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,AF,1,media_posicoes,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,AF,1,pagerank,55,4,0,NÃO É MELHOR,0
+dificil,expansiva,EM,0,autovetor,55,4,2,EM PARTE,0
+dificil,expansiva,EM,0,betweenness,55,4,4,MELHOR QUE OS QUATRO,0
 dificil,expansiva,EM,0,borda,55,4,2,EM PARTE,0
+dificil,expansiva,EM,0,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,EM,0,grau_ponderado,55,4,2,EM PARTE,0
+dificil,expansiva,EM,0,grau_posicao,55,4,2,EM PARTE,0
 dificil,expansiva,EM,0,media_posicoes,55,4,2,EM PARTE,0
+dificil,expansiva,EM,0,pagerank,55,4,2,EM PARTE,0
+dificil,expansiva,EM,1,autovetor,55,4,1,EM PARTE,0
+dificil,expansiva,EM,1,betweenness,55,4,2,EM PARTE,0
 dificil,expansiva,EM,1,borda,55,4,1,EM PARTE,0
+dificil,expansiva,EM,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 dificil,expansiva,EM,1,grau_ponderado,55,4,1,EM PARTE,0
+dificil,expansiva,EM,1,grau_posicao,55,4,2,EM PARTE,0
 dificil,expansiva,EM,1,media_posicoes,55,4,1,EM PARTE,0
+dificil,expansiva,EM,1,pagerank,55,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=1,AF,0,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=1,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=1,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=1,AF,1,autovetor,45,4,1,EM PARTE,0
+dificil,k=1,AF,1,betweenness,45,4,3,EM PARTE,0
 dificil,k=1,AF,1,borda,45,4,1,EM PARTE,0
+dificil,k=1,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=1,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+dificil,k=1,AF,1,grau_posicao,45,4,1,EM PARTE,0
 dificil,k=1,AF,1,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=1,AF,1,pagerank,45,4,1,EM PARTE,0
+dificil,k=1,EM,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=1,EM,0,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=1,EM,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=1,EM,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,1,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,1,betweenness,45,4,2,EM PARTE,0
 dificil,k=1,EM,1,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=1,EM,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=1,EM,1,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=1,EM,1,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=2,AF,0,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=2,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=2,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=2,AF,1,autovetor,45,4,1,EM PARTE,0
+dificil,k=2,AF,1,betweenness,45,4,2,EM PARTE,0
 dificil,k=2,AF,1,borda,45,4,1,EM PARTE,0
+dificil,k=2,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=2,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+dificil,k=2,AF,1,grau_posicao,45,4,1,EM PARTE,0
 dificil,k=2,AF,1,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=2,AF,1,pagerank,45,4,1,EM PARTE,0
+dificil,k=2,EM,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,0,betweenness,45,4,3,EM PARTE,0
 dificil,k=2,EM,0,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,0,grau_nao_ponderado,45,4,3,EM PARTE,0
 dificil,k=2,EM,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=2,EM,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,1,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,1,betweenness,45,4,3,EM PARTE,0
 dificil,k=2,EM,1,borda,45,4,1,EM PARTE,0
+dificil,k=2,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=2,EM,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=2,EM,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=2,EM,1,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=2,EM,1,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=3,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=3,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=3,AF,0,borda,45,4,2,EM PARTE,0
+dificil,k=3,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 dificil,k=3,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=3,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=3,AF,0,media_posicoes,45,4,2,EM PARTE,0
+dificil,k=3,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=3,AF,1,autovetor,45,4,2,EM PARTE,0
+dificil,k=3,AF,1,betweenness,45,4,1,EM PARTE,0
 dificil,k=3,AF,1,borda,45,4,1,EM PARTE,0
+dificil,k=3,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=3,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+dificil,k=3,AF,1,grau_posicao,45,4,2,EM PARTE,0
 dificil,k=3,AF,1,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=3,AF,1,pagerank,45,4,1,EM PARTE,0
+dificil,k=3,EM,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=3,EM,0,borda,45,4,1,EM PARTE,0
+dificil,k=3,EM,0,grau_nao_ponderado,45,4,3,EM PARTE,0
 dificil,k=3,EM,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,0,grau_posicao,45,4,1,EM PARTE,0
 dificil,k=3,EM,0,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=3,EM,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,1,autovetor,45,4,1,EM PARTE,0
+dificil,k=3,EM,1,betweenness,45,4,3,EM PARTE,0
 dificil,k=3,EM,1,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=3,EM,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=3,EM,1,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=3,EM,1,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=4,AF,0,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 dificil,k=4,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=4,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,1,autovetor,45,4,1,EM PARTE,0
+dificil,k=4,AF,1,betweenness,45,4,1,EM PARTE,0
 dificil,k=4,AF,1,borda,45,4,1,EM PARTE,0
+dificil,k=4,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=4,AF,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=4,AF,1,grau_posicao,45,4,1,EM PARTE,0
 dificil,k=4,AF,1,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=4,AF,1,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=4,EM,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=4,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=4,EM,0,borda,45,4,2,EM PARTE,0
+dificil,k=4,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 dificil,k=4,EM,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=4,EM,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=4,EM,0,media_posicoes,45,4,2,EM PARTE,0
+dificil,k=4,EM,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=4,EM,1,autovetor,45,4,2,EM PARTE,0
+dificil,k=4,EM,1,betweenness,45,4,2,EM PARTE,0
 dificil,k=4,EM,1,borda,45,4,2,EM PARTE,0
+dificil,k=4,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=4,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+dificil,k=4,EM,1,grau_posicao,45,4,2,EM PARTE,0
 dificil,k=4,EM,1,media_posicoes,45,4,2,EM PARTE,0
+dificil,k=4,EM,1,pagerank,45,4,2,EM PARTE,0
+dificil,k=5,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=5,AF,0,borda,45,4,1,EM PARTE,0
+dificil,k=5,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 dificil,k=5,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,0,grau_posicao,45,4,1,EM PARTE,0
 dificil,k=5,AF,0,media_posicoes,45,4,1,EM PARTE,0
+dificil,k=5,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,1,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,1,betweenness,45,4,2,EM PARTE,0
 dificil,k=5,AF,1,borda,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 dificil,k=5,AF,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 dificil,k=5,AF,1,media_posicoes,45,4,0,NÃO É MELHOR,0
+dificil,k=5,AF,1,pagerank,45,4,0,NÃO É MELHOR,0
+dificil,k=5,EM,0,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=5,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 dificil,k=5,EM,0,borda,45,4,2,EM PARTE,0
+dificil,k=5,EM,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 dificil,k=5,EM,0,grau_ponderado,45,4,1,EM PARTE,0
+dificil,k=5,EM,0,grau_posicao,45,4,2,EM PARTE,0
 dificil,k=5,EM,0,media_posicoes,45,4,2,EM PARTE,0
+dificil,k=5,EM,0,pagerank,45,4,1,EM PARTE,0
+dificil,k=5,EM,1,autovetor,45,4,0,NÃO É MELHOR,0
+dificil,k=5,EM,1,betweenness,45,4,2,EM PARTE,0
 dificil,k=5,EM,1,borda,45,4,2,EM PARTE,0
+dificil,k=5,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 dificil,k=5,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+dificil,k=5,EM,1,grau_posicao,45,4,2,EM PARTE,0
 dificil,k=5,EM,1,media_posicoes,45,4,2,EM PARTE,0
+dificil,k=5,EM,1,pagerank,45,4,2,EM PARTE,0
+facil,expansiva,AF,0,autovetor,55,4,0,NÃO É MELHOR,0
+facil,expansiva,AF,0,betweenness,55,4,0,NÃO É MELHOR,0
 facil,expansiva,AF,0,borda,55,4,0,NÃO É MELHOR,0
+facil,expansiva,AF,0,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 facil,expansiva,AF,0,grau_ponderado,55,4,0,NÃO É MELHOR,0
+facil,expansiva,AF,0,grau_posicao,55,4,0,NÃO É MELHOR,0
 facil,expansiva,AF,0,media_posicoes,55,4,0,NÃO É MELHOR,0
+facil,expansiva,AF,0,pagerank,55,4,0,NÃO É MELHOR,0
+facil,expansiva,AF,1,autovetor,55,4,1,EM PARTE,0
+facil,expansiva,AF,1,betweenness,55,4,0,NÃO É MELHOR,0
 facil,expansiva,AF,1,borda,55,4,1,EM PARTE,0
+facil,expansiva,AF,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 facil,expansiva,AF,1,grau_ponderado,55,4,1,EM PARTE,0
+facil,expansiva,AF,1,grau_posicao,55,4,1,EM PARTE,0
 facil,expansiva,AF,1,media_posicoes,55,4,1,EM PARTE,0
+facil,expansiva,AF,1,pagerank,55,4,1,EM PARTE,0
+facil,expansiva,EM,0,autovetor,55,4,0,NÃO É MELHOR,0
+facil,expansiva,EM,0,betweenness,55,4,0,NÃO É MELHOR,0
 facil,expansiva,EM,0,borda,55,4,0,NÃO É MELHOR,0
+facil,expansiva,EM,0,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 facil,expansiva,EM,0,grau_ponderado,55,4,0,NÃO É MELHOR,0
+facil,expansiva,EM,0,grau_posicao,55,4,0,NÃO É MELHOR,0
 facil,expansiva,EM,0,media_posicoes,55,4,0,NÃO É MELHOR,0
+facil,expansiva,EM,0,pagerank,55,4,0,NÃO É MELHOR,0
+facil,expansiva,EM,1,autovetor,55,4,2,EM PARTE,0
+facil,expansiva,EM,1,betweenness,55,4,0,NÃO É MELHOR,0
 facil,expansiva,EM,1,borda,55,4,3,EM PARTE,0
+facil,expansiva,EM,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 facil,expansiva,EM,1,grau_ponderado,55,4,2,EM PARTE,0
+facil,expansiva,EM,1,grau_posicao,55,4,2,EM PARTE,0
 facil,expansiva,EM,1,media_posicoes,55,4,3,EM PARTE,0
+facil,expansiva,EM,1,pagerank,55,4,2,EM PARTE,0
+facil,k=1,AF,0,autovetor,45,4,1,EM PARTE,0
+facil,k=1,AF,0,betweenness,45,4,1,EM PARTE,0
 facil,k=1,AF,0,borda,45,4,1,EM PARTE,0
+facil,k=1,AF,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=1,AF,0,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=1,AF,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=1,AF,0,media_posicoes,45,4,1,EM PARTE,0
+facil,k=1,AF,0,pagerank,45,4,1,EM PARTE,0
+facil,k=1,AF,1,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=1,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=1,AF,1,borda,45,4,2,EM PARTE,0
+facil,k=1,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=1,AF,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=1,AF,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=1,AF,1,media_posicoes,45,4,2,EM PARTE,0
+facil,k=1,AF,1,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=1,EM,0,autovetor,45,4,2,EM PARTE,0
+facil,k=1,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 facil,k=1,EM,0,borda,45,4,2,EM PARTE,0
+facil,k=1,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 facil,k=1,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+facil,k=1,EM,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=1,EM,0,media_posicoes,45,4,2,EM PARTE,0
+facil,k=1,EM,0,pagerank,45,4,2,EM PARTE,0
+facil,k=1,EM,1,autovetor,45,4,1,EM PARTE,0
+facil,k=1,EM,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=1,EM,1,borda,45,4,2,EM PARTE,0
+facil,k=1,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=1,EM,1,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=1,EM,1,grau_posicao,45,4,2,EM PARTE,0
 facil,k=1,EM,1,media_posicoes,45,4,2,EM PARTE,0
+facil,k=1,EM,1,pagerank,45,4,1,EM PARTE,0
+facil,k=2,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,0,betweenness,45,4,1,EM PARTE,0
 facil,k=2,AF,0,borda,45,4,1,EM PARTE,0
+facil,k=2,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=2,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=2,AF,0,media_posicoes,45,4,1,EM PARTE,0
+facil,k=2,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,1,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=2,AF,1,borda,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=2,AF,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,1,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=2,AF,1,media_posicoes,45,4,0,NÃO É MELHOR,0
+facil,k=2,AF,1,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=2,EM,0,autovetor,45,4,1,EM PARTE,0
+facil,k=2,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 facil,k=2,EM,0,borda,45,4,1,EM PARTE,0
+facil,k=2,EM,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=2,EM,0,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=2,EM,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=2,EM,0,media_posicoes,45,4,1,EM PARTE,0
+facil,k=2,EM,0,pagerank,45,4,1,EM PARTE,0
+facil,k=2,EM,1,autovetor,45,4,3,EM PARTE,0
+facil,k=2,EM,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=2,EM,1,borda,45,4,2,EM PARTE,0
+facil,k=2,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=2,EM,1,grau_ponderado,45,4,3,EM PARTE,0
+facil,k=2,EM,1,grau_posicao,45,4,1,EM PARTE,0
 facil,k=2,EM,1,media_posicoes,45,4,2,EM PARTE,0
+facil,k=2,EM,1,pagerank,45,4,3,EM PARTE,0
+facil,k=3,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,0,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=3,AF,0,borda,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=3,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=3,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,1,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=3,AF,1,borda,45,4,1,EM PARTE,0
+facil,k=3,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=3,AF,1,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=3,AF,1,grau_posicao,45,4,1,EM PARTE,0
 facil,k=3,AF,1,media_posicoes,45,4,1,EM PARTE,0
+facil,k=3,AF,1,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=3,EM,0,autovetor,45,4,1,EM PARTE,0
+facil,k=3,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 facil,k=3,EM,0,borda,45,4,1,EM PARTE,0
+facil,k=3,EM,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=3,EM,0,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=3,EM,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=3,EM,0,media_posicoes,45,4,1,EM PARTE,0
+facil,k=3,EM,0,pagerank,45,4,1,EM PARTE,0
+facil,k=3,EM,1,autovetor,45,4,3,EM PARTE,0
+facil,k=3,EM,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=3,EM,1,borda,45,4,3,EM PARTE,0
+facil,k=3,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=3,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+facil,k=3,EM,1,grau_posicao,45,4,3,EM PARTE,0
 facil,k=3,EM,1,media_posicoes,45,4,3,EM PARTE,0
+facil,k=3,EM,1,pagerank,45,4,2,EM PARTE,0
+facil,k=4,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=4,AF,0,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=4,AF,0,borda,45,4,0,NÃO É MELHOR,0
+facil,k=4,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=4,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=4,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=4,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+facil,k=4,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=4,AF,1,autovetor,45,4,1,EM PARTE,0
+facil,k=4,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=4,AF,1,borda,45,4,2,EM PARTE,0
+facil,k=4,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=4,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=4,AF,1,grau_posicao,45,4,1,EM PARTE,0
 facil,k=4,AF,1,media_posicoes,45,4,2,EM PARTE,0
+facil,k=4,AF,1,pagerank,45,4,1,EM PARTE,0
+facil,k=4,EM,0,autovetor,45,4,2,EM PARTE,0
+facil,k=4,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 facil,k=4,EM,0,borda,45,4,2,EM PARTE,0
+facil,k=4,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 facil,k=4,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+facil,k=4,EM,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=4,EM,0,media_posicoes,45,4,2,EM PARTE,0
+facil,k=4,EM,0,pagerank,45,4,2,EM PARTE,0
+facil,k=4,EM,1,autovetor,45,4,3,EM PARTE,0
+facil,k=4,EM,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=4,EM,1,borda,45,4,3,EM PARTE,0
+facil,k=4,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=4,EM,1,grau_ponderado,45,4,3,EM PARTE,0
+facil,k=4,EM,1,grau_posicao,45,4,3,EM PARTE,0
 facil,k=4,EM,1,media_posicoes,45,4,3,EM PARTE,0
+facil,k=4,EM,1,pagerank,45,4,3,EM PARTE,0
+facil,k=5,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+facil,k=5,AF,0,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=5,AF,0,borda,45,4,0,NÃO É MELHOR,0
+facil,k=5,AF,0,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=5,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+facil,k=5,AF,0,grau_posicao,45,4,0,NÃO É MELHOR,0
 facil,k=5,AF,0,media_posicoes,45,4,0,NÃO É MELHOR,0
+facil,k=5,AF,0,pagerank,45,4,0,NÃO É MELHOR,0
+facil,k=5,AF,1,autovetor,45,4,1,EM PARTE,0
+facil,k=5,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=5,AF,1,borda,45,4,1,EM PARTE,0
+facil,k=5,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=5,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=5,AF,1,grau_posicao,45,4,1,EM PARTE,0
 facil,k=5,AF,1,media_posicoes,45,4,1,EM PARTE,0
+facil,k=5,AF,1,pagerank,45,4,1,EM PARTE,0
+facil,k=5,EM,0,autovetor,45,4,1,EM PARTE,0
+facil,k=5,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 facil,k=5,EM,0,borda,45,4,2,EM PARTE,0
+facil,k=5,EM,0,grau_nao_ponderado,45,4,1,EM PARTE,0
 facil,k=5,EM,0,grau_ponderado,45,4,1,EM PARTE,0
+facil,k=5,EM,0,grau_posicao,45,4,1,EM PARTE,0
 facil,k=5,EM,0,media_posicoes,45,4,2,EM PARTE,0
+facil,k=5,EM,0,pagerank,45,4,1,EM PARTE,0
+facil,k=5,EM,1,autovetor,45,4,3,EM PARTE,0
+facil,k=5,EM,1,betweenness,45,4,0,NÃO É MELHOR,0
 facil,k=5,EM,1,borda,45,4,3,EM PARTE,0
+facil,k=5,EM,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 facil,k=5,EM,1,grau_ponderado,45,4,3,EM PARTE,0
+facil,k=5,EM,1,grau_posicao,45,4,3,EM PARTE,0
 facil,k=5,EM,1,media_posicoes,45,4,3,EM PARTE,0
+facil,k=5,EM,1,pagerank,45,4,3,EM PARTE,0
+parelho,expansiva,AF,0,autovetor,55,4,0,NÃO É MELHOR,0
+parelho,expansiva,AF,0,betweenness,55,4,4,MELHOR QUE OS QUATRO,0
 parelho,expansiva,AF,0,borda,55,4,1,EM PARTE,0
+parelho,expansiva,AF,0,grau_nao_ponderado,55,4,2,EM PARTE,0
 parelho,expansiva,AF,0,grau_ponderado,55,4,0,NÃO É MELHOR,0
+parelho,expansiva,AF,0,grau_posicao,55,4,1,EM PARTE,0
 parelho,expansiva,AF,0,media_posicoes,55,4,1,EM PARTE,0
+parelho,expansiva,AF,0,pagerank,55,4,0,NÃO É MELHOR,0
+parelho,expansiva,AF,1,autovetor,55,4,1,EM PARTE,0
+parelho,expansiva,AF,1,betweenness,55,4,0,NÃO É MELHOR,0
 parelho,expansiva,AF,1,borda,55,4,1,EM PARTE,0
+parelho,expansiva,AF,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 parelho,expansiva,AF,1,grau_ponderado,55,4,1,EM PARTE,1
+parelho,expansiva,AF,1,grau_posicao,55,4,1,EM PARTE,0
 parelho,expansiva,AF,1,media_posicoes,55,4,1,EM PARTE,0
+parelho,expansiva,AF,1,pagerank,55,4,1,EM PARTE,0
+parelho,expansiva,EM,0,autovetor,55,4,2,EM PARTE,0
+parelho,expansiva,EM,0,betweenness,55,4,4,MELHOR QUE OS QUATRO,0
 parelho,expansiva,EM,0,borda,55,4,2,EM PARTE,0
+parelho,expansiva,EM,0,grau_nao_ponderado,55,4,2,EM PARTE,0
 parelho,expansiva,EM,0,grau_ponderado,55,4,2,EM PARTE,0
+parelho,expansiva,EM,0,grau_posicao,55,4,2,EM PARTE,0
 parelho,expansiva,EM,0,media_posicoes,55,4,2,EM PARTE,0
+parelho,expansiva,EM,0,pagerank,55,4,2,EM PARTE,0
+parelho,expansiva,EM,1,autovetor,55,4,3,EM PARTE,0
+parelho,expansiva,EM,1,betweenness,55,4,2,EM PARTE,0
 parelho,expansiva,EM,1,borda,55,4,3,EM PARTE,0
+parelho,expansiva,EM,1,grau_nao_ponderado,55,4,0,NÃO É MELHOR,0
 parelho,expansiva,EM,1,grau_ponderado,55,4,3,EM PARTE,1
+parelho,expansiva,EM,1,grau_posicao,55,4,3,EM PARTE,0
 parelho,expansiva,EM,1,media_posicoes,55,4,3,EM PARTE,0
+parelho,expansiva,EM,1,pagerank,55,4,3,EM PARTE,0
+parelho,k=1,AF,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=1,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=1,AF,0,borda,45,4,2,EM PARTE,0
+parelho,k=1,AF,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=1,AF,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=1,AF,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=1,AF,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=1,AF,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=1,AF,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=1,AF,1,betweenness,45,4,1,EM PARTE,0
 parelho,k=1,AF,1,borda,45,4,2,EM PARTE,0
+parelho,k=1,AF,1,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=1,AF,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=1,AF,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=1,AF,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=1,AF,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=1,EM,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=1,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=1,EM,0,borda,45,4,2,EM PARTE,0
+parelho,k=1,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=1,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=1,EM,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=1,EM,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=1,EM,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=1,EM,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=1,EM,1,betweenness,45,4,3,EM PARTE,0
 parelho,k=1,EM,1,borda,45,4,1,EM PARTE,0
+parelho,k=1,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=1,EM,1,grau_ponderado,45,4,1,EM PARTE,0
+parelho,k=1,EM,1,grau_posicao,45,4,1,EM PARTE,0
 parelho,k=1,EM,1,media_posicoes,45,4,1,EM PARTE,0
+parelho,k=1,EM,1,pagerank,45,4,1,EM PARTE,0
+parelho,k=2,AF,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=2,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=2,AF,0,borda,45,4,2,EM PARTE,0
+parelho,k=2,AF,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=2,AF,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=2,AF,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=2,AF,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=2,AF,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=2,AF,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=2,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 parelho,k=2,AF,1,borda,45,4,2,EM PARTE,0
+parelho,k=2,AF,1,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=2,AF,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=2,AF,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=2,AF,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=2,AF,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=2,EM,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=2,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=2,EM,0,borda,45,4,2,EM PARTE,0
+parelho,k=2,EM,0,grau_nao_ponderado,45,4,3,EM PARTE,0
 parelho,k=2,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=2,EM,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=2,EM,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=2,EM,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=2,EM,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=2,EM,1,betweenness,45,4,2,EM PARTE,0
 parelho,k=2,EM,1,borda,45,4,2,EM PARTE,0
+parelho,k=2,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=2,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=2,EM,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=2,EM,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=2,EM,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=3,AF,0,autovetor,45,4,0,NÃO É MELHOR,0
+parelho,k=3,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=3,AF,0,borda,45,4,2,EM PARTE,0
+parelho,k=3,AF,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=3,AF,0,grau_ponderado,45,4,0,NÃO É MELHOR,0
+parelho,k=3,AF,0,grau_posicao,45,4,1,EM PARTE,0
 parelho,k=3,AF,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=3,AF,0,pagerank,45,4,1,EM PARTE,0
+parelho,k=3,AF,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=3,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 parelho,k=3,AF,1,borda,45,4,2,EM PARTE,0
+parelho,k=3,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=3,AF,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=3,AF,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=3,AF,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=3,AF,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=3,EM,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=3,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=3,EM,0,borda,45,4,2,EM PARTE,0
+parelho,k=3,EM,0,grau_nao_ponderado,45,4,3,EM PARTE,0
 parelho,k=3,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=3,EM,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=3,EM,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=3,EM,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=3,EM,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=3,EM,1,betweenness,45,4,2,EM PARTE,0
 parelho,k=3,EM,1,borda,45,4,2,EM PARTE,0
+parelho,k=3,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=3,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=3,EM,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=3,EM,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=3,EM,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=4,AF,0,autovetor,45,4,1,EM PARTE,0
+parelho,k=4,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=4,AF,0,borda,45,4,2,EM PARTE,0
+parelho,k=4,AF,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=4,AF,0,grau_ponderado,45,4,1,EM PARTE,0
+parelho,k=4,AF,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=4,AF,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=4,AF,0,pagerank,45,4,1,EM PARTE,0
+parelho,k=4,AF,1,autovetor,45,4,1,EM PARTE,0
+parelho,k=4,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 parelho,k=4,AF,1,borda,45,4,1,EM PARTE,0
+parelho,k=4,AF,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=4,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+parelho,k=4,AF,1,grau_posicao,45,4,1,EM PARTE,0
 parelho,k=4,AF,1,media_posicoes,45,4,1,EM PARTE,0
+parelho,k=4,AF,1,pagerank,45,4,1,EM PARTE,0
+parelho,k=4,EM,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=4,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=4,EM,0,borda,45,4,2,EM PARTE,0
+parelho,k=4,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=4,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=4,EM,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=4,EM,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=4,EM,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=4,EM,1,autovetor,45,4,3,EM PARTE,0
+parelho,k=4,EM,1,betweenness,45,4,2,EM PARTE,0
 parelho,k=4,EM,1,borda,45,4,2,EM PARTE,0
+parelho,k=4,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=4,EM,1,grau_ponderado,45,4,3,EM PARTE,0
+parelho,k=4,EM,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=4,EM,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=4,EM,1,pagerank,45,4,3,EM PARTE,0
+parelho,k=5,AF,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=5,AF,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=5,AF,0,borda,45,4,2,EM PARTE,0
+parelho,k=5,AF,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=5,AF,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=5,AF,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=5,AF,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=5,AF,0,pagerank,45,4,1,EM PARTE,0
+parelho,k=5,AF,1,autovetor,45,4,1,EM PARTE,0
+parelho,k=5,AF,1,betweenness,45,4,0,NÃO É MELHOR,0
 parelho,k=5,AF,1,borda,45,4,2,EM PARTE,0
+parelho,k=5,AF,1,grau_nao_ponderado,45,4,0,NÃO É MELHOR,0
 parelho,k=5,AF,1,grau_ponderado,45,4,1,EM PARTE,0
+parelho,k=5,AF,1,grau_posicao,45,4,1,EM PARTE,0
 parelho,k=5,AF,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=5,AF,1,pagerank,45,4,2,EM PARTE,0
+parelho,k=5,EM,0,autovetor,45,4,2,EM PARTE,0
+parelho,k=5,EM,0,betweenness,45,4,4,MELHOR QUE OS QUATRO,0
 parelho,k=5,EM,0,borda,45,4,2,EM PARTE,0
+parelho,k=5,EM,0,grau_nao_ponderado,45,4,2,EM PARTE,0
 parelho,k=5,EM,0,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=5,EM,0,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=5,EM,0,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=5,EM,0,pagerank,45,4,2,EM PARTE,0
+parelho,k=5,EM,1,autovetor,45,4,2,EM PARTE,0
+parelho,k=5,EM,1,betweenness,45,4,1,EM PARTE,0
 parelho,k=5,EM,1,borda,45,4,2,EM PARTE,0
+parelho,k=5,EM,1,grau_nao_ponderado,45,4,1,EM PARTE,0
 parelho,k=5,EM,1,grau_ponderado,45,4,2,EM PARTE,0
+parelho,k=5,EM,1,grau_posicao,45,4,2,EM PARTE,0
 parelho,k=5,EM,1,media_posicoes,45,4,2,EM PARTE,0
+parelho,k=5,EM,1,pagerank,45,4,2,EM PARTE,0
