@@ -1973,3 +1973,32 @@ a média das posições continuam como estão. No real, a leitura é exploratór
 `serie_janelas.py` do `main`, sem mudança, antes de calcular os rankings novos.
 
 **Evidência.** `docs/PROTOCOLO.md`, H.1 e H.4.
+
+---
+
+## 2026-12-16 — Resultado do ranking pela posição e das outras centralidades no sintético (issues #61 e #65, H1 e H4)
+
+**O que foi feito.** O `centralidades.py` gravou o `rankings_posicao.csv` e o `rankings_centralidades.csv` nas seis
+pastas do sintético (três cenários, `baseline/` e `serie_janelas/` com folga 1) e, no real, em `saida/real_resumo/`. O
+`erro_rankings.py` da H.3 (#69, mesclado neste branch) foi rodado uma vez, sem mudança, e mediu os agregadores novos
+contra o gabarito com o critério dos 60%. Para os quatro algoritmos, o grau ponderado, Borda e a média das posições, o
+resumo regerado aqui é igual, linha a linha, ao que foi versionado no #69, inclusive no *difícil*, cuja série foi
+regerada nesta máquina.
+
+**Resultado, pelo critério da H.3** (`saida/sintetico_resumo/veredito_rankings.csv` e `comparacao_rankings.csv`;
+figuras e tabelas no `notebooks/04_previsao_t1.ipynb`, seções H.1 e H.4):
+- **`grau_posicao`:** no caso que decide (*parelho*, expansiva, com histórico) tem o mesmo veredito do grau ponderado,
+  EM PARTE, e vence o mesmo número de algoritmos nas duas etapas. Não é melhor que os quatro em nenhum grupo.
+- **`pagerank` e `autovetor`:** acompanham o grau ponderado, como a H.4 previa; no caso que decide, o mesmo veredito.
+- **`grau_nao_ponderado`:** no caso que decide, NÃO É MELHOR nas duas etapas; empata muito, como previsto.
+- **`betweenness`:** é o único agregador, antigo ou novo, MELHOR QUE OS QUATRO em algum grupo, e isso só acontece
+  **sem histórico**, nos três cenários. Com histórico, não vence os quatro em nenhum grupo, e no *fácil* erra mais que
+  todos. A leitura vem do cuidado escrito antes: a betweenness dá 0 a quem liga a um só algoritmo, e o gabarito empata
+  o ruído; zerar o ruído leva o erro para perto do piso da H.3, sem dizer que as plantadas foram bem ordenadas. Ela é
+  reportada e **não substitui o grau ponderado** (H.4, regra 7).
+
+**No real.** Os dois arquivos em `saida/real_resumo/` são descritivos (G.7, por família) e não escolhem nada.
+
+**Evidência.** `experimentos/previsao_t1/centralidades.py`, `erro_rankings.py`; `saida/sintetico_resumo/`;
+`saida/real_resumo/rankings_posicao.csv` e `rankings_centralidades.csv`; `notebooks/04_previsao_t1.ipynb`, seções H.1
+e H.4; `testes/test_previsao_t1_centralidades.py`.
