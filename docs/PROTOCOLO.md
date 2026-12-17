@@ -1152,6 +1152,83 @@ e todas as variáveis da rede, inclusive as de valor 0 (regra 7).
 (issue #63: os 60% de placar), sem mudar nada depois de ver. No real não há gabarito: os rankings são descritos, lidos
 por família (G.7), e não escolhem nada.
 
+### H.5 Erro das N primeiras variáveis da centralidade no real (issue #64)
+
+**Pergunta.** No real não há ranking verdadeiro. Para medir o "erro da rede", o ranking vira previsão: as N primeiras
+variáveis de um ranking treinam um modelo, e o MAE e o RMSE são medidos contra o abandono observado. As N primeiras da
+centralidade da rede erram menos que as N primeiras de cada algoritmo sozinho, com o mesmo modelo avaliador? É
+**evidência exploratória, não prova**.
+
+**Exceções declaradas.**
+- **Regra 7.** Aqui as variáveis de X são escolhidas pela importância delas para prever o desfecho. É a pergunta do
+  experimento, e não uma seleção de modelo: o resultado não escolhe variável, modelo nem N para nenhuma outra análise.
+- **"Nenhum modelo é ajustado de novo" (abertura da seção H).** A H.5 retreina no real. Por isso é exploratória: as
+  saídas reais já foram vistas, e nada em `saida/real/` é regravado.
+
+**Janela e anos.** Só a deslizante com **k = 3**, escolhido para reduzir o tempo de processamento, não pelo resultado.
+Etapas AF e EM, com e sem histórico: 4 grupos. **Y** é o ano t da validação: os pares de `ano` = Y preveem o abandono
+de Y + 1. Entram **Y = 2014 a 2023**. O 2013 sai porque não tem recorte anterior. O teste final (t = 2024, desfecho de
+2025) fica fora: nada de `saida/real/teste_final/` é usado.
+
+**De onde vem o ranking (folga 0).** Para prever Y, o ranking e a rede vêm só do recorte `deslizante_k3_{Y−1}`, o
+imediatamente anterior, do mesmo grupo etapa × histórico.
+
+**Base diferente da execução real, declarada antes de rodar.**
+1. A execução real dos modelos (seção G) usou **folga 1** (`recortes.FOLGA_DESLIZANTE`). A H.5, com o ranking de
+   Y − 1, fica numa base diferente.
+2. A rede de Y − 1 foi medida na validação dos pares de `ano` = Y − 1, cujo desfecho é o **abandono de Y**. Ele não
+   estaria publicado no começo de Y + 1, quando a previsão seria feita, e não está no treino do avaliador. Nenhuma linha
+   prevista (pares de `ano` = Y) e nenhuma variável de Y entram na rede, mas o resultado leva o rótulo **limite
+   superior**, como toda folga 0 (`recortes.py`).
+3. A centralidade e os quatro rankings individuais saem **da mesma rede**, então a comparação entre eles continua
+   justa. A diferença de base afeta só a comparação com "todas" e com a persistência.
+4. O ranking que prevê Y = 2020 vem do recorte cujo desfecho é 2020 (pandemia). Fica anotado só para a leitura.
+
+**Fontes de ranking** (todas da rede `deslizante_k3_{Y−1}` do grupo):
+- **principal:** `grau_posicao` (H.1), de `saida/real_resumo/rankings_posicao.csv`;
+- **extra:** `grau_ponderado`, de `saida/real/deslizante/rankings.csv`;
+- **individuais:** `ridge`, `random_forest`, `mlp_professor` e `mlp_64_32`, na ordem decrescente da
+  `importancia_truncada` de cada algoritmo, de `saida/real/deslizante/redes.csv`.
+
+**N ∈ {5, 10, 15}.** Todos são reportados; nenhum é escolhido depois de ver.
+
+**Empates e completar.** Empate no valor se desfaz pelo nome da variável, em ordem alfabética. Se um ranking tiver
+menos de N variáveis com valor > 0, completa-se pela ordem alfabética entre as de valor 0, para o N ficar igual entre as
+fontes. A coluna `n_completadas` registra quantas variáveis foram completadas assim.
+
+**Avaliadores.** Ridge e Random Forest, cada um separadamente, com o pipeline, os hiperparâmetros e a semente
+(`semente` = 0) do `modelos.py`. Os MLPs não são avaliadores.
+
+**Treino e avaliação.** O treino usa os mesmos anos do recorte `deslizante_k3_{Y}` da execução real (folga 1). Toda
+transformação (imputação, padronização, codificação) é ajustada só no treino, pelo próprio pipeline. A avaliação usa as
+mesmas linhas do `metricas.csv`: os pares de `ano` = Y com `abandono_tm1` (`modelos.linhas_comuns`).
+
+**Referências no mesmo gráfico.**
+- **"todas":** o avaliador com todas as variáveis do grupo. Com o mesmo treino, ele tem de reproduzir o MAE do
+  `saida/real/deslizante/metricas.csv` no mesmo recorte; isso é conferido antes da execução completa, e uma divergência
+  para tudo.
+- **"persistencia":** o `abandono_tm1` como previsão.
+
+**Critério, escrito antes de rodar** (mesmo espírito da H.3). Em cada avaliador × N × etapa × histórico, a centralidade
+**vence** uma fonte individual quando as duas condições valem:
+1. o MAE médio dela, entre os anos Y, é menor que o da fonte;
+2. ela tem MAE menor em pelo menos **60%** dos anos, com o empate valendo meio.
+
+**Veredito:** ERRA MENOS, se vence cada uma das quatro fontes individuais; EM PARTE, se vence de uma a três; NÃO ERRA
+MENOS, se não vence nenhuma. O critério vale para a principal (`grau_posicao`), que é a que responde a pergunta. O
+`grau_ponderado` sai ao lado com o mesmo critério. O RMSE é relatado com o mesmo placar e **não decide**. Os 60% não
+mudam depois do resultado.
+
+**Saída.** `saida/real_h5/topn_erros.csv`, com as colunas `etapa`, `historico`, `ano_previsto` (= Y), `recorte_ranking`,
+`fonte_ranking`, `avaliador`, `N`, `mae`, `rmse` e `n_completadas`. As fontes incluem `todas` e `persistencia`, que não
+dependem de ranking nem de N: nelas `recorte_ranking` e `N` ficam vazios, e a persistência também não tem avaliador. A
+primeira linha `#` registra o commit, o sha256 do `pares.csv` e as versões do numpy, do pandas e do scikit-learn. Nada
+em `saida/real/` é regravado.
+
+**Leitura.** Uma vitória da centralidade diz que, nestes anos e com este avaliador, as N primeiras dela carregam mais
+informação para prever que as de cada algoritmo sozinho. Não diz que ela está certa nem que as variáveis causam
+abandono (G.7). Resultado nulo é relatado como qualquer outro.
+
 ---
 
 ## Protocolo registrado, não executado, substituído em 2026-11-14
