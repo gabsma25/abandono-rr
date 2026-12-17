@@ -2002,3 +2002,68 @@ figuras e tabelas no `notebooks/04_previsao_t1.ipynb`, seções H.1 e H.4):
 **Evidência.** `experimentos/previsao_t1/centralidades.py`, `erro_rankings.py`; `saida/sintetico_resumo/`;
 `saida/real_resumo/rankings_posicao.csv` e `rankings_centralidades.csv`; `notebooks/04_previsao_t1.ipynb`, seções H.1
 e H.4; `testes/test_previsao_t1_centralidades.py`.
+
+---
+
+## 2026-12-17 — Erro das N primeiras variáveis da centralidade no real, antes de rodar (issue #64, H5)
+
+**Decisão (Gabriela; executada pelo Gustavo).** Das três opções da issue #64, fica a **2**: treinar um modelo com as N
+primeiras variáveis da centralidade (`grau_posicao`, H.1) e comparar o erro dele com o das N primeiras de cada algoritmo
+sozinho (Ridge, Random Forest, MLP Professor e MLP 64-32), com o mesmo avaliador. O `grau_ponderado` entra como fonte
+extra. O desenho e o critério estão na H.5 do `docs/PROTOCOLO.md`, escritos antes de rodar.
+
+**Exceção declarada à regra 7.** As variáveis de X são escolhidas pela importância delas para prever o desfecho.
+Aceitamos porque é a própria pergunta: transformar o ranking em previsão é o único jeito de medir no real o erro de um
+ranking, que não tem gabarito. O resultado não escolhe variável, modelo nem N para nenhuma outra análise, e todos os N
+e todas as fontes são reportados.
+
+**Retreino no real.** A seção H diz que nenhum modelo é ajustado de novo com o desfecho real; a H.5 retreina. Por isso
+ela é **exploratória**: as saídas reais já foram vistas, e nada em `saida/real/` é regravado. O resultado é evidência
+exploratória, não prova.
+
+**Escolhas fixadas antes de rodar.**
+- **k = 3** na deslizante, escolhido para reduzir o tempo de processamento, não pelo resultado.
+- **Folga 0:** para prever Y (pares de `ano` = Y, desfecho de Y + 1), o ranking vem do recorte `deslizante_k3_{Y−1}`.
+  Entram Y = 2014 a 2023. O 2013 sai porque não tem recorte anterior.
+- **2025 fora:** nada do teste final é usado.
+- N ∈ {5, 10, 15}; avaliadores Ridge e Random Forest; critério dos 60% contra cada fonte individual, como na H.3.
+
+**Base diferente, declarada.**
+1. A execução real dos modelos usou **folga 1**, então a H.5 fica numa base diferente da seção G.
+2. A rede de Y − 1 já viu o **abandono de Y**, que não estaria publicado no começo de Y + 1. Por isso o resultado leva o
+   rótulo **limite superior**. Nenhuma linha prevista e nenhuma variável de Y entram na rede.
+3. A centralidade e os quatro rankings individuais saem da **mesma rede**, então a comparação entre eles continua
+   justa. A diferença de base afeta só a comparação com "todas" e com a persistência.
+4. O ranking que prevê Y = 2020 vem do recorte cujo desfecho é 2020 (pandemia). Fica anotado só para a leitura.
+
+**Evidência.** `docs/PROTOCOLO.md`, H.5; o diagnóstico de onde as importâncias são medidas (na validação,
+`experimentos/previsao_t1/importancias.py`, função `rodar`) e da folga da execução real (`rodar.py`, que chama
+`recortes.gerar_recortes_deslizantes` com a folga padrão).
+
+---
+
+## 2026-12-17 — Resultado do erro das N primeiras variáveis da centralidade no real (issue #64, H5)
+
+**O que foi feito.** O `topn_centralidade.py` rodou uma vez, com o desenho e o critério da H.5, e gravou
+`saida/real_h5/topn_erros.csv`. Antes da execução completa, o teste pequeno (AF, com histórico, N = 10, Ridge)
+conferiu que a fonte "todas" reproduz o MAE do `saida/real/deslizante/metricas.csv` em todos os anos. A mesma
+conferência roda de novo, dentro do script, em todos os grupos e nos dois avaliadores. Nada em `saida/real/` mudou.
+**Exploratório e limite superior** (folga 0); **não é prova**.
+
+**Resultado, pelo critério da H.5** (`saida/real_h5/topn_veredito.csv`, `topn_placar.csv` e `topn_comparacao.csv`;
+figuras e tabelas no `notebooks/04_previsao_t1.ipynb`, seção H.5):
+- **`grau_posicao` (a principal):** não erra menos que os quatro algoritmos em **nenhum** grupo (avaliador × N × etapa
+  × histórico). Nos demais, fica entre EM PARTE e NÃO ERRA MENOS. A resposta à pergunta da H.5 é **não**.
+- **`grau_ponderado` (extra):** é ERRA MENOS em poucos grupos, todos com o avaliador Ridge, e EM PARTE ou NÃO ERRA MENOS
+  no resto. Ele não substitui a principal depois de visto.
+- Nas figuras, as linhas das fontes de ranking ficam muito próximas entre si, e longe da persistência na maior parte
+  dos anos.
+
+**Observação sobre o completar com zeros (regra fixada antes, não mudada).** Os rankings de algoritmo sozinho às vezes
+têm menos de N variáveis com importância > 0, sobretudo com N = 15 e no MLP 64-32, e foram completados em ordem
+alfabética. Os rankings de centralidade, que somam os quatro algoritmos, não precisaram disso. Então, com N grande,
+parte do top-N de um algoritmo é escolhida pelo nome, e não pela importância. As contagens estão no
+`topn_resumo.csv` (`n_rankings_completados` e `n_completadas_total`).
+
+**Evidência.** `experimentos/previsao_t1/topn_centralidade.py`; `experimentos/previsao_t1/saida/real_h5/`;
+`notebooks/04_previsao_t1.ipynb`, seção H.5; `testes/test_previsao_t1_topn_centralidade.py`.

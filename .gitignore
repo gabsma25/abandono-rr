@@ -31,3 +31,5 @@ experimentos/previsao_t1/saida/*
 !experimentos/previsao_t1/saida/real_resumo/
 # Exceção: o resumo do erro dos rankings no sintético (docs/PROTOCOLO.md, H.3), para o notebook 04 abrir em qualquer clone.
 !experimentos/previsao_t1/saida/sintetico_resumo/
+# Exceção: o erro das N primeiras variáveis no real (docs/PROTOCOLO.md, H.5), para o notebook 04 abrir em qualquer clone.
+!experimentos/previsao_t1/saida/real_h5/
